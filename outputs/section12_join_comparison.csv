@@ -1,0 +1,3 @@
+join,dimension,macro_f1,macro_f1_std
+concatenation + standardisation only (no block weights),10,0.5448992353305738,0.03769099438006096
+standardisation + 1/sqrt(block size) weights (used in the grid),10,0.5650564511352669,0.020079237674052546

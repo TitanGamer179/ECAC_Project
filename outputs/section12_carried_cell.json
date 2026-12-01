@@ -1,0 +1,40 @@
+{
+  "representation": "engineered",
+  "treatment": "lda",
+  "construir_tratamento_key": "lda",
+  "dimension": 3,
+  "macro_f1": 0.7320148914129011,
+  "macro_f1_std": 0.04152779050328154,
+  "hyperparameters_per_fold": [
+    [
+      9,
+      "manhattan",
+      "distance"
+    ],
+    [
+      7,
+      "manhattan",
+      "uniform"
+    ],
+    [
+      23,
+      "euclidean",
+      "uniform"
+    ],
+    [
+      19,
+      "euclidean",
+      "distance"
+    ],
+    [
+      5,
+      "euclidean",
+      "distance"
+    ]
+  ],
+  "cheapest_within_tolerance": {
+    "representation": "engineered",
+    "treatment": "lda",
+    "dimension": 3
+  }
+}

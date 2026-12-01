@@ -180,3 +180,139 @@ Os dois critérios discordam porque, com `k=5` num dataset desequilibrado (4:1) 
 8.3. Qual das duas estimativas deverá reproduzir a partição de teste, e porquê: Como apurado em 3.5, 48.90% das músicas de teste (200 de 409) partilham artista com o treino. Logo, a partição de teste não é *artist-disjoint* e o seu resultado tenderá a ficar mais próximo da estimativa estratificada (ou num valor intermédio entre as duas) do que da estimativa *artist-disjoint* pura.
 
 8.4. Qual pergunta enfrentará a aplicação do ponto 16 e qual protocolo usar no resto do projeto: A aplicação final receberá músicas submetidas por utilizadores, frequentemente de artistas que não estavam no treino (*cold-start*). Por isso, o protocolo adotado para o resto do projeto deve ser o **Artist-Disjoint**, evitando que decisões de *feature engineering* sejam guiadas por memorização de artistas.
+
+
+--------------------------------------------------------------------------------
+9. EFEITO DO PRE-PROCESSAMENTO (PREPROCESSING EFFECT)
+--------------------------------------------------------------------------------
+Utilizou-se o protocolo Artist-Disjoint definido na secção 8. Para cada dobra externa, a imputação e a escala foram ajustadas apenas nos dados dessa dobra; os hiperparâmetros foram escolhidos numa validação interna Artist-Disjoint sobre a grelha k = {1,3,...,31}, métrica Euclidiana/Manhattan e pesos uniform/distance. Toda a métrica usada como principal foi o Macro-F1, acompanhado da Acurácia.
+
+9.1. Pontuação após cada passo
+- **Raw:** Acurácia = 41.42% ± 2.06 pp; Macro-F1 = 31.70% ± 1.97 pp.
+  Hiperparâmetros das cinco dobras: k=(1,1,1,1,3), com Euclidiana/Manhattan conforme a saída gravada em `outputs/section9_steps.csv`.
+- **Cleaned:** Acurácia = 40.64% ± 1.21 pp; Macro-F1 = 31.42% ± 2.62 pp.
+  Diferença face ao raw: **-0.28 pp** de Macro-F1.
+- **Cleaned + imputado por coluna:** Acurácia = 39.98% ± 1.79 pp; Macro-F1 = 30.55% ± 2.10 pp.
+  Diferença face ao cleaned: **-0.87 pp** de Macro-F1.
+- **Cleaned + imputado por coluna + scaled:** Acurácia = 46.99% ± 2.40 pp; Macro-F1 = 35.00% ± 1.77 pp.
+  Diferença face ao passo anterior: **+4.45 pp** de Macro-F1.
+
+Os resultados completos e os hiperparâmetros por dobra estão em `outputs/section9_steps.csv`.
+
+9.2. Passo que teve maior efeito
+A **escala** foi o passo decisivo: elevou o Macro-F1 de 30.55% para 35.00%, uma melhoria de 4.45 pp. Isto é coerente com kNN, porque a distância é dominada por atributos com unidades grandes, como `Duration`, `LowestYear` e `Relevance`, mesmo quando as outras dimensões seriam informativas. Ao aplicar `StandardScaler` no conjunto de treino interno de cada dobra, todas as variáveis passaram a contribuir numa escala comparável. A escolha do k também passou de valores baixos em grande parte das condições não escaladas para k entre 1 e 15 na condição escalada.
+
+9.3. Importância da ordem
+A ordem importa. A duração em milissegundos, em minutos ou em forma sentinela não pode ser usada antes da conversão para segundos: se fosse escalada nessa forma, um único defeito de unidade dominaria a distância euclidiana. De modo semelhante, `LowestYear` e `ActualYear` devem ser convertidos/parados em anos coerentes antes da imputação, caso contrário um ano anómalo seria imputado ou escalado como se fosse uma verdadeira medição.
+
+No sentido oposto, experimentar a escala antes da imputação não seria seguro: o `SimpleImputer` necessita de um valor numérico observado para ajustar uma mediana, e imputar depois da escala permitiria que a mediana fosse calculada em valores já transformados. A ordem aplicada — limpeza → imputação por coluna → escala — segue a estrutura correta da pipeline. A indicação de ausência foi incluida por coluna na etapa de imputação, permitindo que o kNN veja tanto o valor imputado como a informação de que o valor original estava em falta.
+
+9.4. Experiência por família de defeito
+Cada família foi aplicada isoladamente ao raw, mantendo o mesmo protocolo Artist-Disjoint:
+- **Duplicados:** Acurácia = 41.62%; Macro-F1 = 32.65%; diferença face ao raw = **+0.95 pp**.
+- **Valores em falta:** Acurácia = 38.94%; Macro-F1 = 30.85%; diferença = **-0.85 pp**.
+- **Erros:** Acurácia = 41.69%; Macro-F1 = 32.71%; diferença = **+1.02 pp**.
+- **Outliers:** Acurácia = 41.13%; Macro-F1 = 32.18%; diferença = **+0.48 pp**.
+- **Media:** Acurácia = 41.42%; Macro-F1 = 31.70%; diferença = **0.00 pp** na representação numérica usada nesta experiência.
+
+Os ficheiros da comparação estão em `outputs/section9_defect_families.csv`. O que mais pagou individualmente foram as **correções de erros** (+1.02 pp) e os **duplicados** (+0.95 pp). Os outliers trouxeram uma melhoria pequena (+0.48 pp). A média não trouxe ganho ao kNN numérico porque não é uma variável desse modelo, embora seja relevante para evitar vazamento visual em uma futura representação de capas.
+
+9.5. Passos que baixaram a pontuação
+A limpeza completa como único passo baixou o Macro-F1 0.28 pp, e a adição da imputação por coluna baixou outros 0.87 pp. Estes resultados não mostram, por si só, que as operações sejam inúteis: indicam que remover ou alterar linhas não melhora o pequeno conjunto numérico segundo o mesmo protocolo, possivelmente por perda de informação ou por introduzir indicadores de ausência demasiado poucos dados raros.
+
+Pela regra de avaliação, uma decisão que baixa a pontuação pode ser mantida apenas com uma justificativa substantiva. A imputação por coluna é mantida no pipeline final como decisão de integridade dos dados e como protecção contra sentinelas e mecanismos MNAR/MAR; contudo, a versão isolada não deve ser apresentada como ganho de desempenho. Os ganhos observados só aparecem quando a limpeza e a imputação são acompanhadas da escala. Uma versão sem limpeza não seria uma alternativa legítima para o dataset final porque seria deixar deliberadamente valores impossíveis no modelo.
+
+
+--------------------------------------------------------------------------------
+10. REPRESENTATIONS
+--------------------------------------------------------------------------------
+10.1. Features engineered
+A implementação gera matrizes para as 1323 músicas únicas e associa cada ficheiro de letras pelo identificador correto `Lyric_Song`. As correlações com Valence/Arousal são calculadas apenas nos 914 registos fora do teste. O dicionário por feature e as correlações estão em `outputs/section10_feature_axis_correlations.csv`; dimensões e custos estão em `outputs/section10_representation_matrices.csv`.
+
+**Áudio — 71 features.** O áudio é carregado em mono a 22050 Hz, limitado a 30 segundos. Inclui tempo, força e variação do onset, número de batidas, RMS, ZCR, centróide, rolloff e flatness (médias e desvios quando aplicável), 13 MFCCs (média e desvio), 12 cromas (média e desvio) e 7 bandas de contraste espectral. Os descritores de ritmo/dinâmica são esperados sobretudo para arousal; cromas para harmonia/valência; timbre e contraste podem informar ambos.
+
+**Letras — 15 features.** Inclui quantidade e diversidade lexical, proporção de palavras longas e de vocabulário positivo/negativo, comprimento médio, maiúsculas, pontuação, exclamações e perguntas, primeira pessoa, contagem de linhas/estrofes, palavras por linha e repetição de linhas. Os grupos são conteúdo, estilo e estrutura. O vocabulário positivo/negativo é uma lista fixa, não ajustada aos dados.
+
+**Capas — 19 features.** A imagem é convertida para RGB, HSV e luminância e redimensionada para 224×224. As features cobrem médias/desvios RGB, hue/saturation/value, contraste/homogeneidade/energia GLCM, entropia luminante, densidade de arestas, brilho central, equilíbrio horizontal/vertical e composição. Capas ausentes ficam como NaN.
+
+**Associação observada.** Nos dados de treino, o maior |r| por domínio é:
+- áudio: 0.336 com Valence e 0.590 com Arousal;
+- letras: 0.370 com Valence e 0.369 com Arousal;
+- capas: 0.124 com Valence e 0.095 com Arousal.
+O áudio mostra associação mais forte com arousal; letras apresentam associação semelhante nos dois eixos. A associação das capas é fraca.
+
+10.2–10.4. Representações aprendidas, tarefas e input
+São extraídas representações sem fine-tuning neste conjunto:
+1. **Áudio:** `facebook/wav2vec2-base-960h` (Hugging Face), treinado para reconhecimento de fala após pré-treino auto-supervisionado em LibriSpeech. Espera waveform mono a 16 kHz. A implementação usa um crop central de 10 segundos e faz mean-pooling do estado oculto (768 dimensões). O modelo é de fala, não de emoção musical; perdem-se 20 segundos do excerto e a ordem temporal no pooling.
+2. **Letras:** `sentence-transformers/all-MiniLM-L6-v2` (Hugging Face Sentence Transformers), treinado para similaridade semântica de frases. Espera texto simples; cada letra é enviada como um documento e produz um embedding de 384 dimensões. O texto além do limite do tokenizer é truncado; não é um modelo treinado especificamente para emoção musical.
+3. **Capas:** ResNet18 `IMAGENET1K_V1` (TorchVision), treinado para classificação de objectos em ImageNet. Espera RGB e aplica as transformações de resize, crop e normalização dos pesos; a camada de classificação é removida, ficando um embedding de 512 dimensões. O crop descarta conteúdo fora da região central e a resolução original.
+
+10.5. Colunas de tags
+`Genres`, `Themes` e `Styles` são codificados separadamente por TF-IDF, com vocabulários ajustados apenas nas músicas de treino/validação. Os tamanhos são 82, 100 e 100 termos, respectivamente; combinados com `Relevance`, `Duration`, `ActualYear` e `num_Genres`, formam 286 dimensões. `Moods` e `MoodsAll` não entram nesta matriz porque participaram na construção do alvo. `Genres` e `Styles` foram identificados como suspeitos nas secções anteriores; as suas matrizes devem ser tratadas como candidatas de análise, não como atributos seguros para a comparação final sem justificar a ausência de leakage. `Themes` é a única destas três sem suspeita documentada até aqui. As listas de pesos e identificadores de aparições não são codificados.
+
+10.6. Separação do teste
+Os transformadores TF-IDF são ajustados apenas sobre `train_mask` e depois aplicados às linhas de treino e teste. As features engineered são calculadas por ficheiro sem ajuste de parâmetros no corpus. Os embeddings vêm de checkpoints pré-treinados sem fine-tuning neste projecto. As correlações são calculadas apenas nas 914 músicas fora do teste.
+
+
+--------------------------------------------------------------------------------
+11. SELECTION AND TRANSFORMATION
+--------------------------------------------------------------------------------
+Usaram-se 913 músicas de treino: as 914 músicas fora do teste menos o duplicado `MT0007132421`, excluído pela implementação. O teste não foi usado. As quatro representações engineered têm 391 dimensões no total (71 áudio, 15 letras, 19 capas e 286 metadata).
+
+11.1. Métodos de selecção e concordância
+Cada método reteve 20 features: filtro ANOVA (`SelectKBest`), wrapper por selecção sequencial forward com kNN e método embutido por importância de floresta aleatória. Os resultados mostram concordância parcial:
+- Filtro/wrapper: 2 features em comum (Jaccard 0.053).
+- Filtro/embutido: 12 (Jaccard 0.429).
+- Wrapper/embutido: 3 (Jaccard 0.081).
+- Duas features aparecem nos três métodos: `audio_eng:contrast_mean_4` e `metadata:Themes:blue`; 13 aparecem em pelo menos dois.
+A correlação de Spearman entre os rankings do filtro e da floresta é 0.765. A lista completa está em `outputs/section11_selected_features.csv`.
+
+11.2. Desempenho após selecção
+Com selecção reajustada dentro das dobras e validação cruzada Artist-Disjoint aninhada:
+- **Filtro:** Macro-F1 = 60.51% ± 1.49 pp; acurácia = 72.18% ± 0.90 pp.
+- **Embutido:** Macro-F1 = 64.01% ± 2.99 pp; acurácia = 75.14% ± 1.65 pp.
+Neste ensaio, a selecção embutida teve pontuação superior. Os resultados e hiperparâmetros estão em `outputs/section11_selection_infold_scores.csv`.
+
+11.3. Estabilidade e custo
+O Jaccard médio entre as cinco selecções das dobras foi 0.872 para o filtro e 0.768 para a floresta. O wrapper demorou 368.53 segundos nesta execução; extrapolando o custo medido para as 15 combinações planeadas na tarefa 12, o código estima 64.56 horas. Por isso, a opção definida para levar à tarefa 12 é o **filtro**, mais rápido e estável. A extrapolação de custo é uma estimativa, não uma medição da tarefa 12. Detalhes em `outputs/section11_selection_cost.csv`.
+
+11.4. Transformação e redução de dimensão
+PCA foi ajustada sem rótulos e LDA com rótulos, apenas nos dados de treino. Para preservar 90% da variância, são necessários 120 componentes em engineered, 266 em learned e 287 em ambas. Por domínio: áudio engineered 28, letras engineered 10, capas engineered 8, metadata 138, áudio learned 25, letras learned 161 e capas learned 162. LDA produz no máximo três dimensões para as quatro classes. Foram também guardadas projecções PCA/LDA de treino e validação e matrizes reduzidas por selecção, PCA e LDA.
+
+11.5. Sinal por dimensão individual
+Pela estatística F univariada de ANOVA, áudio engineered teve o maior valor máximo (306.68), seguido de metadata (156.13) e áudio learned (129.83). Após correcção de Bonferroni, as maiores fracções de dimensões significativas foram áudio engineered (91.5%), letras engineered (80.0%) e áudio learned (81.4%). Este teste avalia cada dimensão isoladamente; não demonstra causalidade nem substitui a validação do classificador. Tabela em `outputs/section11_single_dimension_signal.csv`.
+
+11.6. Concentração das distâncias
+Com todas as 2055 dimensões de engineered + learned, a razão entre distância ao vizinho mais próximo e distância média subiu de 0.044 (2 dimensões) para 0.719, enquanto o contraste relativo entre vizinho mais distante e mais próximo caiu de 104.57 para 1.36. No ruído Gaussiano de controlo, o contraste caiu de 107.02 para 0.089. Os resultados mostram a perda de contraste relativo à medida que a dimensão aumenta; a tabela e o gráfico estão em `outputs/section11_distance_concentration.csv` e `outputs/section11_distance_concentration.png`.
+
+Os restantes resultados, incluindo variância explicada, projecções e matrizes reduzidas, estão nos ficheiros `outputs/section11_*.csv`, `outputs/section11_*.png` e `outputs/section11_reduced_*.npz`.
+
+
+--------------------------------------------------------------------------------
+12. REPRESENTATION VS TREATMENT
+--------------------------------------------------------------------------------
+Foram comparadas 33 células em validação cruzada aninhada Artist-Disjoint, usando apenas as 913 músicas de treino. A grelha combina três representações (engineered, learned e ambas), três tratamentos (selecção por filtro, PCA e LDA) e dimensões 2, 3, 5, 10 e 20; LDA foi testada apenas em 3 dimensões, o máximo possível para quatro classes. Em cada dobra, preparação, redução e escolha de k/métrica/pesos foram ajustadas sem usar a dobra de validação. O conjunto de teste permaneceu intocado.
+
+12.1–12.2. Melhor representação e tratamento
+A melhor célula foi **engineered + LDA, 3 dimensões**, com Macro-F1 = **73.20% ± 4.15 pp**. LDA também foi o melhor tratamento dentro de cada representação:
+- **Engineered:** LDA 73.20%; selecção, melhor em 10 dimensões, 61.87%; PCA, melhor em 20, 55.49%.
+- **Learned:** LDA 59.46%; PCA, melhor em 10 dimensões, 55.64%; selecção, melhor em 20, 44.15%.
+- **Both:** LDA 69.88%; selecção, melhor em 10 dimensões, 62.14%; PCA, melhor em 10, 56.51%.
+
+Na dimensão comum de 3, LDA obteve 73.20% em engineered, 59.46% em learned e 69.88% em both. O resultado sugere que a projecção supervisionada aproveita melhor a separação das classes neste conjunto do que a PCA, que procura variância sem olhar para os rótulos. A dimensão máxima de LDA é três porque há quatro classes.
+
+12.3. Número reduzido de dimensões
+Usando como tolerância o desvio entre dobras da melhor célula de cada representação/tratamento, o menor número testado dentro dessa margem foi: PCA both, 2 dimensões; PCA engineered, 3; PCA learned, 10; selecção learned, 3; selecção engineered e both, 10. LDA tem sempre 3. Esta tolerância é uma regra operacional da análise, não um teste de significância estatística. Tabela completa em `outputs/section12_few_dimensions.csv`.
+
+12.4. Junção de blocos
+Para both/PCA em 10 dimensões, ponderar os blocos por tamanho elevou o Macro-F1 de **54.49% para 56.51%** face à concatenação estandardizada sem esses pesos. Sem ponderação, o áudio learned representava 80.7% da contribuição de variância estimada da PCA; com ponderação, a contribuição ficou mais repartida (24.1% áudio learned, 23.7% letras engineered e 28.1% capas engineered). Isto indica que a ponderação reduz a dominância de um bloco grande, embora a melhor pontuação global continue a ser da representação engineered com LDA.
+
+12.5–12.6. Distância e desempenho por domínio
+Manhattan foi escolhida em 43.6% das combinações de dobra/célula. Forçando a métrica na melhor célula de cada representação, Manhattan foi melhor em engineered (75.23% vs 73.87% Euclidiana); Euclidiana foi ligeiramente melhor em learned (59.46% vs 58.75%) e both (70.42% vs 70.10%). As diferenças são pequenas face à variação entre dobras e não demonstram uma vantagem universal de uma métrica.
+
+Repetindo a melhor célula global (engineered/LDA/3) em cada domínio separadamente: metadata obteve 58.87% Macro-F1, áudio 57.65%, letras 44.99% e capas 27.75%, contra 73.20% com os blocos engineered combinados. Nesta experiência, nenhum domínio isolado igualou a combinação.
+
+12.7. Custo e escolha para a tarefa seguinte
+A melhor célula levou aproximadamente **7 segundos** na avaliação aninhada. A tolerância global foi 4.15 pp; `both`/LDA/3 ficou dentro dessa margem (69.88%, perda de 3.33 pp), mas levou cerca de 99 segundos. Assim, a opção com melhor pontuação e também a mais barata dentro da tolerância é **engineered/LDA/3**. O código guardou esta configuração em `outputs/section12_carried_cell.json`.
+
+Estes valores são resultados de validação no conjunto de treino, não uma pontuação no teste. Como a melhor célula foi escolhida entre 33 alternativas avaliadas, o seu Macro-F1 deve ser entendido como resultado de selecção; o teste deve continuar reservado para uma avaliação final, depois de fixadas as decisões do modelo. Resultados detalhados e gráfico estão em `outputs/section12_*.csv` e `outputs/section12_grid.png`.

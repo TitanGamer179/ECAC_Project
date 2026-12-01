@@ -1,0 +1,4 @@
+representation,max_lda_dimensions,lda_explained_variance_ratio
+engineered,3,"[np.float64(0.0049), np.float64(0.0049), np.float64(0.0049)]"
+learned,3,"[np.float64(0.001), np.float64(0.001), np.float64(0.001)]"
+both,3,"[np.float64(0.0011), np.float64(0.0011), np.float64(0.0011)]"

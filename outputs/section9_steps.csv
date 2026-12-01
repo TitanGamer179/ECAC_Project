@@ -1,0 +1,5 @@
+step,accuracy,accuracy_std,macro_f1,macro_f1_std,difference,chosen_hyperparameters
+raw,0.41415674774308553,0.020589739812675225,0.31696191541404606,0.019717729244310662,,"[(1, 'euclidean', 'uniform'), (1, 'manhattan', 'uniform'), (1, 'manhattan', 'uniform'), (1, 'euclidean', 'uniform'), (3, 'euclidean', 'uniform')]"
+cleaned,0.40635320963189814,0.012138802072995981,0.3141627514352354,0.02615745909150991,-0.002799163978810637,"[(3, 'manhattan', 'distance'), (1, 'manhattan', 'uniform'), (3, 'manhattan', 'distance'), (3, 'manhattan', 'distance'), (3, 'manhattan', 'uniform')]"
+cleaned_imputed_per_column,0.3997778178106047,0.0178653100462197,0.30550442900988045,0.020959594726793963,-0.00865832242535497,"[(3, 'manhattan', 'distance'), (1, 'manhattan', 'uniform'), (3, 'euclidean', 'distance'), (3, 'manhattan', 'distance'), (3, 'manhattan', 'uniform')]"
+cleaned_imputed_scaled,0.4698913108749174,0.024000385560167495,0.35004426952401196,0.01768006332991429,0.04453984051413151,"[(3, 'euclidean', 'uniform'), (1, 'manhattan', 'uniform'), (11, 'euclidean', 'distance'), (15, 'manhattan', 'distance'), (1, 'manhattan', 'uniform')]"
