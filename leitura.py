@@ -2218,6 +2218,421 @@ def tarefa_12_representacao_vs_tratamento(meta_all_df, resultado_10=None):
 
 ##------------------------------------------------------------ main
 
+
+from sklearn.metrics import confusion_matrix, recall_score
+
+
+# ==============================================================================
+# TAREFA 13: BALANCEAMENTO DE CLASSES (EXPERIENCIA 5)
+# ==============================================================================
+SMOTE_K = 5
+OUTRO_REMEDIO = "balanced_vote"
+CONDICOES_13 = ["untreated", "smote", OUTRO_REMEDIO, "ceiling"]
+
+
+def _smote(Z, y, n_classes, rng, k=SMOTE_K):
+    counts = np.bincount(y, minlength=n_classes)
+    target = counts.max()
+    new_Z, new_y, parents = [], [], []
+    for c in range(n_classes):
+        need = int(target - counts[c])
+        if need <= 0 or counts[c] < 2:
+            continue
+        idx = np.flatnonzero(y == c)
+        Zc = Z[idx]
+        kk = min(k, len(idx) - 1)
+        neighbours = NearestNeighbors(n_neighbors=kk + 1).fit(Zc).kneighbors(Zc)[1]
+        base = rng.randint(0, len(idx), need)
+        partner = neighbours[base, rng.randint(1, kk + 1, need)]
+        gap = rng.rand(need, 1)
+        new_Z.append(Zc[base] + gap * (Zc[partner] - Zc[base]))
+        new_y.append(np.full(need, c))
+        parents.append(idx[base])
+    if not new_Z:
+        return Z, y, np.zeros(len(y), dtype=bool), np.arange(len(y))
+    synthetic_Z = np.vstack(new_Z)
+    synthetic_y = np.concatenate(new_y)
+    parent_index = np.concatenate(parents)
+    Z_out = np.vstack([Z, synthetic_Z])
+    y_out = np.concatenate([y, synthetic_y])
+    is_synthetic = np.concatenate([np.zeros(len(y), dtype=bool), np.ones(len(synthetic_y), dtype=bool)])
+    return Z_out, y_out, is_synthetic, np.concatenate([np.arange(len(y)), parent_index])
+
+
+def _prever_grelha_balanceada(Z_train, y_train, Z_test, n_classes, class_weight=None):
+    k_max = min(31, Z_train.shape[0])
+    votes = {}
+    for metric in ("euclidean", "manhattan"):
+        nn = NearestNeighbors(n_neighbors=k_max, metric=metric).fit(Z_train)
+        dist, idx = nn.kneighbors(Z_test)
+        onehot = np.eye(n_classes)[y_train[idx]]
+        for weights in ("uniform", "distance"):
+            if weights == "uniform":
+                w = np.ones_like(dist)
+            else:
+                with np.errstate(divide="ignore"):
+                    w = 1.0 / dist
+                exact = np.isinf(w)
+                rows = exact.any(axis=1)
+                w[rows] = exact[rows].astype(float)
+            if class_weight is not None:
+                w = w * class_weight[y_train[idx]]
+            votes[(metric, weights)] = np.cumsum(onehot * w[:, :, None], axis=1)
+    predictions = {}
+    for k, metric, weights in GRELHA:
+        if k <= k_max:
+            predictions[(k, metric, weights)] = votes[(metric, weights)][:, k - 1, :].argmax(axis=1)
+    return predictions
+
+
+def _aplicar_remedio(Z, y, remedy, n_classes, rng):
+    class_weight = None
+    if remedy == "smote":
+        Z, y, _, _ = _smote(Z, y, n_classes, rng)
+    elif remedy == OUTRO_REMEDIO:
+        counts = np.bincount(y, minlength=n_classes).astype(float)
+        class_weight = counts.sum() / (n_classes * np.maximum(counts, 1.0))
+    return Z, y, class_weight
+
+
+def _treino_com_extras(X, y, train_index, forbidden_groups, extra):
+    X_train, y_train = X[train_index], y[train_index]
+    if extra is None:
+        return X_train, y_train
+    keep = ~np.isin(extra["groups"], np.asarray(list(forbidden_groups)))
+    return np.vstack([X_train, extra["X"][keep]]), np.concatenate([y_train, extra["y"][keep]])
+
+
+def _avaliar_condicao_13(X, y, groups, construtor, n_classes, remedy="untreated",
+                         extra=None, eval_mask=None, seed=SEED):
+    """
+    Mesmo protocolo de _avaliar_condicao (artist-disjoint, hiperparametros escolhidos dentro
+    da dobra), com o remedio aplicado so a parte de treino de cada ajuste, depois da reducao.
+    'extra' sao musicas de treino adicionais (as restauradas), nunca de artistas da parte
+    de validacao. 'eval_mask' restringe a pontuacao a certas linhas.
+    """
+    start_time = time.time()
+    labels = np.arange(n_classes)
+    outer = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=seed)
+    accuracies, f1_scores, chosen, recalls = [], [], [], []
+    confusion = np.zeros((n_classes, n_classes), dtype=int)
+    for fold, (train_index, valid_index) in enumerate(outer.split(X, y, groups)):
+        if eval_mask is not None:
+            valid_index = valid_index[eval_mask[valid_index]]
+        outer_forbidden = set(groups[valid_index])
+        inner = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=fold)
+        X_fold, y_fold, g_fold = X[train_index], y[train_index], groups[train_index]
+        scores = {config: [] for config in GRELHA}
+        for step, (inner_train, inner_valid) in enumerate(inner.split(X_fold, y_fold, g_fold)):
+            if eval_mask is not None:
+                inner_valid = inner_valid[eval_mask[train_index][inner_valid]]
+            forbidden = outer_forbidden | set(g_fold[inner_valid])
+            X_t, y_t = _treino_com_extras(X_fold, y_fold, inner_train, forbidden, extra)
+            pipeline = construtor()
+            pipeline.fit(X_t, y_t)
+            Z_t = pipeline.transform(X_t)
+            Z_v = pipeline.transform(X_fold[inner_valid])
+            rng = np.random.RandomState(seed + 1000 * fold + step)
+            Z_t, y_t, class_weight = _aplicar_remedio(Z_t, y_t, remedy, n_classes, rng)
+            predictions = _prever_grelha_balanceada(Z_t, y_t, Z_v, n_classes, class_weight)
+            for config, prediction in predictions.items():
+                scores[config].append(
+                    f1_score(y_fold[inner_valid], prediction, labels=labels, average="macro", zero_division=0)
+                )
+        best_config, best_score = None, -1.0
+        for config in GRELHA:
+            if scores[config] and np.mean(scores[config]) > best_score:
+                best_config, best_score = config, float(np.mean(scores[config]))
+        X_t, y_t = _treino_com_extras(X, y, train_index, outer_forbidden, extra)
+        pipeline = construtor()
+        pipeline.fit(X_t, y_t)
+        Z_t = pipeline.transform(X_t)
+        Z_v = pipeline.transform(X[valid_index])
+        rng = np.random.RandomState(seed + 1000 * fold + 999)
+        Z_t, y_t, class_weight = _aplicar_remedio(Z_t, y_t, remedy, n_classes, rng)
+        prediction = _prever_grelha_balanceada(Z_t, y_t, Z_v, n_classes, class_weight)[best_config]
+        accuracies.append(accuracy_score(y[valid_index], prediction))
+        f1_scores.append(
+            f1_score(y[valid_index], prediction, labels=labels, average="macro", zero_division=0)
+        )
+        recalls.append(recall_score(y[valid_index], prediction, labels=labels, average=None, zero_division=0))
+        confusion += confusion_matrix(y[valid_index], prediction, labels=labels)
+        chosen.append(best_config)
+    return {
+        "accuracy": float(np.mean(accuracies)), "accuracy_std": float(np.std(accuracies)),
+        "macro_f1": float(np.mean(f1_scores)), "macro_f1_std": float(np.std(f1_scores)),
+        "recall_per_class": np.mean(recalls, axis=0), "recall_per_class_std": np.std(recalls, axis=0),
+        "confusion": confusion, "hyperparameters": chosen, "seconds": time.time() - start_time,
+    }
+
+
+# ------------------------------------------------------------ restauro de musicas
+def _restaurar_dados(meta_all_df, dados):
+    global OUT_DIR
+    original = pd.read_csv(os.path.join(ORIG_DIR, "metadata.csv"))
+    present = set(meta_all_df["Audio_Song"])
+    tests = set(pd.read_csv(os.path.join(ECAC_DIR, "test_songs.csv"))["Audio_Song"])
+    candidates = original[~original["Audio_Song"].isin(present)].drop_duplicates(subset=["Audio_Song"]).copy()
+    assert not candidates["Audio_Song"].isin(tests).any(), "uma musica restaurada pertence a particao de teste"
+    candidates = candidates[candidates["Audio_Song"] != DUPLICATE_SONG]
+
+    key = lambda df: (_normalizar_artistas(df) + "||" + df["Title"].astype(str).str.strip().str.lower())
+    train_keys = set(key(meta_all_df[meta_all_df["Audio_Song"].isin(dados["ids"])]))
+    repeated = key(candidates).isin(train_keys)
+    print(f"  Restauro: {len(candidates)} candidatas em merge_original/, {int(repeated.sum())} repetem artista+titulo do treino")
+    candidates = candidates[~repeated]
+    assert len(candidates) > 0, "nada para restaurar: confirmar merge_original/metadata.csv e IMBALANCE.md"
+    restored, _ = tarefa_4_3_detetar_e_corrigir_erros(candidates)
+    restored = restored.reset_index(drop=True)
+
+    ids_ecac = np.load(os.path.join(OUT_DIR, "section10_ids.npy"))
+    base = meta_all_df.drop_duplicates(subset=["Audio_Song"]).set_index("Audio_Song").loc[ids_ecac].reset_index()
+    train_mask = np.load(os.path.join(OUT_DIR, "section10_train_mask.npy"))
+    combined = pd.concat([base, restored], ignore_index=True, sort=False)
+    mask = np.concatenate([train_mask, np.zeros(len(restored), dtype=bool)])
+    metadata_all, _, _ = _metadata_representation(combined, mask)
+    saved = np.load(os.path.join(OUT_DIR, "section10_metadata.npy"))
+    if saved.shape == metadata_all[:len(base)].shape and not np.allclose(
+            saved, metadata_all[:len(base)], equal_nan=True):
+        print("  AVISO: a matriz de metadados recalculada difere da da seccao 10")
+    metadata_restored = metadata_all[len(base):]
+
+    original_out_dir = OUT_DIR
+    OUT_DIR = os.path.join(original_out_dir, "section13_restored")
+    os.makedirs(OUT_DIR, exist_ok=True)
+    try:
+        ids, lyric_ids, quadrants = (restored["Audio_Song"].tolist(), restored["Lyric_Song"].tolist(),
+                                     restored["Quadrant"].tolist())
+        A, L, C = _engineered_matrices(ids, lyric_ids, quadrants)
+        A_l = _audio_learned(ids, quadrants)
+        L_l = _lyrics_learned(ids, lyric_ids, quadrants)
+        C_l = _cover_learned(ids, quadrants)
+    finally:
+        OUT_DIR = original_out_dir
+
+    class_index = {c: i for i, c in enumerate(dados["classes"])}
+    return {
+        "blocks": {"audio_eng": A, "lyrics_eng": L, "cover_eng": C, "metadata": metadata_restored,
+                   "audio_learned": A_l, "lyrics_learned": L_l, "cover_learned": C_l},
+        "y": restored["Quadrant"].map(class_index).to_numpy(),
+        "groups": _normalizar_artistas(restored).to_numpy(),
+        "ids": restored["Audio_Song"].to_numpy(),
+    }
+
+
+def _distribuicao_classes_13(dados, restored):
+    classes = dados["classes"]
+    rows = []
+    for i, name in enumerate(classes):
+        train_n = int((dados["y"] == i).sum())
+        restored_n = int((restored["y"] == i).sum())
+        rows.append({
+            "class": name, "train_songs": train_n, "restored_songs": restored_n,
+            "train_plus_restored": train_n + restored_n,
+            "train_artists": int(len(set(dados["groups"][dados["y"] == i]))),
+            "restored_artists": int(len(set(restored["groups"][restored["y"] == i]))),
+            "restored_artists_new": int(len(set(restored["groups"][restored["y"] == i])
+                                            - set(dados["groups"][dados["y"] == i]))),
+        })
+    table = pd.DataFrame(rows)
+    table["train_share"] = table["train_songs"] / table["train_songs"].sum()
+    table["restored_share_of_class"] = table["restored_songs"] / table["train_plus_restored"]
+    table.to_csv(os.path.join(OUT_DIR, "section13_class_counts.csv"), index=False)
+    return table
+
+
+# ------------------------------------------------------------ 13.1 e 13.2
+def _tabela_condicoes_13(results, classes):
+    untreated, ceiling = results["untreated"]["macro_f1"], results["ceiling"]["macro_f1"]
+    gap = ceiling - untreated
+    rows = []
+    for name in CONDICOES_13:
+        r = results[name]
+        row = {
+            "condition": name, "macro_f1": r["macro_f1"], "macro_f1_std": r["macro_f1_std"],
+            "accuracy": r["accuracy"], "accuracy_std": r["accuracy_std"],
+            "difference_vs_untreated": r["macro_f1"] - untreated,
+            "gap_to_ceiling": gap,
+            "gap_recovered": (r["macro_f1"] - untreated) / gap if gap > 0 else np.nan,
+            "seconds": r["seconds"], "chosen_hyperparameters": _hp_str(r["hyperparameters"]),
+        }
+        for i, c in enumerate(classes):
+            row[f"recall_{c}"] = float(r["recall_per_class"][i])
+            row[f"recall_std_{c}"] = float(r["recall_per_class_std"][i])
+        rows.append(row)
+    table = pd.DataFrame(rows)
+    table.to_csv(os.path.join(OUT_DIR, "section13_conditions.csv"), index=False)
+    for name in CONDICOES_13:
+        pd.DataFrame(results[name]["confusion"], index=[f"true_{c}" for c in classes],
+                     columns=[f"pred_{c}" for c in classes]).to_csv(
+            os.path.join(OUT_DIR, f"section13_confusion_{name}.csv"))
+    return table
+
+
+def _por_classe_13_2(results, counts, classes):
+    rows = []
+    for i, c in enumerate(classes):
+        row = {"class": c, "train_songs": int(counts.loc[i, "train_songs"]),
+               "restored_songs": int(counts.loc[i, "restored_songs"])}
+        for name in CONDICOES_13:
+            row[f"recall_{name}"] = float(results[name]["recall_per_class"][i])
+        row["recall_gain_smote"] = row["recall_smote"] - row["recall_untreated"]
+        row[f"recall_gain_{OUTRO_REMEDIO}"] = row[f"recall_{OUTRO_REMEDIO}"] - row["recall_untreated"]
+        row["recall_gain_ceiling"] = row["recall_ceiling"] - row["recall_untreated"]
+        confusion = results["untreated"]["confusion"][i].astype(float)
+        confusion_share = confusion / max(confusion.sum(), 1.0)
+        confusion_share[i] = 0.0
+        row["most_confused_with_untreated"] = classes[int(confusion_share.argmax())]
+        row["share_confused_with_it"] = float(confusion_share.max())
+        rows.append(row)
+    table = pd.DataFrame(rows)
+    table.to_csv(os.path.join(OUT_DIR, "section13_per_class.csv"), index=False)
+    return table
+
+
+# ------------------------------------------------------------------ 13.3
+def _vizinhos_smote_13_3(X, y, groups, construtor, n_classes, classes):
+    outer = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=SEED)
+    train_index, valid_index = next(iter(outer.split(X, y, groups)))
+    pipeline = construtor()
+    pipeline.fit(X[train_index], y[train_index])
+    Z_t, Z_v = pipeline.transform(X[train_index]), pipeline.transform(X[valid_index])
+    rng = np.random.RandomState(SEED)
+    Z_res, y_res, is_synthetic, parents = _smote(Z_t, y[train_index], n_classes, rng)
+    nn = NearestNeighbors(n_neighbors=5).fit(Z_res)
+    _, neighbours = nn.kneighbors(Z_v)
+    rows = []
+    real_nn = NearestNeighbors(n_neighbors=2).fit(Z_t).kneighbors(Z_t)[0][:, 1]
+    synthetic_nn = NearestNeighbors(n_neighbors=1).fit(Z_t).kneighbors(Z_res[is_synthetic])[0][:, 0]
+    for i, c in enumerate(classes):
+        valid_c = y[valid_index] == i
+        neighbour_is_synthetic = is_synthetic[neighbours[valid_c]]
+        synthetic_c = y_res[is_synthetic] == i
+        rows.append({
+            "class": c, "real_train": int((y[train_index] == i).sum()),
+            "synthetic_added": int(synthetic_c.sum()),
+            "share_of_5NN_that_are_synthetic_for_validation_songs_of_class":
+                float(neighbour_is_synthetic.mean()) if valid_c.any() else np.nan,
+            "mean_dist_real_to_nearest_other_real": float(real_nn[y[train_index] == i].mean()),
+            "mean_dist_synthetic_to_nearest_real": float(synthetic_nn[synthetic_c].mean()) if synthetic_c.any() else np.nan,
+        })
+    table = pd.DataFrame(rows)
+    table.to_csv(os.path.join(OUT_DIR, "section13_smote_neighbours.csv"), index=False)
+
+    if Z_t.shape[1] > 2:
+        projector = PCA(n_components=2, random_state=SEED).fit(Z_t)
+        P_res, label = projector.transform(Z_res), "PCA of the reduced space"
+    else:
+        P_res, label = Z_res, "reduced space"
+    figure, axis = plt.subplots(figsize=(7.5, 6))
+    for i, c in enumerate(classes):
+        real = (~is_synthetic) & (y_res == i)
+        synthetic = is_synthetic & (y_res == i)
+        axis.scatter(P_res[real, 0], P_res[real, 1], s=14, alpha=0.7, label=f"{c} real")
+        axis.scatter(P_res[synthetic, 0], P_res[synthetic, 1], s=26, marker="x", alpha=0.7, label=f"{c} synthetic")
+    axis.set_xlabel("component 1")
+    axis.set_ylabel("component 2")
+    axis.set_title(f"SMOTE samples among the real ones (training part of fold 1, {label})")
+    axis.legend(fontsize=7, ncol=2)
+    figure.tight_layout()
+    figure.savefig(os.path.join(OUT_DIR, "section13_smote_2d.png"), dpi=150)
+    plt.close(figure)
+    return table
+
+
+# ------------------------------------------------------------------ 13.4
+def _local_errado_13_4(X, y, groups, sizes, cell, construtor, n_classes, right_place):
+    prep = PreparadorEmBlocos(sizes, weight_blocks=cell["treatment_key"] in ("pca", "lda")).fit(X)
+    Xp = prep.transform(X)
+    rng = np.random.RandomState(SEED)
+    X_res, y_res, is_synthetic, parents = _smote(Xp, y, n_classes, rng)
+    g_res = np.concatenate([groups, groups[parents[len(y):]]])
+    X_aug = np.vstack([X_res])
+    rows = []
+    for name, mask in (("SMOTE before splitting, synthetic songs also scored", None),
+                       ("SMOTE before splitting, only real songs scored", ~is_synthetic)):
+        r = _avaliar_condicao_13(X_aug, y_res, g_res, construtor, n_classes, "untreated", eval_mask=mask)
+        rows.append({"placement": name, "macro_f1": r["macro_f1"], "macro_f1_std": r["macro_f1_std"],
+                     "accuracy": r["accuracy"],
+                     "inflation_vs_correct_smote": r["macro_f1"] - right_place["macro_f1"],
+                     "synthetic_rows": int(is_synthetic.sum())})
+    rows.insert(0, {"placement": "SMOTE inside the training part of each fold (correct)",
+                    "macro_f1": right_place["macro_f1"], "macro_f1_std": right_place["macro_f1_std"],
+                    "accuracy": right_place["accuracy"], "inflation_vs_correct_smote": 0.0,
+                    "synthetic_rows": np.nan})
+    table = pd.DataFrame(rows)
+    table.to_csv(os.path.join(OUT_DIR, "section13_wrong_place.csv"), index=False)
+    return table
+
+
+def _celula_levada(resultado_12):
+    if resultado_12 is not None:
+        carried = resultado_12["carried"]
+    else:
+        with open(os.path.join(OUT_DIR, "section12_carried_cell.json")) as handle:
+            carried = json.load(handle)
+    return {"representation": carried["representation"], "treatment": carried["treatment"],
+            "treatment_key": carried["construir_tratamento_key"], "dimension": int(carried["dimension"])}
+
+
+def tarefa_13_balanceamento(meta_all_df, resultado_10=None, resultado_12=None):
+    os.makedirs(OUT_DIR, exist_ok=True)
+    dados = _dados_seccao_10(meta_all_df, resultado_10)
+    cell = _celula_levada(resultado_12)
+    classes = list(dados["classes"])
+    n_classes = len(classes)
+    print(f"\n13. BALANCEAMENTO DE CLASSES ({len(dados['y'])} musicas de treino; teste nao usado)")
+    print(f" - Celula da seccao 12: {cell['representation']} / {cell['treatment']} / d={cell['dimension']}")
+    for folder in (os.path.dirname(ECAC_DIR), ECAC_DIR):
+        path = os.path.join(folder, "IMBALANCE.md")
+        if os.path.isfile(path):
+            print(" - IMBALANCE.md:")
+            print("   " + "\n   ".join(open(path, encoding="utf-8", errors="ignore").read().splitlines()[:25]))
+            break
+
+    X, _, sizes, _ = _matriz(cell["representation"], dados)
+    y, groups = dados["y"], dados["groups"]
+    restored = _restaurar_dados(meta_all_df, dados)
+    Xr = np.hstack([restored["blocks"][b] for b in REPRESENTACOES[cell["representation"]]]).astype(float)
+    counts = _distribuicao_classes_13(dados, restored)
+    print("\nDistribuicao das classes (treino, restauradas):")
+    print(counts.round(3).to_string(index=False))
+
+    construtor = lambda: construir_tratamento(cell["treatment_key"], cell["dimension"], sizes)
+    extra = {"X": Xr, "y": restored["y"], "groups": restored["groups"]}
+    results = {}
+    for name in CONDICOES_13:
+        print(f"  a avaliar {name} ...")
+        if name == "ceiling":
+            results[name] = _avaliar_condicao_13(X, y, groups, construtor, n_classes, "untreated", extra=extra)
+        else:
+            results[name] = _avaliar_condicao_13(X, y, groups, construtor, n_classes, name)
+
+    conditions = _tabela_condicoes_13(results, classes)
+    per_class = _por_classe_13_2(results, counts, classes)
+    neighbours = _vizinhos_smote_13_3(X, y, groups, construtor, n_classes, classes)
+    wrong = _local_errado_13_4(X, y, groups, sizes, cell, construtor, n_classes, results["smote"])
+
+    readings = pd.DataFrame([
+        {"experiment": 5, "condition_A": "untreated", "condition_B": name,
+         "score_A": results["untreated"]["macro_f1"], "score_B": results[name]["macro_f1"],
+         "difference": results[name]["macro_f1"] - results["untreated"]["macro_f1"],
+         "hyperparameters_B": _hp_str(results[name]["hyperparameters"])}
+        for name in ("smote", OUTRO_REMEDIO, "ceiling")
+    ])
+    readings.to_csv(os.path.join(OUT_DIR, "section13_readings_for_14_1.csv"), index=False)
+
+    print("\n13.1 Quatro condicoes (macro F1, recall por classe) e fraccao da distancia ao tecto recuperada:")
+    print(conditions.drop(columns=["chosen_hyperparameters"]).round(4).to_string(index=False))
+    print("\n13.2 Por classe:")
+    print(per_class.round(4).to_string(index=False))
+    print("\n13.3 SMOTE e vizinhos (dobra 1):")
+    print(neighbours.round(4).to_string(index=False))
+    print("\n13.4 SMOTE no sitio errado:")
+    print(wrong.round(4).to_string(index=False))
+    return {"conditions": conditions, "per_class": per_class, "counts": counts, "smote_neighbours": neighbours,
+            "wrong_place": wrong, "readings": readings, "results": results}
+
 if __name__ == "__main__":
     meta_train, meta_test, meta_all = tarefa_1_separar_teste()
     tarefa_2_2_verificar_fontes(metadata_df=meta_all)
@@ -2239,3 +2654,4 @@ if __name__ == "__main__":
     tarefa_10_representacoes(meta_train, meta_test, meta_all)
     tarefa_11_selecao_transformacao(meta_all)
     tarefa_12_representacao_vs_tratamento(meta_all)
+    tarefa_13_balanceamento(meta_all)
