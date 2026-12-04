@@ -1,0 +1,5 @@
+cenario,macro_f1,std,accuracy,inflacao_pp
+SMOTE dentro da dobra de treino (CORRETO),0.7211,0.0132,0.7682,0.0
+SMOTE antes de CV Artist-Disjoint (sinteticas avaliadas),0.9986,0.0028,0.9986,27.75
+SMOTE antes de CV Estratificado (so reais avaliadas),1.0,0.0,1.0,27.89
+SMOTE antes de CV Estratificado (todas avaliadas),1.0,0.0,1.0,27.89

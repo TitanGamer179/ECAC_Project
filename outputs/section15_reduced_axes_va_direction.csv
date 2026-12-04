@@ -1,0 +1,4 @@
+component,pearson_valence,spearman_valence,pearson_arousal,spearman_arousal,primary_direction
+LDA_1,-0.0382,0.3777,0.479,0.7143,+Arousal (r=+0.479)
+LDA_2,-0.8588,-0.7535,-0.6742,-0.6206,-Valence (r=-0.859)
+LDA_3,-0.3147,-0.3661,0.151,-0.2276,-Valence (r=-0.315)

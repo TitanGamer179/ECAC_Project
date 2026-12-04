@@ -1,0 +1,13 @@
+codigo,coluna,mecanismo,n,metodo,MAE,RMSE,Bias
+B4,Relevance,MCAR,120,Media,0.0418,0.0908,-0.001
+B4,Relevance,MCAR,120,Mediana,0.0329,0.094,-0.0243
+B4,Relevance,MCAR,120,"KNNImputer (k=5, escalado)",0.0476,0.0951,0.0018
+B4,Relevance,MCAR,120,IterativeImputer (MICE),0.0406,0.0884,-0.0017
+B1,Duration,MNAR,180,Media,78.9276,133.682,-65.9369
+B1,Duration,MNAR,180,Mediana,83.6722,137.7214,-73.7833
+B1,Duration,MNAR,180,"KNNImputer (k=5, escalado)",73.5788,128.3907,-56.7984
+B1,Duration,MNAR,180,IterativeImputer (MICE),78.4528,134.6546,-66.9595
+B2,ActualYear,MAR (n musicas artista),220,Media,11.082,13.4159,-0.9535
+B2,ActualYear,MAR (n musicas artista),220,Mediana,10.2318,14.1728,4.6682
+B2,ActualYear,MAR (n musicas artista),220,"KNNImputer (k=5, escalado)",4.4415,7.5248,0.0629
+B2,ActualYear,MAR (n musicas artista),220,IterativeImputer (MICE),0.941,4.0438,0.185

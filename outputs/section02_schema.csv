@@ -1,0 +1,28 @@
+coluna,papel,escala_stevens,conteudo_previsto
+Audio_Song,Identificador,Nao-variavel (Chave),ID do excerto audio (audio/<Quadrant>/)
+Lyric_Song,Identificador,Nao-variavel (Chave),ID do ficheiro de letra (lyrics/<Quadrant>/)
+Quadrant,Alvo,Nominal (4 classes),Quadrante emocional de Russell Q1..Q4
+AllMusic Id,Identificador,Nao-variavel (Chave),Identificador da faixa no catalogo AllMusic
+AllMusic Extraction Date,Administrativa,Nominal (Binaria),Campanha de recolha: Old ou New
+Artist,Identificador / Chave de Grupo,Nominal (Alta card.),Artista interprete (unidade de agrupamento para CV)
+Title,Identificador / Texto Livre,Nao-variavel (Texto),Titulo publicado da faixa
+Relevance,Medicao (Recuperacao),Racio (Continua),Pontuacao de relevancia devolvida pela pesquisa AllMusic
+Year,Medicao (Data),Intervalo (Data texto),Data de lancamento na AllMusic (previsto YYYY-MM-DD)
+LowestYear,Medicao (Data),Intervalo (Data texto),"Data mais antiga conhecida (previsto DD/MM/YYYY, <= ActualYear)"
+Duration,Medicao,Racio (Continua),Duracao da faixa completa em segundos (> 0)
+Moods,Medicao (Etiquetas),Nominal Multi-etiqueta,Etiquetas de humor reduzidas da AllMusic
+MoodsAll,Medicao (Etiquetas),Nominal Multi-etiqueta,Etiquetas de humor completas da AllMusic
+MoodsAllWeights,Medicao (Pesos),Ordinal Multi-etiqueta,Pesos por etiqueta de MoodsAll (mesma ordem/numero)
+Genres,Medicao (Etiquetas),Nominal Multi-etiqueta,Etiquetas de genero musical
+GenreWeights,Medicao (Pesos),Ordinal Multi-etiqueta,Pesos por etiqueta de Genres
+Themes,Medicao (Etiquetas),Nominal Multi-etiqueta,Etiquetas de temas emocionais/situacionais
+ThemeWeights,Medicao (Pesos),Ordinal Multi-etiqueta,Pesos por etiqueta de Themes
+Styles,Medicao (Etiquetas),Nominal Multi-etiqueta,Etiquetas de sub-genero/estilo musical
+StyleWeights,Medicao (Pesos),Ordinal Multi-etiqueta,Pesos por etiqueta de Styles
+AppearancesTrackIDs,Identificador (Ligacao),Chave Multi-etiqueta,IDs AllMusic de outras edicoes da mesma gravacao
+AppearancesAlbumIDs,Identificador (Ligacao),Chave Multi-etiqueta,IDs de album correspondentes a AppearancesTrackIDs
+Sample,Administrativa,Nominal (Binaria),Indica se havia excerto de 30 s disponivel
+SampleURL,Administrativa,Nao-variavel (URL),Endereco de recolha do excerto
+ActualYear,Medicao (Data),Intervalo (Discreta),"Ano de lancamento adotado pelos autores (4 digitos, nao futuro)"
+num_Genres,Medicao (Contagem),Racio (Discreta),Numero de etiquetas de genero
+num_MoodsAll,Medicao (Contagem),Racio (Discreta),Numero de etiquetas de humor

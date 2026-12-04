@@ -1,0 +1,66 @@
+{
+  "stratified_acc": 0.39285414039512406,
+  "stratified_acc_std": 0.0472753051662435,
+  "stratified_f1": 0.312573470539908,
+  "stratified_f1_std": 0.0378517800592428,
+  "stratified_params": [
+    [
+      1,
+      "euclidean",
+      "uniform"
+    ],
+    [
+      1,
+      "euclidean",
+      "uniform"
+    ],
+    [
+      3,
+      "manhattan",
+      "distance"
+    ],
+    [
+      1,
+      "euclidean",
+      "uniform"
+    ],
+    [
+      13,
+      "euclidean",
+      "distance"
+    ]
+  ],
+  "disjoint_acc": 0.38734762505254305,
+  "disjoint_acc_std": 0.024944544078222063,
+  "disjoint_f1": 0.2951466847758076,
+  "disjoint_f1_std": 0.02206656775571238,
+  "disjoint_params": [
+    [
+      1,
+      "manhattan",
+      "uniform"
+    ],
+    [
+      1,
+      "euclidean",
+      "uniform"
+    ],
+    [
+      1,
+      "euclidean",
+      "uniform"
+    ],
+    [
+      1,
+      "euclidean",
+      "uniform"
+    ],
+    [
+      11,
+      "euclidean",
+      "distance"
+    ]
+  ],
+  "gap_acc_pp": 0.55,
+  "gap_f1_pp": 1.74
+}

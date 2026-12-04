@@ -1,0 +1,426 @@
+{
+  "base_test_macro_f1": 0.7548,
+  "block_importance": [
+    {
+      "group": "audio_learned",
+      "n_cols": 2048,
+      "mean_f1_drop": 0.403,
+      "std_f1_drop": 0.0236,
+      "drop_Q1": 0.3966,
+      "drop_Q2": 0.7161,
+      "drop_Q3": 0.3217,
+      "drop_Q4": 0.1776
+    },
+    {
+      "group": "lyrics_learned",
+      "n_cols": 384,
+      "mean_f1_drop": 0.131,
+      "std_f1_drop": 0.013,
+      "drop_Q1": 0.1045,
+      "drop_Q2": 0.0978,
+      "drop_Q3": 0.1101,
+      "drop_Q4": 0.2116
+    },
+    {
+      "group": "cover_learned",
+      "n_cols": 2048,
+      "mean_f1_drop": 0.023,
+      "std_f1_drop": 0.0181,
+      "drop_Q1": 0.0421,
+      "drop_Q2": 0.0032,
+      "drop_Q3": 0.0124,
+      "drop_Q4": 0.0343
+    }
+  ],
+  "reduced_axes_va_direction": [
+    {
+      "component": "LDA_1",
+      "pearson_valence": -0.0382,
+      "spearman_valence": 0.3777,
+      "pearson_arousal": 0.479,
+      "spearman_arousal": 0.7143,
+      "primary_direction": "+Arousal (r=+0.479)"
+    },
+    {
+      "component": "LDA_2",
+      "pearson_valence": -0.8588,
+      "spearman_valence": -0.7535,
+      "pearson_arousal": -0.6742,
+      "spearman_arousal": -0.6206,
+      "primary_direction": "-Valence (r=-0.859)"
+    },
+    {
+      "component": "LDA_3",
+      "pearson_valence": -0.3147,
+      "spearman_valence": -0.3661,
+      "pearson_arousal": 0.151,
+      "spearman_arousal": -0.2276,
+      "primary_direction": "-Valence (r=-0.315)"
+    }
+  ],
+  "top10_individual_features": [],
+  "four_cases_summary": [
+    {
+      "caso": "correta",
+      "test_song": "MT0030214520",
+      "test_artist": "Gorilla Biscuits",
+      "test_title": "Forgotten",
+      "true_Q": "Q2",
+      "pred_Q": "Q2",
+      "confianca": 1.0,
+      "votos_k_vizinhos": {
+        "Q2": 15
+      },
+      "vizinho_rank": 1,
+      "vizinho_id": "MT0003880691",
+      "vizinho_artist": "10,000 Things",
+      "vizinho_title": "Night of the Femaliens",
+      "vizinho_Q": "Q2",
+      "distancia": 0.5086
+    },
+    {
+      "caso": "correta",
+      "test_song": "MT0030214520",
+      "test_artist": "Gorilla Biscuits",
+      "test_title": "Forgotten",
+      "true_Q": "Q2",
+      "pred_Q": "Q2",
+      "confianca": 1.0,
+      "votos_k_vizinhos": {
+        "Q2": 15
+      },
+      "vizinho_rank": 2,
+      "vizinho_id": "MT0001542457",
+      "vizinho_artist": "AC/DC",
+      "vizinho_title": "Show Down in Flames",
+      "vizinho_Q": "Q2",
+      "distancia": 1.0068
+    },
+    {
+      "caso": "correta",
+      "test_song": "MT0030214520",
+      "test_artist": "Gorilla Biscuits",
+      "test_title": "Forgotten",
+      "true_Q": "Q2",
+      "pred_Q": "Q2",
+      "confianca": 1.0,
+      "votos_k_vizinhos": {
+        "Q2": 15
+      },
+      "vizinho_rank": 3,
+      "vizinho_id": "MT0003859252",
+      "vizinho_artist": "Babes in Toyland",
+      "vizinho_title": "Spit to See the Shine",
+      "vizinho_Q": "Q2",
+      "distancia": 1.2424
+    },
+    {
+      "caso": "correta",
+      "test_song": "MT0030214520",
+      "test_artist": "Gorilla Biscuits",
+      "test_title": "Forgotten",
+      "true_Q": "Q2",
+      "pred_Q": "Q2",
+      "confianca": 1.0,
+      "votos_k_vizinhos": {
+        "Q2": 15
+      },
+      "vizinho_rank": 4,
+      "vizinho_id": "MT0006778622",
+      "vizinho_artist": "Donae'o",
+      "vizinho_title": "Fit But You Know It",
+      "vizinho_Q": "Q2",
+      "distancia": 1.2452
+    },
+    {
+      "caso": "correta",
+      "test_song": "MT0030214520",
+      "test_artist": "Gorilla Biscuits",
+      "test_title": "Forgotten",
+      "true_Q": "Q2",
+      "pred_Q": "Q2",
+      "confianca": 1.0,
+      "votos_k_vizinhos": {
+        "Q2": 15
+      },
+      "vizinho_rank": 5,
+      "vizinho_id": "MT0005760259",
+      "vizinho_artist": "New Model Army",
+      "vizinho_title": "Young, Gifted and Skint",
+      "vizinho_Q": "Q2",
+      "distancia": 1.472
+    },
+    {
+      "caso": "correta",
+      "test_song": "MT0000092637",
+      "test_artist": "Ella Fitzgerald",
+      "test_title": "Cryin' Mood",
+      "true_Q": "Q3",
+      "pred_Q": "Q3",
+      "confianca": 1.0,
+      "votos_k_vizinhos": {
+        "Q3": 15
+      },
+      "vizinho_rank": 1,
+      "vizinho_id": "MT0002580064",
+      "vizinho_artist": "Johnny Winter",
+      "vizinho_title": "Early in the Morning",
+      "vizinho_Q": "Q3",
+      "distancia": 0.6989
+    },
+    {
+      "caso": "correta",
+      "test_song": "MT0000092637",
+      "test_artist": "Ella Fitzgerald",
+      "test_title": "Cryin' Mood",
+      "true_Q": "Q3",
+      "pred_Q": "Q3",
+      "confianca": 1.0,
+      "votos_k_vizinhos": {
+        "Q3": 15
+      },
+      "vizinho_rank": 2,
+      "vizinho_id": "MT0006877397",
+      "vizinho_artist": "Love as Laughter",
+      "vizinho_title": "In Amber",
+      "vizinho_Q": "Q3",
+      "distancia": 0.8126
+    },
+    {
+      "caso": "correta",
+      "test_song": "MT0000092637",
+      "test_artist": "Ella Fitzgerald",
+      "test_title": "Cryin' Mood",
+      "true_Q": "Q3",
+      "pred_Q": "Q3",
+      "confianca": 1.0,
+      "votos_k_vizinhos": {
+        "Q3": 15
+      },
+      "vizinho_rank": 3,
+      "vizinho_id": "MT0007438571",
+      "vizinho_artist": "Liz Phair",
+      "vizinho_title": "Divorce Song",
+      "vizinho_Q": "Q3",
+      "distancia": 0.8841
+    },
+    {
+      "caso": "correta",
+      "test_song": "MT0000092637",
+      "test_artist": "Ella Fitzgerald",
+      "test_title": "Cryin' Mood",
+      "true_Q": "Q3",
+      "pred_Q": "Q3",
+      "confianca": 1.0,
+      "votos_k_vizinhos": {
+        "Q3": 15
+      },
+      "vizinho_rank": 4,
+      "vizinho_id": "MT0000320757",
+      "vizinho_artist": "The Everly Brothers",
+      "vizinho_title": "So Lonely",
+      "vizinho_Q": "Q3",
+      "distancia": 0.8916
+    },
+    {
+      "caso": "correta",
+      "test_song": "MT0000092637",
+      "test_artist": "Ella Fitzgerald",
+      "test_title": "Cryin' Mood",
+      "true_Q": "Q3",
+      "pred_Q": "Q3",
+      "confianca": 1.0,
+      "votos_k_vizinhos": {
+        "Q3": 15
+      },
+      "vizinho_rank": 5,
+      "vizinho_id": "MT0034197846",
+      "vizinho_artist": "Great Vocalists",
+      "vizinho_title": "Billie's Blues",
+      "vizinho_Q": "Q3",
+      "distancia": 0.9298
+    },
+    {
+      "caso": "incorreta",
+      "test_song": "MT0000638634",
+      "test_artist": "Lenny Kravitz",
+      "test_title": "Heaven Help",
+      "true_Q": "Q4",
+      "pred_Q": "Q3",
+      "confianca": 1.0,
+      "votos_k_vizinhos": {
+        "Q3": 15
+      },
+      "vizinho_rank": 1,
+      "vizinho_id": "MT0005740567",
+      "vizinho_artist": "Inner Circle",
+      "vizinho_title": "You've Lost That Lovin' Feelin'",
+      "vizinho_Q": "Q3",
+      "distancia": 0.4809
+    },
+    {
+      "caso": "incorreta",
+      "test_song": "MT0000638634",
+      "test_artist": "Lenny Kravitz",
+      "test_title": "Heaven Help",
+      "true_Q": "Q4",
+      "pred_Q": "Q3",
+      "confianca": 1.0,
+      "votos_k_vizinhos": {
+        "Q3": 15
+      },
+      "vizinho_rank": 2,
+      "vizinho_id": "MT0016469828",
+      "vizinho_artist": "Barrington Levy",
+      "vizinho_title": "SKLYLARK",
+      "vizinho_Q": "Q3",
+      "distancia": 0.4856
+    },
+    {
+      "caso": "incorreta",
+      "test_song": "MT0000638634",
+      "test_artist": "Lenny Kravitz",
+      "test_title": "Heaven Help",
+      "true_Q": "Q4",
+      "pred_Q": "Q3",
+      "confianca": 1.0,
+      "votos_k_vizinhos": {
+        "Q3": 15
+      },
+      "vizinho_rank": 3,
+      "vizinho_id": "MT0006877397",
+      "vizinho_artist": "Love as Laughter",
+      "vizinho_title": "In Amber",
+      "vizinho_Q": "Q3",
+      "distancia": 0.5527
+    },
+    {
+      "caso": "incorreta",
+      "test_song": "MT0000638634",
+      "test_artist": "Lenny Kravitz",
+      "test_title": "Heaven Help",
+      "true_Q": "Q4",
+      "pred_Q": "Q3",
+      "confianca": 1.0,
+      "votos_k_vizinhos": {
+        "Q3": 15
+      },
+      "vizinho_rank": 4,
+      "vizinho_id": "MT0002928993",
+      "vizinho_artist": "Guitar Slim",
+      "vizinho_title": "Quicksand",
+      "vizinho_Q": "Q3",
+      "distancia": 0.5725
+    },
+    {
+      "caso": "incorreta",
+      "test_song": "MT0000638634",
+      "test_artist": "Lenny Kravitz",
+      "test_title": "Heaven Help",
+      "true_Q": "Q4",
+      "pred_Q": "Q3",
+      "confianca": 1.0,
+      "votos_k_vizinhos": {
+        "Q3": 15
+      },
+      "vizinho_rank": 5,
+      "vizinho_id": "MT0000320757",
+      "vizinho_artist": "The Everly Brothers",
+      "vizinho_title": "So Lonely",
+      "vizinho_Q": "Q3",
+      "distancia": 0.7647
+    },
+    {
+      "caso": "incorreta",
+      "test_song": "MT0000091781",
+      "test_artist": "Marianne Faithfull",
+      "test_title": "Love in the Afternoon",
+      "true_Q": "Q3",
+      "pred_Q": "Q4",
+      "confianca": 1.0,
+      "votos_k_vizinhos": {
+        "Q4": 15
+      },
+      "vizinho_rank": 1,
+      "vizinho_id": "MT0008307409",
+      "vizinho_artist": "Edie Brickell",
+      "vizinho_title": "Picture Perfect Morning",
+      "vizinho_Q": "Q4",
+      "distancia": 1.3394
+    },
+    {
+      "caso": "incorreta",
+      "test_song": "MT0000091781",
+      "test_artist": "Marianne Faithfull",
+      "test_title": "Love in the Afternoon",
+      "true_Q": "Q3",
+      "pred_Q": "Q4",
+      "confianca": 1.0,
+      "votos_k_vizinhos": {
+        "Q4": 15
+      },
+      "vizinho_rank": 2,
+      "vizinho_id": "MT0011659985",
+      "vizinho_artist": "Shirley Bassey",
+      "vizinho_title": "Let's Fall in Love",
+      "vizinho_Q": "Q4",
+      "distancia": 1.7307
+    },
+    {
+      "caso": "incorreta",
+      "test_song": "MT0000091781",
+      "test_artist": "Marianne Faithfull",
+      "test_title": "Love in the Afternoon",
+      "true_Q": "Q3",
+      "pred_Q": "Q4",
+      "confianca": 1.0,
+      "votos_k_vizinhos": {
+        "Q4": 15
+      },
+      "vizinho_rank": 3,
+      "vizinho_id": "MT0003304271",
+      "vizinho_artist": "JIM BRICKMAN",
+      "vizinho_title": " Looking Back",
+      "vizinho_Q": "Q4",
+      "distancia": 2.0473
+    },
+    {
+      "caso": "incorreta",
+      "test_song": "MT0000091781",
+      "test_artist": "Marianne Faithfull",
+      "test_title": "Love in the Afternoon",
+      "true_Q": "Q3",
+      "pred_Q": "Q4",
+      "confianca": 1.0,
+      "votos_k_vizinhos": {
+        "Q4": 15
+      },
+      "vizinho_rank": 4,
+      "vizinho_id": "MT0012159808",
+      "vizinho_artist": "Stan Getz",
+      "vizinho_title": "My Old Flame",
+      "vizinho_Q": "Q4",
+      "distancia": 2.2979
+    },
+    {
+      "caso": "incorreta",
+      "test_song": "MT0000091781",
+      "test_artist": "Marianne Faithfull",
+      "test_title": "Love in the Afternoon",
+      "true_Q": "Q3",
+      "pred_Q": "Q4",
+      "confianca": 1.0,
+      "votos_k_vizinhos": {
+        "Q4": 15
+      },
+      "vizinho_rank": 5,
+      "vizinho_id": "A119-151",
+      "vizinho_artist": "Ciaran McAuley (Lisa Gerrard)",
+      "vizinho_title": "On an Ocean",
+      "vizinho_Q": "Q4",
+      "distancia": 2.3317
+    }
+  ],
+  "leakage_audit_columns_found": [],
+  "leakage_free": true
+}

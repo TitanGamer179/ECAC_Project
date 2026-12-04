@@ -1,0 +1,5 @@
+class,real_train,synthetic_added,share_5NN_synthetic_on_val
+Q1,288,0,0.0694
+Q2,89,199,0.4909
+Q3,276,12,0.1771
+Q4,71,217,0.3778

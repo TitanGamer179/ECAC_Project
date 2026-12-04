@@ -1,0 +1,17 @@
+{
+  "total_audio": 2216,
+  "total_lyrics": 2216,
+  "total_covers": 2019,
+  "meta_linhas": 1348,
+  "meta_audio_unicos": 1323,
+  "meta_lyrics_unicos": 1323,
+  "linhas_duplicadas_exatas": 25,
+  "av_linhas": 1323,
+  "meta_igual_av": true,
+  "audio_sem_meta": 893,
+  "lyrics_sem_meta": 893,
+  "meta_sem_audio": 0,
+  "meta_sem_lyrics": 0,
+  "covers_em_falta_no_meta": 109,
+  "covers_sem_meta": 805
+}

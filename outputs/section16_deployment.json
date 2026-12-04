@@ -1,0 +1,155 @@
+{
+  "all_10_identical": true,
+  "max_prob_diff": 5.897268795518329e-08,
+  "parity_table": [
+    {
+      "Audio_Song": "MT0009005900",
+      "Artist": "Merle Haggard ",
+      "Title": "I Made the Prison Band",
+      "true_Q": "Q1",
+      "offline_pred": "Q3",
+      "app_pred": "Q3",
+      "offline_conf": 1.0,
+      "app_conf": 1.0,
+      "max_prob_diff": 0.0,
+      "identical": true
+    },
+    {
+      "Audio_Song": "A153-130",
+      "Artist": "Irene Cara",
+      "Title": "What a Feeling",
+      "true_Q": "Q1",
+      "offline_pred": "Q1",
+      "app_pred": "Q1",
+      "offline_conf": 1.0,
+      "app_conf": 1.0,
+      "max_prob_diff": 0.0,
+      "identical": true
+    },
+    {
+      "Audio_Song": "MT0008891523",
+      "Artist": "Bee Gees",
+      "Title": "Too Much Heaven",
+      "true_Q": "Q1",
+      "offline_pred": "Q1",
+      "app_pred": "Q1",
+      "offline_conf": 0.7357,
+      "app_conf": 0.7357,
+      "max_prob_diff": 1e-08,
+      "identical": true
+    },
+    {
+      "Audio_Song": "MT0030214520",
+      "Artist": "Gorilla Biscuits",
+      "Title": "Forgotten",
+      "true_Q": "Q2",
+      "offline_pred": "Q2",
+      "app_pred": "Q2",
+      "offline_conf": 1.0,
+      "app_conf": 1.0,
+      "max_prob_diff": 0.0,
+      "identical": true
+    },
+    {
+      "Audio_Song": "MT0014953592",
+      "Artist": "DMX ",
+      "Title": "Life Be My Song",
+      "true_Q": "Q2",
+      "offline_pred": "Q2",
+      "app_pred": "Q2",
+      "offline_conf": 1.0,
+      "app_conf": 1.0,
+      "max_prob_diff": 0.0,
+      "identical": true
+    },
+    {
+      "Audio_Song": "MT0009263768",
+      "Artist": "George Strait",
+      "Title": "Four Down and Twelve Across",
+      "true_Q": "Q3",
+      "offline_pred": "Q1",
+      "app_pred": "Q1",
+      "offline_conf": 0.6979,
+      "app_conf": 0.6979,
+      "max_prob_diff": 0.0,
+      "identical": true
+    },
+    {
+      "Audio_Song": "MT0000092637",
+      "Artist": "Ella Fitzgerald",
+      "Title": "Cryin' Mood",
+      "true_Q": "Q3",
+      "offline_pred": "Q3",
+      "app_pred": "Q3",
+      "offline_conf": 1.0,
+      "app_conf": 1.0,
+      "max_prob_diff": 0.0,
+      "identical": true
+    },
+    {
+      "Audio_Song": "MT0004400843",
+      "Artist": "Cure, The",
+      "Title": "Want",
+      "true_Q": "Q3",
+      "offline_pred": "Q1",
+      "app_pred": "Q1",
+      "offline_conf": 0.7963,
+      "app_conf": 0.7963,
+      "max_prob_diff": 0.0,
+      "identical": true
+    },
+    {
+      "Audio_Song": "MT0000638634",
+      "Artist": "Lenny Kravitz",
+      "Title": "Heaven Help",
+      "true_Q": "Q4",
+      "offline_pred": "Q3",
+      "app_pred": "Q3",
+      "offline_conf": 1.0,
+      "app_conf": 1.0,
+      "max_prob_diff": 0.0,
+      "identical": true
+    },
+    {
+      "Audio_Song": "MT0001638394",
+      "Artist": "Natalie Cole",
+      "Title": "His Eyes, Her Eyes",
+      "true_Q": "Q4",
+      "offline_pred": "Q3",
+      "app_pred": "Q3",
+      "offline_conf": 0.5971,
+      "app_conf": 0.5971,
+      "max_prob_diff": 6e-08,
+      "identical": true
+    }
+  ],
+  "missing_field_tests": {
+    "only_audio_lyrics_no_metadata": {
+      "quadrant": "Q1",
+      "probabilities": {
+        "Q1": 0.9476145536461541,
+        "Q2": 0.0,
+        "Q3": 0.05238544635384594,
+        "Q4": 0.0
+      }
+    },
+    "only_duration_and_year": {
+      "quadrant": "Q1",
+      "probabilities": {
+        "Q1": 0.4640896074562183,
+        "Q2": 0.0,
+        "Q3": 0.4615326141884473,
+        "Q4": 0.07437777835533442
+      }
+    },
+    "completely_empty_input": {
+      "quadrant": "Q1",
+      "probabilities": {
+        "Q1": 0.4640896074562183,
+        "Q2": 0.0,
+        "Q3": 0.4615326141884473,
+        "Q4": 0.07437777835533442
+      }
+    }
+  }
+}

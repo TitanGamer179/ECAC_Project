@@ -1,0 +1,410 @@
+Audio_Song,Artist,Title,seen_artist_in_train,true_quadrant,pred_quadrant,prob_Q1,prob_Q2,prob_Q3,prob_Q4
+MT0009263768,George Strait,Four Down and Twelve Across,False,Q3,Q1,0.6978831755810113,0.0,0.0,0.30211682441898874
+MT0030214520,Gorilla Biscuits,Forgotten,False,Q2,Q2,0.0,1.0,0.0,0.0
+MT0009005900,Merle Haggard ,I Made the Prison Band,True,Q1,Q3,0.0,0.0,1.0,0.0
+MT0000092637,Ella Fitzgerald,Cryin' Mood,True,Q3,Q3,0.0,0.0,1.0,0.0
+MT0000638634,Lenny Kravitz,Heaven Help,True,Q4,Q3,0.0,0.0,1.0,0.0
+MT0004400843,"Cure, The",Want,True,Q3,Q1,0.7963462045743162,0.06601411985216349,0.1376396755735205,0.0
+MT0008953247,Bruce Springsteen,MY HOMETOWN,True,Q3,Q3,0.0,0.0,1.0,0.0
+MT0014953592,DMX ,Life Be My Song,True,Q2,Q2,0.0,1.0,0.0,0.0
+MT0028698324,Linda Ronstadt,"Simple Man, Simple Dream",True,Q3,Q3,0.0,0.0,1.0,0.0
+A153-130,Irene Cara,What a Feeling,False,Q1,Q1,1.0,0.0,0.0,0.0
+MT0000091781,Marianne Faithfull,Love in the Afternoon,True,Q3,Q4,0.0,0.0,0.0,1.0
+MT0008891523,Bee Gees,Too Much Heaven,False,Q1,Q1,0.7357197641603131,0.0,0.0603654551167574,0.2039147807229295
+MT0001638394,Natalie Cole,"His Eyes, Her Eyes",False,Q4,Q3,0.0,0.0,0.5970616209242001,0.40293837907579977
+MT0014974957,Slayer,Consfearacy,True,Q2,Q2,0.0,1.0,0.0,0.0
+MT0007401605,Lamb of God,As the Palaces Burn,False,Q2,Q2,0.0,1.0,0.0,0.0
+MT0008046899,Toby Keith,Whiskey Girl,True,Q1,Q1,0.9389015942243677,0.0,0.0,0.06109840577563226
+MT0011391187,Albert Collins,"Cold, Cold Feeling",False,Q3,Q3,0.0,0.0,1.0,0.0
+MT0000685324,k.d. lang,LOVE IS LIKE A CIGARETTE,True,Q3,Q3,0.0,0.0,0.7606223457217716,0.23937765427822846
+MT0010100279,The Beatles,Lovely Rita,True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0002366291,Madonna,Deeper and Deeper [Shep's Fierce Deeper Dub],True,Q1,Q4,0.052868904077223895,0.0,0.0,0.9471310959227761
+MT0011924930,Mariah Carey,All I Want for Christmas Is You,True,Q1,Q1,0.7036377198103084,0.0,0.0,0.2963622801896917
+MT0007412399,Sade,Sally,True,Q3,Q3,0.0,0.0,1.0,0.0
+MT0004506984,Bee Gees,Night Fever,False,Q1,Q1,1.0,0.0,0.0,0.0
+MT0001385947,RANDY TRAVIS,"Look Heart, No Hands",True,Q3,Q3,0.0,0.0,1.0,0.0
+MT0015599764,2XL,Mama of Mine,False,Q3,Q2,0.3067952619243416,0.6932047380756584,0.0,0.0
+MT0001153847,Elvis Presley,A Little Less Conversation,True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0004444570,Prince ,U Got the Look,True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0002142155,Ella Fitzgerald,The Man That Got Away,True,Q3,Q3,0.0,0.0,1.0,0.0
+MT0014693814,Rosanne Cash,House on the Lake,True,Q3,Q4,0.0,0.0,0.4792870133916225,0.5207129866083775
+MT0006773580,Cryptopsy,Adeste Infidelis,True,Q2,Q2,0.0,1.0,0.0,0.0
+MT0005409948,Talib Kweli,Certified Samurai,False,Q2,Q2,0.0,0.8280851762140892,0.1719148237859108,0.0
+MT0004896738,Janet Jackson,Whoops Now,True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0009495284,Neil Diamond,One More Bite of the Apple,True,Q3,Q3,0.0,0.0,1.0,0.0
+MT0002390941,Bob Dylan,Disease of Conceit,True,Q3,Q3,0.0,0.0,1.0,0.0
+MT0002672499,The Isley Brothers,Twist and Shout,True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0000688312,The Stranglers,Skin Deep,False,Q3,Q1,1.0,0.0,0.0,0.0
+MT0013924254,The Kinks,A House in the Country (Remastered),False,Q1,Q1,1.0,0.0,0.0,0.0
+MT0027072382,Madonna,Express Yourself,True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0000082188,Elvis Costello,Ive Been Wrong Before,True,Q3,Q3,0.0,0.0,1.0,0.0
+MT0008690776,bob dylan,Not Dark Yet,True,Q3,Q3,0.0,0.0,0.9284562239066674,0.07154377609333262
+MT0004683099,Chic,We Are Family,False,Q1,Q1,1.0,0.0,0.0,0.0
+MT0000059269,Gene Autry,Mexicali Rose,True,Q3,Q3,0.0,0.0,1.0,0.0
+MT0001523435,Billie Holiday,I Gotta Right to Sing the Blues,True,Q3,Q3,0.0,0.0,0.7851549916441681,0.21484500835583195
+MT0008969183,New Order,Sub-Culture,True,Q3,Q1,1.0,0.0,0.0,0.0
+MT0003440957,T. REX,Telegram Sam,True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0035316286,Porter Wagoner,Brother Harold Dee,False,Q3,Q3,0.0,0.0,0.8000221917120248,0.19997780828797523
+MT0006919273,Vern Gosdin,The Garden,False,Q3,Q3,0.0,0.0,0.9353995744494812,0.0646004255505188
+MT0002239079,DMX,Ruff Ryders' Anthem,True,Q2,Q2,0.0,1.0,0.0,0.0
+MT0006400514,Leonard Cohen,The Butcher,True,Q3,Q3,0.0,0.0,1.0,0.0
+MT0000875199,R.E.M.,Sad Professor,True,Q3,Q3,0.0,0.0,1.0,0.0
+MT0006431184,bob dylan,Talkin' New York,True,Q1,Q3,0.17601718125065616,0.0,0.45392583437082207,0.37005698437852186
+MT0004692456,Madonna,Deeper and Deeper,True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0004489039,bob dylan,North Country Blues,True,Q3,Q3,0.0,0.0,1.0,0.0
+MT0003117846,Anthrax,Anti-Social,False,Q2,Q2,0.0,1.0,0.0,0.0
+MT0034136847,Big Joe Williams,Sloppy Drunk Blues,False,Q3,Q3,0.0,0.0,1.0,0.0
+MT0031996897,Rose Tattoo,Rock 'N' Roll Outlaw - Remastered,False,Q1,Q1,1.0,0.0,0.0,0.0
+MT0004910983,The Moody Blues,Melancholy Man,True,Q3,Q4,0.0,0.0,0.0,1.0
+MT0006196650,Van Morrison ,A Town Called Paradise,True,Q1,Q1,0.759479109114242,0.0,0.0,0.24052089088575798
+MT0011739779,Tom Jones,Love Me Tonight,False,Q1,Q1,1.0,0.0,0.0,0.0
+MT0012811141,Conway Twitty,I Can't Stop Loving You,True,Q3,Q3,0.0,0.0,1.0,0.0
+MT0003352308,Motï¿½rhead,Dead and Gone,False,Q3,Q3,0.0,0.0,1.0,0.0
+MT0002351905,Garth Brooks,Ain't Going Down (Til the Sun Comes Up),True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0008211502,T. REX,Laser Love,True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0000753074,Louis Armstrong,"Swing Low, Sweet Chariot",True,Q4,Q4,0.11780989952167176,0.0,0.10019977511452167,0.7819903253638065
+MT0003402994,Christina Aguilera,Dirrty,True,Q1,Q1,0.8814205253456255,0.11857947465437449,0.0,0.0
+MT0012521149,Marvin Gaye,Stubborn Kind of Fellow [Single Version (Mono)],True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0000540286,Louis Armstrong,Put 'Em Down Blues,True,Q1,Q4,0.0,0.0,0.34315610576741723,0.6568438942325827
+MT0006522591,Bruce Springsteen,My City of Ruins,True,Q3,Q3,0.0,0.0,0.9276651961385085,0.0723348038614915
+MT0001369981,Billie Holiday,"Lover Man (Oh, Where Can You Be)",True,Q3,Q3,0.0,0.0,1.0,0.0
+MT0009619048,H.I.M.,Gone with the Sin,False,Q3,Q3,0.0,0.0,1.0,0.0
+MT0001372070,Roger Miller,When Two Worlds Collide,False,Q3,Q4,0.0,0.0,0.0,1.0
+MT0014703649,2Pac,Heartz of Men,False,Q2,Q2,0.0,1.0,0.0,0.0
+MT0002225477,Mobb Deep,Survival of the Fittest,False,Q2,Q3,0.0,0.0,1.0,0.0
+MT0000534539,Anthony Newley,Who Can I Turn To (When Nobody Needs Me),False,Q3,Q3,0.0,0.0,1.0,0.0
+MT0002714093,Reba McEntire,She Can't Save Him,False,Q3,Q3,0.0,0.0,1.0,0.0
+MT0007057303,Mariah Carey,It's Like That [Main Version],True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0007410187,The Ink Spots,I Wish I Could Say the Same,True,Q3,Q3,0.0,0.0,1.0,0.0
+MT0004772896,Vince Gill,These Broken Hearts (Remastered),True,Q3,Q3,0.0,0.0,1.0,0.0
+MT0000603187,Peter Gabriel,I Grieve,False,Q3,Q3,0.0,0.0,1.0,0.0
+MT0014439055,Static-X,My Damnation,False,Q2,Q2,0.0,1.0,0.0,0.0
+MT0002532237,Spike Jones,Big Bad Bill [Live],False,Q1,Q1,1.0,0.0,0.0,0.0
+MT0010290775,bob dylan,Do You Hear What I Hear?,True,Q4,Q4,0.2203873230364633,0.0,0.0,0.7796126769635366
+MT0028617657,Barbra Streisand,Don't Rain on My Parade,True,Q1,Q1,0.9373522228814738,0.0,0.0,0.06264777711852623
+MT0001509615,Paul Simon,Night Games,True,Q3,Q3,0.0,0.0,1.0,0.0
+MT0000105492,Whitney Houston,Oh Yes,True,Q1,Q3,0.0,0.0,0.8777071277457312,0.12229287225426876
+MT0007859380,Bobby McFerrin,Drive My Car,False,Q1,Q1,1.0,0.0,0.0,0.0
+MT0000293345,Queensrï¿½che,I Will Remember,False,Q3,Q3,0.0,0.0,1.0,0.0
+MT0001202986,Elvis Presley,One-Sided Love Affair,True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0028081047,Venom,Black Metal,False,Q2,Q2,0.0,1.0,0.0,0.0
+MT0001277283,Alice in Chains,Brother,False,Q3,Q3,0.0,0.0,1.0,0.0
+MT0003025373,Jocelyn Brown,Always There,False,Q1,Q1,1.0,0.0,0.0,0.0
+MT0000310204,Marvin Gaye,Joy (Remastered),True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0015026293,The Chipmunks,o christmas tree (o tannenbaum),False,Q4,Q4,0.18178044835451884,0.0,0.0,0.8182195516454812
+MT0007766156,Rachelle Ferrell,Moody's Mood for Love,False,Q4,Q4,0.0,0.0,0.3163247224067293,0.6836752775932706
+MT0001934726,Jimmy  Reed,You Got Me Crying,True,Q3,Q3,0.0,0.0,1.0,0.0
+MT0000456939,Blindside,Come to Rest,False,Q2,Q2,0.0,1.0,0.0,0.0
+A077-122,Kool & the Gang,Celebration,False,Q1,Q1,1.0,0.0,0.0,0.0
+MT0007433643,Otis Redding,(Sittin' On) The Dock of the Bay,False,Q4,Q3,0.0,0.0,1.0,0.0
+MT0010392442,Billie Holiday,"What a Night, What a Moon, What a Girl",True,Q1,Q1,0.9289953848357791,0.0,0.0,0.07100461516422082
+MT0001673884,Jon Hendricks,Since I Fell for You,False,Q3,Q3,0.0,0.0,1.0,0.0
+MT0000091401,Carl Perkins,Pink Pedal Pushers,True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0002060109,k.d. lang,I Dream of Spring,True,Q3,Q3,0.0,0.0,1.0,0.0
+MT0003542756,Ella Fitzgerald,You Turned the Tables on Me,True,Q3,Q3,0.0,0.0,1.0,0.0
+MT0028577920,Split Enz,Charlie,False,Q3,Q3,0.0,0.0,0.951197582998855,0.04880241700114499
+MT0005001966,Dead Can Dance,Don't Fade Away,False,Q3,Q3,0.0,0.0,1.0,0.0
+MT0011503204,Jennifer Lopez,Love Don't Cost a Thing,True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0005155949,Carmen McRae,How I Wish (Ask Me Now),False,Q3,Q4,0.0,0.0,0.050730329779849,0.949269670220151
+MT0000119987,Fergie,Glamorous,False,Q1,Q1,0.9359731993290762,0.0,0.0,0.0640268006709238
+MT0008029439,Toby Keith,I Love This Bar,True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0032332758,Monrose,Push Up on Me,False,Q1,Q1,1.0,0.0,0.0,0.0
+MT0001594582,Maria Muldaur,I'll Be Your Baby Tonight,False,Q4,Q3,0.0,0.0,0.7623827510233074,0.23761724897669256
+MT0000044741,Little Walter,Last Night,False,Q3,Q3,0.0,0.0,1.0,0.0
+MT0000714708,Madonna,Music,True,Q1,Q1,0.9367563181887267,0.0,0.0,0.06324368181127318
+MT0007644103,Al Green,I Can't Stop,True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0001189913,Kay Kyser,"(I Got Spurs That) Jingle, Jangle, Jingle",False,Q1,Q3,0.06421903234870861,0.0,0.869942960934175,0.06583800671711644
+MT0003420996,Roberta Flack,Ballad of the Sad Young Men,True,Q3,Q3,0.0,0.0,0.7307720226906738,0.26922797730932635
+MT0000853072,Tom Waits,More Than Rain,True,Q3,Q3,0.0,0.0,1.0,0.0
+MT0007659703,The Exploited,Beat the Bastards,True,Q2,Q2,0.0,1.0,0.0,0.0
+MT0005387539,DDT,Overripe,False,Q2,Q2,0.0,1.0,0.0,0.0
+MT0001194164,Bob Dylan,What Good Am I?,True,Q3,Q3,0.0,0.0,1.0,0.0
+MT0001032211,The Fall,Frenz,False,Q4,Q1,1.0,0.0,0.0,0.0
+MT0010753520,Black Sabbath,Changes,False,Q3,Q3,0.0,0.0,0.926712955375224,0.073287044624776
+A103-99,Lisa Marie Presley,Idiot,False,Q2,Q1,1.0,0.0,0.0,0.0
+MT0009188643,Steel Pulse,Dudes,False,Q1,Q1,1.0,0.0,0.0,0.0
+MT0026898936,Sloppy Seconds,Janie Is a Nazi,False,Q2,Q2,0.3141159490819893,0.4437380098945465,0.24214604102346418,0.0
+MT0010611876,Stevie Wonder,"Signed, Sealed, Delivered I'm Yours",False,Q1,Q1,1.0,0.0,0.0,0.0
+A137-153,Katie Melua,"Thank You, Stars",True,Q4,Q4,0.0,0.0,0.0,1.0
+MT0010375510,Gregory Isaacs,Let off Supm,False,Q3,Q1,1.0,0.0,0.0,0.0
+MT0008999898,Lead Belly,"Death Letter Blues, Pt. 2",False,Q3,Q3,0.0,0.0,1.0,0.0
+MT0002014752,Norah Jones,Nightingale,False,Q4,Q3,0.0,0.0,1.0,0.0
+MT0011922905,Paul Simon,St. Judy's Comet,True,Q4,Q4,0.0,0.0,0.0982324026591651,0.901767597340835
+MT0030484925,Van Morrison,I've Been Working,True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0001661022,les brown,The Christmas Song,True,Q4,Q4,0.0,0.0,0.034908449880492104,0.9650915501195079
+MT0006171393,Laurie Anderson,Walking and Falling,False,Q3,Q4,0.0,0.0,0.436623406633736,0.563376593366264
+MT0001104467,Rosanne Cash,Blue Moon With Heartache,True,Q3,Q3,0.0,0.0,1.0,0.0
+MT0005752234,Tracy Byrd,The Truth About Men,False,Q1,Q1,1.0,0.0,0.0,0.0
+MT0002485672,Fennesz,Transit,False,Q3,Q3,0.0,0.0,1.0,0.0
+A004,johnny cash,I'm So Lonesome I Could Cry,True,Q3,Q3,0.0,0.0,1.0,0.0
+MT0000670865,Page France,So Sweetly Around Me,False,Q4,Q3,0.0,0.0,1.0,0.0
+MT0012030545,Ice Cube,The Nigga Ya Love to Hate,True,Q2,Q2,0.0,1.0,0.0,0.0
+MT0000315392,Michael Franks ,When You Smiled At Me,True,Q3,Q3,0.0,0.0,1.0,0.0
+MT0001757676,Spike Jones,Barstool Cowboy from Old Barstow,False,Q1,Q1,0.725666369122518,0.0,0.04971466147460884,0.22461896940287326
+MT0012844418,Conway Twitty,I Wonder What She'll Think About Me Leaving,True,Q3,Q3,0.0,0.0,1.0,0.0
+MT0005625762,Big Tymers,Intro,False,Q1,Q1,0.45432588260206497,0.4311152508109941,0.11455886658694091,0.0
+MT0000277633,Bruce Springsteen,The Promise,True,Q3,Q3,0.0,0.0,1.0,0.0
+MT0000185601,OutKast,Hey Ya!,False,Q1,Q1,1.0,0.0,0.0,0.0
+MT0030160582,The Last Poets,This Is Madness,False,Q2,Q2,0.0,1.0,0.0,0.0
+MT0003362542,Fabolous,What Should I Do,False,Q3,Q1,0.5797857697898967,0.0,0.06274469264301279,0.35746953756709055
+MT0000252574,Rod Stewart,What Am I Gonna Do (I'm So in Love With You),False,Q1,Q1,1.0,0.0,0.0,0.0
+MT0012639323,The Kinks,Plastic Man,False,Q1,Q3,0.44752667083025544,0.0,0.5524733291697447,0.0
+MT0003570082,Bunny Lee,Wet Dream,False,Q1,Q1,1.0,0.0,0.0,0.0
+MT0028241237,Madonna,Like a Virgin,True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0015511866,Steven Curtis Chapman,Lord of the Dance,False,Q1,Q1,1.0,0.0,0.0,0.0
+MT0003965796,Gloria  Estefan,Rhythm Is Gonna Get You,True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0004087145,Despised Icon,Quarantine,False,Q2,Q2,0.0,1.0,0.0,0.0
+MT0000441552,Gatsbys American Dream,Station 5: The Pearl,False,Q2,Q2,0.0,1.0,0.0,0.0
+MT0028813196,Lyfe Jennings,More Than a Girl,False,Q4,Q1,0.8815435008559268,0.0,0.0,0.11845649914407332
+MT0000315363,Chuck Berry,Nadine,True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0000027422,Genesis,Uncertain Weather,True,Q3,Q4,0.0,0.0,0.30470307096282084,0.6952969290371792
+MT0000103874,The Oak Ridge Boys,Love Song,True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0026999750,Elton John,Wrap Her Up,True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0012334245,Daryl Hall & John Oates,Private Eyes,False,Q1,Q1,1.0,0.0,0.0,0.0
+MT0012438211,Venom,Warhead,False,Q2,Q2,0.0,0.9399165105301709,0.0600834894698292,0.0
+MT0006188933,bob dylan,Bob Dylan's Blues,True,Q1,Q3,0.0,0.0,0.6796592447875711,0.32034075521242883
+MT0013161246,The Sir Douglas Quintet + 2,I'm Glad for Your Sake (But I'm Sorry for Mine),False,Q3,Q3,0.0,0.0,1.0,0.0
+MT0010065680,Flo Rida,Sugar,True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0000175597,Leonard Cohen,Joan of Arc,True,Q3,Q3,0.0,0.0,1.0,0.0
+MT0000040773,The Andrews Sisters,Beer Barrel Polka,True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0004943985,The Beach Boys,Do You Remember?,True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0011741035,New Order,Procession,True,Q3,Q4,0.0,0.0,0.3565105894205159,0.6434894105794841
+MT0013751364,N.W.A,Gangsta Gangsta,False,Q2,Q2,0.0,1.0,0.0,0.0
+MT0004287283,Jimmy  Reed,Slow Walking Mama,True,Q3,Q3,0.0,0.0,1.0,0.0
+MT0002595792,Spike Jones,The Sheik of Araby,False,Q1,Q1,0.6964534659922188,0.0,0.0,0.30354653400778125
+MT0000789330,Mastodon,Megalodon,False,Q2,Q2,0.0,1.0,0.0,0.0
+MT0013350034,Fred Astaire,Steppin' Out With My Baby,True,Q1,Q3,0.274549279253728,0.0,0.5184498761823635,0.20700084456390846
+MT0011869625,The Modern Lovers,Abominable Snowman in the Market,False,Q1,Q1,1.0,0.0,0.0,0.0
+MT0000095414,Nelly Furtado,Onde Estas,True,Q3,Q3,0.0,0.0,0.8214115389581702,0.17858846104182974
+MT0010261588,The Beatles,All Together Now,True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0001810607,Ziggy Marley,Long Winter,False,Q3,Q3,0.05509081131681755,0.0,0.9449091886831824,0.0
+MT0003343422,Ella Fitzgerald,It Never Entered My Mind,True,Q3,Q3,0.0,0.0,1.0,0.0
+MT0014804830,The Comsat Angels,Now I Know,False,Q3,Q3,0.0,0.0,0.9340504865786446,0.06594951342135534
+MT0010739708,Len Cariou,The Barber and His Wife,False,Q3,Q3,0.0,0.0,1.0,0.0
+MT0003272904,Brooks & Dunn,That Ain't No Way to Go,True,Q3,Q3,0.0,0.0,1.0,0.0
+MT0002177145,Paul McCartney,Getting Closer,True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0007136180,Weird Al Yankovic,Spam,False,Q1,Q1,1.0,0.0,0.0,0.0
+MT0018651126,Lila Downs,Skeleton,False,Q1,Q1,1.0,0.0,0.0,0.0
+MT0000151451,The Pogues,Love You 'Till the End,False,Q4,Q3,0.0,0.0,1.0,0.0
+MT0011928183,Elvis Presley,Paralyzed,True,Q1,Q1,0.7567800960048062,0.0,0.16588172812172275,0.07733817587347107
+MT0004609722,Charlie Poole & the North Carolina Ramblers,There'll Come a Time,True,Q3,Q3,0.0,0.0,1.0,0.0
+MT0013795989,beastie boys,Triple Trouble,True,Q1,Q2,0.10679999112096256,0.8932000088790374,0.0,0.0
+MT0000446304,Michael Franks,Why Spring Ain't Here,True,Q3,Q3,0.0,0.0,0.9501787521800046,0.04982124781999546
+MT0007013069,Sparks,Pulling Rabbits Out of a Hat,True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0008734186,Slayer,Darkness of Christ,True,Q2,Q2,0.0,1.0,0.0,0.0
+MT0001634305,Sonic Youth,JC,True,Q3,Q1,1.0,0.0,0.0,0.0
+MT0026985012,Ice Cube,AmeriKKKa's Most Wanted,True,Q2,Q2,0.0,1.0,0.0,0.0
+MT0000268576,Eric Clapton,River of Tears,True,Q3,Q3,0.0,0.0,1.0,0.0
+MT0000255724,Danny Elfman,Signal Fire,False,Q3,Q3,0.0,0.0,1.0,0.0
+MT0005265641,Beenie Man,DUDE,False,Q1,Q1,1.0,0.0,0.0,0.0
+MT0035332835,Disincarnate,In Sufferance,False,Q2,Q2,0.0,1.0,0.0,0.0
+MT0011808566,Bruce Springsteen,Glory Days,True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0008972801,Shakira,Animal City,True,Q1,Q1,1.0,0.0,0.0,0.0
+A025,DMX,Bring Your Whole Crew,True,Q2,Q2,0.0,1.0,0.0,0.0
+MT0009010830,Shakira,Hey You,True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0033958450,The Beach Boys,Little Saint Nick's Drive In,True,Q1,Q1,0.6283174285517165,0.0,0.0,0.3716825714482834
+A019,The Beach Boys,California Girls,True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0004240748,Slapshot,Tear Down the Walls,False,Q2,Q2,0.0,1.0,0.0,0.0
+MT0000570966,Lou Reed,Baby Face,False,Q3,Q3,0.048413604974064155,0.0,0.9515863950259358,0.0
+MT0017971951,Janet Jackson ,Feedback,True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0005963165,Depeche Mode,Love in Itself 2,False,Q3,Q3,0.1870586373298291,0.0,0.8129413626701709,0.0
+MT0001453285,Marvin Gaye,I Won't Cry Anymore,True,Q3,Q3,0.0,0.0,1.0,0.0
+A146-118,The Beatles,Twist and Shout,True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0000185453,Ella Fitzgerald,Once I Loved,True,Q3,Q3,0.0,0.0,0.5859062975829122,0.4140937024170878
+MT0004963809,The Jam,English Rose,True,Q4,Q3,0.0,0.0,0.6305067805315067,0.36949321946849323
+MT0005656534,Nat King Cole,The Christmas Song,True,Q4,Q4,0.0,0.0,0.0,1.0
+MT0001521543,Elmore James,Shake Your Moneymaker,False,Q1,Q1,1.0,0.0,0.0,0.0
+MT0006410285,Peter Tosh,No Sympathy,False,Q3,Q3,0.27342279468289227,0.0,0.5246660446577818,0.20191116065932596
+MT0000721873,Mariah Carey,Emotions,True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0002602057,JFA,American Buttfuckers,False,Q2,Q2,0.0,1.0,0.0,0.0
+A094-110,Chic,Good Times,False,Q1,Q1,1.0,0.0,0.0,0.0
+MT0033226848,Sneaker Pimps,Empathy,False,Q3,Q3,0.0,0.0,1.0,0.0
+MT0028627699,Marvin Gaye,I'll Be Doggone [Juke Box Single Version (Stereo)],True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0007886392,Bobby McFerrin,Simple Pleasures,False,Q1,Q1,0.6467399826125936,0.0,0.0,0.3532600173874064
+MT0000992846,Barenaked Ladies,Shoe Box,True,Q1,Q3,0.0,0.0,1.0,0.0
+MT0010751134,Emmylou Harris,Sleepless Nights,False,Q3,Q3,0.0,0.0,1.0,0.0
+MT0007556029,Harry Belafonte,"Hallelujah, I Love Her So",False,Q4,Q3,0.0,0.0,0.789463087817975,0.21053691218202505
+MT0000688115,Barbra Streisand,I Never Meant to Hurt You,True,Q3,Q3,0.0,0.0,0.9329213304726615,0.0670786695273385
+MT0013906090,The Kinks,Party Line,False,Q1,Q1,1.0,0.0,0.0,0.0
+MT0034574251,Richard Thompson,God Loves a Drunk,False,Q3,Q4,0.0,0.0,0.26860829733057806,0.731391702669422
+MT0003044417,Paul McCartney,Just Because,True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0005241287,Megadeth,Promises,True,Q2,Q3,0.0,0.0,1.0,0.0
+MT0006039798,Reba McEntire,Can't Even Get the Blues No More,False,Q3,Q1,1.0,0.0,0.0,0.0
+MT0003175531,David Bowie,Rosalyn,True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0012014382,George Michael,Freedom,True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0000875520,Led Zeppelin,Dancing Days,False,Q1,Q1,1.0,0.0,0.0,0.0
+A062-170,Iron Maiden,Aces High,False,Q2,Q2,0.0,1.0,0.0,0.0
+MT0011999773,Janet Jackson ,You Want This,True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0009169626,Simon Joyner,You Don't Know Me,False,Q3,Q3,0.0,0.0,0.9033974832818255,0.09660251671817448
+MT0000851865,bing crosby,I'm an Old Cowhand (From the Rio Grande),True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0009206381,Bee Gees,Love You Inside Out,False,Q1,Q1,1.0,0.0,0.0,0.0
+MT0001980613,Jonathan Edwards,Wheels,False,Q4,Q4,0.0,0.0,0.3969254404710851,0.6030745595289149
+MT0000192982,johnny cash,Long Black Veil,True,Q3,Q3,0.0,0.0,1.0,0.0
+MT0008863436,mastodon,Crystal Skull,False,Q2,Q2,0.0,1.0,0.0,0.0
+MT0000766316,Gene Vincent,Woman Love,True,Q1,Q1,0.9462733885228273,0.0,0.0,0.05372661147717269
+MT0000747666,Diana Ross,One More Chance,False,Q3,Q3,0.0,0.0,1.0,0.0
+MT0011916674,The Nitty Gritty Dirt Band,Grand Ole Opry Song,False,Q1,Q1,1.0,0.0,0.0,0.0
+MT0010883435,Marvin Gaye,Keep Gettin' It On,True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0000764951,Billie Holiday,Where Is the Sun?,True,Q3,Q3,0.0559153822919233,0.0,0.9440846177080767,0.0
+MT0014118699,The Mills Brothers,You Always Hur the One You Love,False,Q3,Q3,0.0,0.0,1.0,0.0
+MT0009174874,Megadeth,Recipe for Hate...Warhorse,True,Q2,Q2,0.0,0.5531931179560499,0.4468068820439502,0.0
+MT0005115042,Jimmy  Reed,I Was So Wrong,True,Q3,Q3,0.0,0.0,0.9281593058902252,0.07184069410977478
+MT0003663435,Eric Clapton,I've Got a Rock 'N' Roll Heart,True,Q1,Q1,0.9404644075217472,0.0,0.0,0.05953559247825281
+MT0000950090,Annie Lennox,The Saddest Song I've Got,False,Q3,Q3,0.0,0.0,1.0,0.0
+MT0001298241,Lou Reed,Modern Dance,False,Q3,Q3,0.0,0.0,1.0,0.0
+MT0010310899,Slayer,Public Display Of Dismemberment,True,Q2,Q2,0.0,1.0,0.0,0.0
+MT0027535695,Dolly Parton,Baby I'm Burnin',True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0005404111,John Hiatt,Memphis in the Meantime,False,Q1,Q1,1.0,0.0,0.0,0.0
+MT0003791678,Electric Light Orchestra,Mr. Blue Sky,False,Q1,Q1,1.0,0.0,0.0,0.0
+MT0001518335,Trisha Yearwood,A Lover Is Forever,True,Q3,Q3,0.0,0.0,0.8048787171816757,0.19512128281832436
+MT0001109401,Morcheeba,Moog Island,False,Q4,Q3,0.0,0.0,0.9473593482664986,0.05264065173350141
+MT0013236693,Meat Loaf,You Took the Words Right Out of My Mouth (Hot Summer Night),False,Q1,Q1,1.0,0.0,0.0,0.0
+MT0010617945,Elton John,Jack Rabbit,True,Q1,Q1,1.0,0.0,0.0,0.0
+A003,Stevie Wonder,Lately,False,Q3,Q3,0.0,0.0,1.0,0.0
+MT0008279825,Trace Adkins,Help Me Understand,False,Q3,Q3,0.0,0.0,1.0,0.0
+MT0002538335,Beenie Man,Red Red,False,Q1,Q2,0.0,1.0,0.0,0.0
+MT0002675791,Elvis Presley,Welcome to My World,True,Q4,Q4,0.0,0.0,0.0,1.0
+MT0026727455,Nicole Scherzinger,Supa Hypnotic,False,Q1,Q1,1.0,0.0,0.0,0.0
+MT0011909571,The Beatles,When I Get Home [Live],True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0000225806,Elvis Presley,I Need Your Love Tonight,True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0000245808,Ray Charles,"What'd I Say, Pt. 1",True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0002479795,RZA,Fury in My Eyes/Revenge,False,Q2,Q3,0.40729619701254316,0.0,0.5927038029874567,0.0
+MT0003280103,John Gorka,I Know,False,Q4,Q3,0.0,0.0,1.0,0.0
+MT0013201347,Chuck Berry,Almost Grown,True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0005262725,Tom Waits,The Briar and the Rose,True,Q3,Q3,0.0,0.0,0.9332279208638439,0.06677207913615617
+MT0026905937,T.G. Sheppard,Faking Love,False,Q3,Q3,0.0,0.0,1.0,0.0
+MT0009220462,Charlie Poole & the North Carolina Ramblers,Mother's Last Farewell Kiss,True,Q3,Q3,0.0,0.0,1.0,0.0
+MT0000151529,Merle Haggard ,Pancho and Lefty,True,Q3,Q3,0.0,0.0,1.0,0.0
+MT0003354468,Alan Jackson,A  Holly Jolly Christmas,True,Q4,Q1,0.5771249683374582,0.0,0.0,0.4228750316625418
+MT0003144898,Scissor Sisters,Everybody Wants the Same Thing,False,Q1,Q1,1.0,0.0,0.0,0.0
+MT0002034238,Joss Stone,Fell in Love With a Boy,False,Q1,Q1,1.0,0.0,0.0,0.0
+MT0012035583,Brooks & Dunn,Neon Moon,True,Q3,Q3,0.0,0.0,1.0,0.0
+MT0010487366,Slayer,Spiritual Law,True,Q2,Q2,0.0,1.0,0.0,0.0
+MT0000475876,jennifer lopez,Get Right,True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0007390015,Al Green,Not Tonight,True,Q1,Q4,0.0,0.0,0.04449789066223789,0.9555021093377623
+MT0001646256,David Sylvian,Laughter & Forgetting,False,Q3,Q3,0.0,0.0,1.0,0.0
+MT0000119701,Bing Crosby,Too Marvelous for Words,True,Q4,Q3,0.0,0.0,1.0,0.0
+MT0009360971,Megadeth,Black Curtains,True,Q2,Q2,0.0,1.0,0.0,0.0
+MT0008120072,Jimmy Reed,I Told You Baby (Remastered),True,Q3,Q3,0.0,0.0,1.0,0.0
+MT0011861922,james brown,Good Good Lovin',True,Q1,Q1,0.9429393794394813,0.0,0.0,0.05706062056051869
+MT0002962258,Beastie Boys,Body Movin',True,Q1,Q2,0.3965016547273894,0.6034983452726106,0.0,0.0
+MT0000299291,Client,Heartland,False,Q3,Q3,0.0,0.0,1.0,0.0
+MT0014665667,The Jordanaires,Blue Christmas,False,Q3,Q4,0.0,0.0,0.0,1.0
+MT0000124779,PJ Harvey,This Mess We're In,True,Q3,Q4,0.0,0.0,0.05536167113091167,0.9446383288690883
+A011,The Beatles,P.S. I Love You,True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0031693432,Ida Cox,Death Letter Blues,True,Q3,Q3,0.0,0.0,1.0,0.0
+MT0015665796,Hank  Williams,"I'm So Lonesome, I Could Cry",True,Q3,Q3,0.0,0.0,1.0,0.0
+MT0006397809,Don Carlos,Oh Girl,False,Q3,Q1,1.0,0.0,0.0,0.0
+MT0005033429,The Kinks,Animal Farm,False,Q1,Q1,1.0,0.0,0.0,0.0
+MT0006159067,Floyd Jones,On the Road Again,False,Q3,Q3,0.0,0.0,1.0,0.0
+MT0010305995,bob dylan,O' Come All Ye Faithful (Adeste Fideles),True,Q4,Q4,0.0,0.0,0.3429283736678817,0.6570716263321182
+MT0011821215,Glen Campbell,Sunflower,False,Q1,Q1,0.9429588746210292,0.0,0.0,0.057041125378970756
+MT0001335920,The Allman Brothers Band,Long Time Gone,True,Q1,Q1,0.9490461738953948,0.0,0.050953826104605277,0.0
+MT0003300388,Louis Armstrong,Stormy Weather [Index0:breakdown/index1:complete Alternative Take,True,Q3,Q3,0.0,0.0,1.0,0.0
+MT0026795261,Buddy Guy,She Suits Me to a Tee,False,Q1,Q1,1.0,0.0,0.0,0.0
+MT0010203716,Matisyahu,On Nature,False,Q4,Q4,0.0,0.0,0.0,1.0
+MT0009741521,Sara Evans,Silent Night,False,Q4,Q3,0.0,0.0,0.9428887509305133,0.057111249069486766
+MT0028798040,Megadeth,Good Mourning/Black Friday,True,Q2,Q2,0.0,1.0,0.0,0.0
+MT0006929157,Jay-Z,Success,True,Q2,Q2,0.0,1.0,0.0,0.0
+MT0003131435,Luther Vandross,I Can't Wait No Longer (Let's Do This),True,Q1,Q1,0.940180382932845,0.0,0.0,0.059819617067155
+MT0009521580,Los Lonely Boys,Forgiven,False,Q3,Q3,0.0,0.0,1.0,0.0
+MT0011800641,Willie Nelson,Fire and Rain,True,Q3,Q3,0.0,0.0,1.0,0.0
+MT0011558921,The Rolling Stones,Around and Around (Remastered),False,Q1,Q1,0.887444331837634,0.0,0.053539978636514655,0.05901568952585123
+MT0001972380,Dead Can Dance,I Can See Now,False,Q3,Q3,0.0,0.0,1.0,0.0
+MT0008963540,Toby Keith,Upstairs Downtown,True,Q3,Q3,0.0,0.0,1.0,0.0
+MT0010085729,Baby Bash,Lemon Drop,False,Q1,Q1,0.7571971078040286,0.0,0.16882451380255695,0.0739783783934145
+MT0000043184,Dolly Parton,God Won't Get You,True,Q3,Q3,0.0,0.0,1.0,0.0
+MT0002760912,Baxter,Television,False,Q3,Q3,0.0,0.0,0.8324662463891694,0.16753375361083056
+MT0006164654,Richard & Mimi Fariï¿½a,"Reno, Nevada",False,Q4,Q3,0.0,0.0,1.0,0.0
+MT0009378909,Aretha Franklin,Eight Days On the Road,True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0001305550,Bee Gees,Until,False,Q3,Q4,0.0,0.0,0.0,1.0
+A028,Godsmack,I Fucking Hate You,True,Q2,Q2,0.0,1.0,0.0,0.0
+MT0006640142,Sizzla,Wrath,False,Q2,Q2,0.0,0.7725932246333265,0.2274067753666735,0.0
+MT0010741386,Emmylou Harris,Too Far Gone,False,Q3,Q3,0.0,0.0,1.0,0.0
+MT0001265984,Elton John,American Triangle,True,Q3,Q4,0.0,0.0,0.0,1.0
+MT0013219857,Ida Cox,Lawdy Lawdy Blues,True,Q3,Q3,0.0,0.0,1.0,0.0
+MT0011398970,The Belafonte Folk Singers,"Abraham, Martin and John",False,Q3,Q3,0.0,0.0,1.0,0.0
+MT0016770768,Led Zeppelin,Bron-Y-Aur Stomp,False,Q1,Q1,1.0,0.0,0.0,0.0
+MT0009075362,Mariah Carey,Thank God I Found You,True,Q4,Q3,0.0,0.0,1.0,0.0
+MT0012930833,Eminem,Soldier,True,Q2,Q2,0.22281839830556355,0.6760773261887865,0.10110427550565,0.0
+MT0000515256,Ella Fitzgerald,I'm Making Believe,True,Q3,Q3,0.0,0.0,1.0,0.0
+MT0000901959,Common,Pops Rap III...All My Children,True,Q4,Q4,0.0,0.0,0.0,1.0
+MT0011937271,Ella Fitzgerald,Lush Life,True,Q3,Q3,0.0,0.0,1.0,0.0
+MT0010674530,DIDO,Here with Me ,True,Q3,Q3,0.0,0.0,1.0,0.0
+MT0034125967,Roger Miller,Lou's Got the Flu,False,Q1,Q1,0.46059723558310417,0.0,0.10538779621827463,0.43401496819862134
+MT0003390733,Cherrelle,I Didn't Mean to Turn You On,False,Q1,Q1,1.0,0.0,0.0,0.0
+MT0008147388,Slayer,War Zone,True,Q2,Q2,0.0,1.0,0.0,0.0
+MT0006540794,Hank Ballard, Look at Little Sister,False,Q1,Q1,1.0,0.0,0.0,0.0
+MT0001779167,Ozzy Osbourne,Gets Me Through,False,Q2,Q2,0.0,1.0,0.0,0.0
+MT0028172888,Disharmonic Orchestra,Mind Seduction,False,Q2,Q2,0.0,1.0,0.0,0.0
+MT0007186714,Don Gibson,Two of Us Together,False,Q4,Q3,0.0,0.0,1.0,0.0
+MT0002903697,Jimmy Buffett,Blue Heaven Rendezvous,True,Q4,Q4,0.0,0.0,0.3554642699591079,0.6445357300408923
+MT0012030591,Diana Ross,Upside Down,False,Q1,Q1,1.0,0.0,0.0,0.0
+A001,Louis Armstrong,What a Wonderful World,True,Q4,Q4,0.0,0.0,0.0,1.0
+MT0004263301,Vince Gill,If It Weren't For Him,True,Q3,Q3,0.0,0.0,0.7854671746868492,0.21453282531315077
+MT0034988131,Junior Walker & the All-Stars,How Sweet It Is (To Be Loved by You),False,Q1,Q1,0.9434530474237287,0.0,0.0,0.05654695257627121
+MT0004711079,Dave Barbour & the Brazilians,Maï¿½ana (Is Soon Enough for Me),False,Q1,Q1,1.0,0.0,0.0,0.0
+MT0014948707,Big Stan,I Run S***,False,Q2,Q2,0.0,1.0,0.0,0.0
+A080-92,Alesana,"Congratulations, I Hate You - Remastered",False,Q2,Q4,0.0,0.45350951983803744,0.06255992148361321,0.4839305586783493
+MT0008493270,Laurie Anderson,O Superman (For Massenet),False,Q3,Q3,0.05237438872647768,0.0,0.8088600300775396,0.13876558119598287
+MT0001193202,Megadeth,Elysian Fields,True,Q2,Q2,0.0,1.0,0.0,0.0
+MT0003863509,Johnny Paycheck,It Won't Be Long (And I'll Be Hating You),True,Q3,Q3,0.062431019678049315,0.0,0.7243262386800428,0.21324274164190793
+A005,Prince ,U GOT THE LOOK,True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0001058887,Smokey Robinson,My Girl,False,Q4,Q1,0.8646876003440455,0.0,0.1353123996559545,0.0
+MT0004588191,Chuck Berry,I'm Talking About You,True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0032892262,Rihanna,Let Me,False,Q1,Q1,1.0,0.0,0.0,0.0
+MT0011594970,Ella Fitzgerald,Don't Explain,True,Q3,Q3,0.0,0.0,1.0,0.0
+MT0009153900,Bee Gees,Fanny (Be Tender With My Love),False,Q1,Q1,0.9486679835398072,0.0,0.0,0.051332016460192864
+MT0011095825,Cabaret Voltaire,In the Shadows,True,Q3,Q4,0.0,0.0,0.47439853070524346,0.5256014692947566
+MT0005592810,Teddy Pendergrass,Come Go with Me,False,Q1,Q1,0.7611942010704076,0.0,0.0,0.2388057989295924
+MT0001608499,marilyn manson,Count to Six and Die (The Vacuum of Infinite Space Encompassing),True,Q3,Q3,0.0,0.0,1.0,0.0
+MT0013186132,Chuck Berry,No Money Down,True,Q1,Q1,0.9462545802909499,0.0,0.0,0.053745419709050016
+MT0002371970,Joanna Newsom,"""En Gallop""",False,Q4,Q3,0.0,0.0,0.8703017307915015,0.12969826920849856
+MT0004485367,Neil Diamond,Create Me,True,Q3,Q3,0.0,0.0,0.5250729706571053,0.4749270293428947
+MT0000031210,Billie Holiday,Without Your Love,True,Q3,Q4,0.31928859410396676,0.0,0.2743351074412543,0.4063762984547789
+MT0001321861,Young Jeezy,I Luv It,False,Q2,Q3,0.05543155704425974,0.17210415020311748,0.7724642927526227,0.0
+MT0007067293,Erasure,Amateur Hour,False,Q1,Q1,1.0,0.0,0.0,0.0
+MT0000518591,Donna Summer,This Time I Know It's for Real,True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0013280170,BIG BILL BROONZY,"Black, Brown and White",True,Q4,Q3,0.0,0.0,1.0,0.0
+MT0009904717,Keyshia Cole,Please Don't Stop - Remastered,False,Q1,Q1,1.0,0.0,0.0,0.0
+MT0014664637,Jimmy Buffett,Fruitcakes,True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0004692317,Bee Gees,More Than a Woman,False,Q1,Q1,1.0,0.0,0.0,0.0
+MT0001891260,Tom Waits,Looks Like I'm up Shit Creek Again,True,Q3,Q3,0.0,0.0,1.0,0.0
+MT0005478759,Enrique Iglesias,Bailamos,True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0010368848,Jimmy Buffett,The Handiest Frenchman in the Caribbean,True,Q1,Q1,0.9430253839468143,0.05697461605318566,0.0,0.0
+MT0001583214,Seether,Fmlyhm,False,Q2,Q2,0.0,1.0,0.0,0.0
+MT0012005920,Dolly Parton,Great Balls of Fire,True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0001137053,Joe Jackson,Lullaby,False,Q3,Q4,0.0,0.0,0.0,1.0
+MT0000889229,Elvis Costello,Everybodys Crying Mercy,True,Q3,Q3,0.0,0.0,1.0,0.0
+MT0000526867,The Cure,the big hand,True,Q3,Q3,0.0,0.0,0.5939684476469385,0.40603155235306143
+MT0018029465,Miley Cyrus,see you again,True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0001193971,Travis Tritt,No Vacation from the Blues,True,Q3,Q3,0.0,0.0,1.0,0.0
+MT0007147603,Buddy Guy,Messin' with the Kid,False,Q1,Q1,1.0,0.0,0.0,0.0
+MT0001195535,Willie Nelson,I've  Loved You All Over the World,True,Q4,Q4,0.0,0.0,0.0,1.0
+MT0009495280,Neil Diamond,If I Don't See You Again,True,Q3,Q3,0.0,0.0,1.0,0.0
+MT0014845647,Ministry,Gangree,False,Q2,Q2,0.0,1.0,0.0,0.0
+MT0029065626,Elton John,Hercules,True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0015028144,Stacie Orrico, So Simple,False,Q1,Q1,0.7045596396577855,0.0,0.0,0.29544036034221455
+MT0009368615,Doug Sahm,Wasted Days and Wasted Nights,False,Q3,Q3,0.0,0.0,1.0,0.0
+MT0001972829,Bonnie Raitt,The Bed I Made,False,Q3,Q3,0.0,0.0,1.0,0.0
+MT0004028719,GRANDMASTER FLASH,White Lines (Don't Don't Do It),True,Q2,Q1,1.0,0.0,0.0,0.0
+MT0009213083,Akon,Bananza (Belly Dancer),False,Q1,Q1,1.0,0.0,0.0,0.0
+MT0020034314,Killswitch Engage,Reckoning,True,Q2,Q2,0.0,1.0,0.0,0.0
+MT0000214287,Merle Haggard,High on a Hilltop,True,Q3,Q4,0.0,0.0,0.14032105425912203,0.859678945740878
+MT0007730975,Air,Don't Be Light,False,Q3,Q1,0.9390996896629307,0.0,0.060900310337069316,0.0
+MT0012988776,CONWAY TWITTY,How Much More Can She Stand,True,Q3,Q3,0.0,0.0,1.0,0.0
+MT0009117202,Buddah,Real Nillaz,False,Q2,Q2,0.0,1.0,0.0,0.0
+MT0018450519,Lloyd,Sex Education,False,Q1,Q1,1.0,0.0,0.0,0.0
+MT0011862487,Asleep at the Wheel,Trouble in Mind,False,Q4,Q3,0.0,0.0,0.6789298510434063,0.32107014895659375
+MT0009300582,Bjï¿½rk,Hunter,False,Q3,Q3,0.0,0.0,1.0,0.0
+MT0008813309,The Isley Brothers,I Turned You On,True,Q1,Q1,0.6934819557943437,0.0,0.2470932845109791,0.05942475969467714
+MT0009233872,Barenaked  Ladies,"If I Had $1,000,000",True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0004850406,George Strait,Cowboys Like Us,False,Q4,Q1,0.8750956739681193,0.0,0.0,0.12490432603188072
+MT0006514225,Bruce Springsteen,The Rising - Remastered,True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0034694413,Jerry's Kids,New World,False,Q2,Q2,0.0,1.0,0.0,0.0
+MT0012863101,Billy Joel,You're Only Human (Second Wind),True,Q1,Q1,1.0,0.0,0.0,0.0
+MT0011961925,RANDY TRAVIS,1982 ,True,Q3,Q3,0.0,0.0,1.0,0.0
+MT0000128573,Bing Crosby,Here Comes Santa Claus (Remastered),True,Q1,Q1,0.502894161988288,0.0,0.0,0.49710583801171193
+MT0012862507,Willie Nelson,I Guess I've Come to Live Here in Your Eyes,True,Q4,Q3,0.0,0.0,1.0,0.0
+MT0001062700,Linda Ronstadt,I Go to Pieces,True,Q3,Q3,0.0,0.0,1.0,0.0
+MT0002634024,Ken Boothe,Is It Because I'm Black?,False,Q3,Q3,0.11668132720249616,0.0,0.5225271279833003,0.36079154481420356

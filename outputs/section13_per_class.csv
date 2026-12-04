@@ -1,0 +1,5 @@
+class,train_n,restored_n,recall_untreated,recall_smote,recall_balanced_vote,recall_ceiling,most_confused_untreated,confused_share
+Q1,360,0,0.8667,0.85,0.8444,0.8167,Q3,0.0667
+Q2,111,505,0.8368,0.8818,0.8636,0.9455,Q1,0.1171
+Q3,346,0,0.7487,0.7139,0.711,0.63,Q4,0.159
+Q4,89,387,0.4614,0.5059,0.4837,0.6869,Q3,0.3596

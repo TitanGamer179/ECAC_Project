@@ -1,0 +1,19 @@
+{
+  "distribuicao_unica": {
+    "Q1": 525,
+    "Q2": 168,
+    "Q3": 500,
+    "Q4": 130
+  },
+  "distribuicao_limpa": {
+    "Q1": 519,
+    "Q2": 167,
+    "Q3": 499,
+    "Q4": 130
+  },
+  "razao": 4.04,
+  "classe_maioritaria": "Q1",
+  "acuracia_maioritaria": 0.3968,
+  "macro_f1_maioritaria": 0.142,
+  "balanced_accuracy_maioritaria": 0.25
+}

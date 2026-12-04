@@ -1,40 +1,93 @@
 {
-  "representation": "engineered",
+  "representation": "learned",
   "treatment": "lda",
-  "construir_tratamento_key": "lda",
+  "treatment_key": "lda",
   "dimension": 3,
-  "macro_f1": 0.7320148914129011,
-  "macro_f1_std": 0.04152779050328154,
+  "macro_f1": 0.7228914105083696,
+  "macro_f1_std": 0.020720867025136046,
+  "f1_folds": [
+    0.723495173604507,
+    0.7267732115677321,
+    0.7072607556635605,
+    0.6982570456509519,
+    0.7586708660550964
+  ],
+  "accuracy": 0.7781616173881366,
+  "accuracy_std": 0.01430535567105268,
   "hyperparameters_per_fold": [
     [
-      9,
+      1,
       "manhattan",
+      "uniform"
+    ],
+    [
+      9,
+      "euclidean",
       "distance"
     ],
     [
-      7,
+      3,
       "manhattan",
       "uniform"
     ],
     [
-      23,
-      "euclidean",
-      "uniform"
-    ],
-    [
-      19,
-      "euclidean",
+      15,
+      "manhattan",
       "distance"
     ],
     [
       5,
       "euclidean",
-      "distance"
+      "uniform"
     ]
   ],
-  "cheapest_within_tolerance": {
-    "representation": "engineered",
+  "exp3_best_vs_next": {
+    "A": "learned (lda, d=3)",
+    "B": "both (lda, d=3)",
+    "score_A": 0.7228914105083696,
+    "score_B": 0.7199762254183963,
+    "nadeau_bengio": {
+      "mean_diff": 0.002915185089973238,
+      "se_corrected": 0.007978347930038343,
+      "t_stat": 0.3653870595186274,
+      "p_value": 0.7333239888531633,
+      "ci_95": [
+        -0.01923625996794667,
+        0.025066630147893145
+      ],
+      "bayesian_rope": {
+        "P(A_worse)": 0.09040325253212247,
+        "P(equivalent)": 0.697241385185791,
+        "P(A_better)": 0.2123553622820865
+      }
+    }
+  },
+  "exp4_best_vs_next": {
+    "A": "lda (learned, d=3)",
+    "B": "pca (learned, d=20)",
+    "score_A": 0.7228914105083696,
+    "score_B": 0.6578755476992293,
+    "nadeau_bengio": {
+      "mean_diff": 0.06501586280914026,
+      "se_corrected": 0.02148163302487623,
+      "t_stat": 3.0265791587562445,
+      "p_value": 0.038910967031179654,
+      "ci_95": [
+        0.005373287945567386,
+        0.12465843767271315
+      ],
+      "bayesian_rope": {
+        "P(A_worse)": 0.012537598467664356,
+        "P(equivalent)": 0.018746136060868022,
+        "P(A_better)": 0.9687162654714676
+      }
+    }
+  },
+  "cheapest_within_tol": {
+    "representation": "learned",
     "treatment": "lda",
-    "dimension": 3
+    "dimension": 3,
+    "macro_f1": 0.7228914105083696,
+    "seconds": 412.1316509246826
   }
 }

@@ -1,0 +1,10 @@
+regra,treino,teste,total
+duracao_ms,46,14,60
+duracao_min,18,7,25
+duracao_sentinela,88,32,120
+ano_nao_numerico,1,0,1
+ano_sentinela,23,12,35
+ano_futuro,11,4,15
+ano_menor_lowest,32,8,40
+allmusic_not_found,4,0,4
+pesos_inconsistentes_total,30,15,45

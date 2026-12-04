@@ -1,0 +1,8 @@
+seccao,decisao,linhas_removidas_treino,linhas_removidas_teste,celulas_alteradas_treino,celulas_alteradas_teste
+4.1.1,Remover linhas identicas,18,7,0,0
+4.1.4,Remover contrapartes no treino de duplicados/remixes na fronteira de teste,7,0,0,0
+4.1.2,Remover gravacao identica duplicada dentro do treino,1,0,0,0
+4.1.5,Canonizar nomes de artistas para agrupamento CV,0,0,884,394
+4.3.1,Converter Duration (ms/min -> s) e anular sentinelas/anos futuros,0,0,185,69
+4.3.2,Anular ActualYear < LowestYear e listas de pesos inconsistentes,0,0,60,23
+4.4.5,"Anular apenas extremos impossiveis (Dur>1000s, Rel>1.6, AY<1945); preservar extremos reais",0,0,2,1

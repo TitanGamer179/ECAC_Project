@@ -1,0 +1,29 @@
+{
+  "data_registo": "2026-10-05 (antes de qualquer calculo, a partir de DATA_DICTIONARY.md e artigo MERGE [1])",
+  "fuga_direta_construcao_alvo": [
+    "av_values.csv (Valence, Arousal)",
+    "Moods",
+    "MoodsAll",
+    "MoodsAllWeights",
+    "num_MoodsAll",
+    "Nome da pasta de media (Q1..Q4)"
+  ],
+  "fuga_recuperacao_e_semantica": [
+    "Relevance",
+    "Themes",
+    "ThemeWeights",
+    "Styles",
+    "StyleWeights",
+    "Genres",
+    "GenreWeights"
+  ],
+  "atalhos_identidade_estrutura": [
+    "Artist",
+    "AppearancesTrackIDs",
+    "AppearancesAlbumIDs",
+    "Audio_Song",
+    "Lyric_Song",
+    "AllMusic Id",
+    "SampleURL"
+  ]
+}

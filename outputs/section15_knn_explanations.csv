@@ -1,0 +1,21 @@
+caso,test_song,test_artist,test_title,true_Q,pred_Q,confianca,votos_k_vizinhos,vizinho_rank,vizinho_id,vizinho_artist,vizinho_title,vizinho_Q,distancia
+correta,MT0030214520,Gorilla Biscuits,Forgotten,Q2,Q2,1.0,{np.str_('Q2'): 15},1,MT0003880691,"10,000 Things",Night of the Femaliens,Q2,0.5086
+correta,MT0030214520,Gorilla Biscuits,Forgotten,Q2,Q2,1.0,{np.str_('Q2'): 15},2,MT0001542457,AC/DC,Show Down in Flames,Q2,1.0068
+correta,MT0030214520,Gorilla Biscuits,Forgotten,Q2,Q2,1.0,{np.str_('Q2'): 15},3,MT0003859252,Babes in Toyland,Spit to See the Shine,Q2,1.2424
+correta,MT0030214520,Gorilla Biscuits,Forgotten,Q2,Q2,1.0,{np.str_('Q2'): 15},4,MT0006778622,Donae'o,Fit But You Know It,Q2,1.2452
+correta,MT0030214520,Gorilla Biscuits,Forgotten,Q2,Q2,1.0,{np.str_('Q2'): 15},5,MT0005760259,New Model Army,"Young, Gifted and Skint",Q2,1.472
+correta,MT0000092637,Ella Fitzgerald,Cryin' Mood,Q3,Q3,1.0,{np.str_('Q3'): 15},1,MT0002580064,Johnny Winter,Early in the Morning,Q3,0.6989
+correta,MT0000092637,Ella Fitzgerald,Cryin' Mood,Q3,Q3,1.0,{np.str_('Q3'): 15},2,MT0006877397,Love as Laughter,In Amber,Q3,0.8126
+correta,MT0000092637,Ella Fitzgerald,Cryin' Mood,Q3,Q3,1.0,{np.str_('Q3'): 15},3,MT0007438571,Liz Phair,Divorce Song,Q3,0.8841
+correta,MT0000092637,Ella Fitzgerald,Cryin' Mood,Q3,Q3,1.0,{np.str_('Q3'): 15},4,MT0000320757,The Everly Brothers,So Lonely,Q3,0.8916
+correta,MT0000092637,Ella Fitzgerald,Cryin' Mood,Q3,Q3,1.0,{np.str_('Q3'): 15},5,MT0034197846,Great Vocalists,Billie's Blues,Q3,0.9298
+incorreta,MT0000638634,Lenny Kravitz,Heaven Help,Q4,Q3,1.0,{np.str_('Q3'): 15},1,MT0005740567,Inner Circle,You've Lost That Lovin' Feelin',Q3,0.4809
+incorreta,MT0000638634,Lenny Kravitz,Heaven Help,Q4,Q3,1.0,{np.str_('Q3'): 15},2,MT0016469828,Barrington Levy,SKLYLARK,Q3,0.4856
+incorreta,MT0000638634,Lenny Kravitz,Heaven Help,Q4,Q3,1.0,{np.str_('Q3'): 15},3,MT0006877397,Love as Laughter,In Amber,Q3,0.5527
+incorreta,MT0000638634,Lenny Kravitz,Heaven Help,Q4,Q3,1.0,{np.str_('Q3'): 15},4,MT0002928993,Guitar Slim,Quicksand,Q3,0.5725
+incorreta,MT0000638634,Lenny Kravitz,Heaven Help,Q4,Q3,1.0,{np.str_('Q3'): 15},5,MT0000320757,The Everly Brothers,So Lonely,Q3,0.7647
+incorreta,MT0000091781,Marianne Faithfull,Love in the Afternoon,Q3,Q4,1.0,{np.str_('Q4'): 15},1,MT0008307409,Edie Brickell,Picture Perfect Morning,Q4,1.3394
+incorreta,MT0000091781,Marianne Faithfull,Love in the Afternoon,Q3,Q4,1.0,{np.str_('Q4'): 15},2,MT0011659985,Shirley Bassey,Let's Fall in Love,Q4,1.7307
+incorreta,MT0000091781,Marianne Faithfull,Love in the Afternoon,Q3,Q4,1.0,{np.str_('Q4'): 15},3,MT0003304271,JIM BRICKMAN, Looking Back,Q4,2.0473
+incorreta,MT0000091781,Marianne Faithfull,Love in the Afternoon,Q3,Q4,1.0,{np.str_('Q4'): 15},4,MT0012159808,Stan Getz,My Old Flame,Q4,2.2979
+incorreta,MT0000091781,Marianne Faithfull,Love in the Afternoon,Q3,Q4,1.0,{np.str_('Q4'): 15},5,A119-151,Ciaran McAuley (Lisa Gerrard),On an Ocean,Q4,2.3317

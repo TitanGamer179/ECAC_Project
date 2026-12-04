@@ -1,106 +1,106 @@
-domain,feature,group,corr_valence,corr_arousal,stronger_axis
-audio,tempo_bpm,rhythm,0.04374754080840694,-0.014050722765705527,valence
-audio,onset_mean,rhythm,0.3359052913423802,0.33637798866966245,arousal
-audio,onset_std,rhythm,0.29034096120425334,0.23784760325845938,valence
-audio,beat_count,rhythm,0.036584869938339655,-0.011305283199221607,valence
-audio,rms_mean,dynamics,0.002646163009589912,0.2968584693418147,arousal
-audio,rms_std,dynamics,-0.01827725501151447,0.037084539993668966,arousal
-audio,zcr_mean,timbre,0.2504404424563466,0.5262660494708431,arousal
-audio,zcr_std,timbre,0.1975017330115932,0.2305151711661131,arousal
-audio,centroid_mean,timbre,0.28262961339023523,0.5335902684306991,arousal
-audio,centroid_std,timbre,0.07427685707699277,-0.0014423461324704024,valence
-audio,rolloff_mean,timbre,0.30159037569739616,0.5204548858651771,arousal
-audio,rolloff_std,timbre,-0.03863555700710343,-0.16138516787543572,arousal
-audio,flatness_mean,timbre,0.2174579836827175,0.431251187247927,arousal
-audio,flatness_std,timbre,0.17958405232626548,0.3234238076694671,arousal
-audio,mfcc_mean_1,timbre,0.196876514352139,0.5266231477697677,arousal
-audio,mfcc_mean_2,timbre,-0.22608635833011803,-0.4496325567738101,arousal
-audio,mfcc_mean_3,timbre,0.017282234606684224,-0.12876006374000354,arousal
-audio,mfcc_mean_4,timbre,-0.061276167849131424,0.03774410581499606,valence
-audio,mfcc_mean_5,timbre,-0.07961174185343511,-0.13635578636411044,arousal
-audio,mfcc_mean_6,timbre,0.10994988559301798,0.2118285862170143,arousal
-audio,mfcc_mean_7,timbre,-0.023325272656403623,-0.021216617198610007,valence
-audio,mfcc_mean_8,timbre,0.03858576479837244,0.2639650863088386,arousal
-audio,mfcc_mean_9,timbre,0.06798424188411999,0.18519447511972417,arousal
-audio,mfcc_mean_10,timbre,0.1623623769896694,0.32722763054366727,arousal
-audio,mfcc_mean_11,timbre,0.019019011536627235,0.22122782418514458,arousal
-audio,mfcc_mean_12,timbre,0.0954914975322753,0.29616620706390523,arousal
-audio,mfcc_mean_13,timbre,0.12962983042374907,0.2207807027172367,arousal
-audio,mfcc_std_1,timbre,0.0023691204951766967,-0.06640726776778061,arousal
-audio,mfcc_std_2,timbre,-0.13799219888312933,-0.29330646603583915,arousal
-audio,mfcc_std_3,timbre,-0.036610636400009895,-0.11609880699912781,arousal
-audio,mfcc_std_4,timbre,-0.04410635076252007,-0.1017467325362165,arousal
-audio,mfcc_std_5,timbre,-0.07850826285943527,-0.18070870926880447,arousal
-audio,mfcc_std_6,timbre,-0.04079526884795417,-0.15266479324567706,arousal
-audio,mfcc_std_7,timbre,-0.050342554937207164,-0.13342401283780464,arousal
-audio,mfcc_std_8,timbre,-0.03786507417487573,-0.14351528556358933,arousal
-audio,mfcc_std_9,timbre,-0.09863296839715832,-0.23556765075013092,arousal
-audio,mfcc_std_10,timbre,-0.05064475530871966,-0.23712159335517138,arousal
-audio,mfcc_std_11,timbre,-0.009952334243267186,-0.19839109251708315,arousal
-audio,mfcc_std_12,timbre,-0.04151231881904336,-0.2721376644075298,arousal
-audio,mfcc_std_13,timbre,-0.042566241403823646,-0.2529032817134723,arousal
-audio,chroma_mean_1,harmony,0.09476165281668346,0.35424893115780376,arousal
-audio,chroma_mean_2,harmony,0.08359949088502162,0.38067544620241556,arousal
-audio,chroma_mean_3,harmony,0.045229111395486576,0.3069787798335581,arousal
-audio,chroma_mean_4,harmony,0.08160896140190135,0.37376190589746827,arousal
-audio,chroma_mean_5,harmony,0.08687173502222006,0.3453224216880109,arousal
-audio,chroma_mean_6,harmony,0.08330821081117168,0.365207362961919,arousal
-audio,chroma_mean_7,harmony,0.09779866734750564,0.36294911523980755,arousal
-audio,chroma_mean_8,harmony,0.11027565353526109,0.2911333073757711,arousal
-audio,chroma_mean_9,harmony,0.11532805623904338,0.3909127443755073,arousal
-audio,chroma_mean_10,harmony,0.11760351303837233,0.343930965715126,arousal
-audio,chroma_mean_11,harmony,0.1073839668264269,0.37620095141917853,arousal
-audio,chroma_mean_12,harmony,0.06865761244269081,0.32660605204186854,arousal
-audio,chroma_std_1,harmony,0.05941910976603451,-0.029283550655578243,valence
-audio,chroma_std_2,harmony,0.11037229718615889,0.08939666620624022,valence
-audio,chroma_std_3,harmony,0.02564080848954908,-0.07930375963633353,arousal
-audio,chroma_std_4,harmony,0.10246524531660772,0.08307101175759733,valence
-audio,chroma_std_5,harmony,0.05523792145771508,-0.0136046165031986,valence
-audio,chroma_std_6,harmony,0.0759113968766165,0.025142559813947883,valence
-audio,chroma_std_7,harmony,0.07638150335920672,0.010936678087009856,valence
-audio,chroma_std_8,harmony,0.02300983626461557,-0.1306275656560127,arousal
-audio,chroma_std_9,harmony,0.0933495822626824,0.06906410823982384,valence
-audio,chroma_std_10,harmony,0.06332288167768411,-0.08157646024852537,arousal
-audio,chroma_std_11,harmony,0.08324902773623692,0.036905379371612514,valence
-audio,chroma_std_12,harmony,0.02665375655012122,-0.06462046532470804,arousal
-audio,contrast_mean_1,texture,-0.1738218592584608,-0.2807300873322339,arousal
-audio,contrast_mean_2,texture,-0.30313338370519527,-0.5901268809153192,arousal
-audio,contrast_mean_3,texture,-0.1790902256493967,-0.5538157407597137,arousal
-audio,contrast_mean_4,texture,-0.13304109279317122,-0.49823287821468953,arousal
-audio,contrast_mean_5,texture,-0.09748883470015698,-0.4359059105827756,arousal
-audio,contrast_mean_6,texture,-0.15928132582957932,-0.35213884062698014,arousal
-audio,contrast_mean_7,texture,-0.047642406069789464,-0.034905539310895524,valence
-lyrics,word_count,content,0.24475752079901697,0.3582978835992236,arousal
-lyrics,unique_word_ratio,content,-0.37043021338153,-0.33133773284902285,valence
-lyrics,long_word_ratio,content,-0.08129909998971237,-0.023037144951268056,valence
-lyrics,positive_word_ratio,content,0.21620106079881185,0.05143869472632291,valence
-lyrics,negative_word_ratio,content,-0.30425819339230825,-0.1415898234077479,valence
-lyrics,avg_word_length,style,-0.0996695370779423,-0.022173857573707014,valence
-lyrics,uppercase_ratio,style,0.034917869991969525,0.0610485796031121,arousal
-lyrics,punctuation_ratio,style,0.24607115383855538,0.2597589983561396,arousal
-lyrics,exclamation_count,style,0.08124086576692867,0.18443487781294596,arousal
-lyrics,question_count,style,0.015761632366513314,0.0724958289389141,arousal
-lyrics,first_person_ratio,style,-0.07847112738777343,-0.10865983141218681,arousal
-lyrics,line_count,structure,0.26110682511967176,0.36860097518175877,arousal
-lyrics,stanza_count,structure,0.25414662835406776,0.3293629745393828,arousal
-lyrics,avg_words_per_line,structure,-0.013480847408277128,0.016925365269273504,arousal
-lyrics,repeated_line_ratio,structure,0.24906559615139343,0.22402693731689036,valence
-cover,rgb_mean_r,colour,0.09496816708327696,0.021366167274091283,valence
-cover,rgb_mean_g,colour,0.11572233673200781,0.025034580703579494,valence
-cover,rgb_mean_b,colour,0.11941225453769301,0.03840529927244848,valence
-cover,rgb_std_r,colour,0.08507808905566856,0.01703402546183838,valence
-cover,rgb_std_g,colour,0.088771499975177,0.03756348252006224,valence
-cover,rgb_std_b,colour,0.104955909852076,0.04898582113798923,valence
-cover,hue_mean,colour,0.05089460997260706,0.09483952058923502,arousal
-cover,saturation_mean,colour,-0.015232186596099663,-0.004810153499828987,valence
-cover,value_mean,colour,0.12364940873937903,0.03166151979143885,valence
-cover,saturation_std,colour,0.026075119357932695,0.05047823982203709,arousal
-cover,value_std,colour,0.05275505211972675,0.02111587155288903,valence
-cover,glcm_contrast,texture,-0.03720878624847836,0.036719730744128404,valence
-cover,glcm_homogeneity,texture,0.009620206312168993,-0.05715777605787999,arousal
-cover,glcm_energy,texture,-0.033566713767351465,-0.01412158820867211,valence
-cover,luminance_entropy,texture,0.06513044481784887,0.03887018551897441,valence
-cover,edge_density,composition,-0.02365589042816039,0.060585129556016304,arousal
-cover,center_brightness,composition,0.0372926363722135,0.013500140793404053,valence
-cover,left_right_balance,composition,-0.05070286474782344,0.010801672937485799,valence
-cover,top_bottom_balance,composition,-0.0054752192643692625,-0.060449253621917956,arousal
+domain,feature,group,computation,expected_axis,pearson_valence,pearson_arousal,spearman_valence,spearman_arousal,observed_axis,matches_expected
+audio,tempo_bpm,rhythm,"librosa onset_strength + beat_track (22.05 kHz mono, 30s)",arousal,0.0437,-0.0141,0.0359,-0.0154,neither,False
+audio,onset_mean,rhythm,"librosa onset_strength + beat_track (22.05 kHz mono, 30s)",arousal,0.3359,0.3364,0.3497,0.3686,arousal,True
+audio,onset_std,rhythm,"librosa onset_strength + beat_track (22.05 kHz mono, 30s)",arousal,0.2903,0.2378,0.267,0.2509,valence,False
+audio,beat_count,rhythm,"librosa onset_strength + beat_track (22.05 kHz mono, 30s)",arousal,0.0366,-0.0113,0.0293,-0.0158,neither,False
+audio,rms_mean,dynamics,"librosa rms (frame=2048, hop=512, peak-normalized)",arousal,0.0026,0.2969,0.0535,0.2825,arousal,True
+audio,rms_std,dynamics,"librosa rms (frame=2048, hop=512, peak-normalized)",arousal,-0.0183,0.0371,-0.0252,0.0417,neither,False
+audio,zcr_mean,tone_colour,"librosa zcr/centroid/rolloff/flatness + 13 MFCCs (mean, std)",arousal,0.2504,0.5263,0.2956,0.5451,arousal,True
+audio,zcr_std,tone_colour,"librosa zcr/centroid/rolloff/flatness + 13 MFCCs (mean, std)",arousal,0.1975,0.2305,0.1992,0.2425,arousal,True
+audio,centroid_mean,tone_colour,"librosa zcr/centroid/rolloff/flatness + 13 MFCCs (mean, std)",arousal,0.2826,0.5336,0.3069,0.5389,arousal,True
+audio,centroid_std,tone_colour,"librosa zcr/centroid/rolloff/flatness + 13 MFCCs (mean, std)",arousal,0.0743,-0.0014,0.0671,-0.0006,neither,False
+audio,rolloff_mean,tone_colour,"librosa zcr/centroid/rolloff/flatness + 13 MFCCs (mean, std)",arousal,0.3016,0.5205,0.3225,0.5256,arousal,True
+audio,rolloff_std,tone_colour,"librosa zcr/centroid/rolloff/flatness + 13 MFCCs (mean, std)",arousal,-0.0386,-0.1614,-0.0554,-0.1546,arousal,True
+audio,flatness_mean,tone_colour,"librosa zcr/centroid/rolloff/flatness + 13 MFCCs (mean, std)",arousal,0.2175,0.4313,0.2312,0.4139,arousal,True
+audio,flatness_std,tone_colour,"librosa zcr/centroid/rolloff/flatness + 13 MFCCs (mean, std)",arousal,0.1796,0.3234,0.2209,0.3762,arousal,True
+audio,mfcc_mean_1,tone_colour,"librosa zcr/centroid/rolloff/flatness + 13 MFCCs (mean, std)",arousal,0.1969,0.5266,0.2514,0.5334,arousal,True
+audio,mfcc_mean_2,tone_colour,"librosa zcr/centroid/rolloff/flatness + 13 MFCCs (mean, std)",arousal,-0.2261,-0.4496,-0.2646,-0.4676,arousal,True
+audio,mfcc_mean_3,tone_colour,"librosa zcr/centroid/rolloff/flatness + 13 MFCCs (mean, std)",arousal,0.0173,-0.1288,0.0135,-0.1081,arousal,True
+audio,mfcc_mean_4,tone_colour,"librosa zcr/centroid/rolloff/flatness + 13 MFCCs (mean, std)",arousal,-0.0613,0.0377,-0.061,-0.0031,neither,False
+audio,mfcc_mean_5,tone_colour,"librosa zcr/centroid/rolloff/flatness + 13 MFCCs (mean, std)",arousal,-0.0796,-0.1364,-0.0818,-0.1266,arousal,True
+audio,mfcc_mean_6,tone_colour,"librosa zcr/centroid/rolloff/flatness + 13 MFCCs (mean, std)",arousal,0.1099,0.2118,0.1182,0.215,arousal,True
+audio,mfcc_mean_7,tone_colour,"librosa zcr/centroid/rolloff/flatness + 13 MFCCs (mean, std)",arousal,-0.0233,-0.0212,-0.0035,0.0052,neither,False
+audio,mfcc_mean_8,tone_colour,"librosa zcr/centroid/rolloff/flatness + 13 MFCCs (mean, std)",arousal,0.0386,0.264,0.0395,0.2516,arousal,True
+audio,mfcc_mean_9,tone_colour,"librosa zcr/centroid/rolloff/flatness + 13 MFCCs (mean, std)",arousal,0.068,0.1852,0.0981,0.1868,arousal,True
+audio,mfcc_mean_10,tone_colour,"librosa zcr/centroid/rolloff/flatness + 13 MFCCs (mean, std)",arousal,0.1624,0.3272,0.1321,0.3154,arousal,True
+audio,mfcc_mean_11,tone_colour,"librosa zcr/centroid/rolloff/flatness + 13 MFCCs (mean, std)",arousal,0.019,0.2212,0.0346,0.1955,arousal,True
+audio,mfcc_mean_12,tone_colour,"librosa zcr/centroid/rolloff/flatness + 13 MFCCs (mean, std)",arousal,0.0955,0.2962,0.11,0.2909,arousal,True
+audio,mfcc_mean_13,tone_colour,"librosa zcr/centroid/rolloff/flatness + 13 MFCCs (mean, std)",arousal,0.1296,0.2208,0.1308,0.2003,arousal,True
+audio,mfcc_std_1,tone_colour,"librosa zcr/centroid/rolloff/flatness + 13 MFCCs (mean, std)",arousal,0.0024,-0.0664,-0.0196,-0.0433,neither,False
+audio,mfcc_std_2,tone_colour,"librosa zcr/centroid/rolloff/flatness + 13 MFCCs (mean, std)",arousal,-0.138,-0.2933,-0.1721,-0.293,arousal,True
+audio,mfcc_std_3,tone_colour,"librosa zcr/centroid/rolloff/flatness + 13 MFCCs (mean, std)",arousal,-0.0366,-0.1161,-0.0489,-0.1162,arousal,True
+audio,mfcc_std_4,tone_colour,"librosa zcr/centroid/rolloff/flatness + 13 MFCCs (mean, std)",arousal,-0.0441,-0.1017,-0.0776,-0.1074,arousal,True
+audio,mfcc_std_5,tone_colour,"librosa zcr/centroid/rolloff/flatness + 13 MFCCs (mean, std)",arousal,-0.0785,-0.1807,-0.1122,-0.1815,arousal,True
+audio,mfcc_std_6,tone_colour,"librosa zcr/centroid/rolloff/flatness + 13 MFCCs (mean, std)",arousal,-0.0408,-0.1527,-0.0769,-0.1739,arousal,True
+audio,mfcc_std_7,tone_colour,"librosa zcr/centroid/rolloff/flatness + 13 MFCCs (mean, std)",arousal,-0.0503,-0.1334,-0.0806,-0.1344,arousal,True
+audio,mfcc_std_8,tone_colour,"librosa zcr/centroid/rolloff/flatness + 13 MFCCs (mean, std)",arousal,-0.0379,-0.1435,-0.0744,-0.1494,arousal,True
+audio,mfcc_std_9,tone_colour,"librosa zcr/centroid/rolloff/flatness + 13 MFCCs (mean, std)",arousal,-0.0986,-0.2356,-0.1302,-0.2261,arousal,True
+audio,mfcc_std_10,tone_colour,"librosa zcr/centroid/rolloff/flatness + 13 MFCCs (mean, std)",arousal,-0.0506,-0.2371,-0.0765,-0.219,arousal,True
+audio,mfcc_std_11,tone_colour,"librosa zcr/centroid/rolloff/flatness + 13 MFCCs (mean, std)",arousal,-0.01,-0.1984,-0.0644,-0.1993,arousal,True
+audio,mfcc_std_12,tone_colour,"librosa zcr/centroid/rolloff/flatness + 13 MFCCs (mean, std)",arousal,-0.0415,-0.2721,-0.0888,-0.2668,arousal,True
+audio,mfcc_std_13,tone_colour,"librosa zcr/centroid/rolloff/flatness + 13 MFCCs (mean, std)",arousal,-0.0426,-0.2529,-0.0825,-0.2586,arousal,True
+audio,chroma_mean_1,harmony,"librosa chroma_stft 12 pitch classes (mean, std)",valence,0.0948,0.3542,0.1441,0.3664,arousal,False
+audio,chroma_mean_2,harmony,"librosa chroma_stft 12 pitch classes (mean, std)",valence,0.0836,0.3807,0.1645,0.3925,arousal,False
+audio,chroma_mean_3,harmony,"librosa chroma_stft 12 pitch classes (mean, std)",valence,0.0452,0.307,0.1096,0.3181,arousal,False
+audio,chroma_mean_4,harmony,"librosa chroma_stft 12 pitch classes (mean, std)",valence,0.0816,0.3738,0.1697,0.4031,arousal,False
+audio,chroma_mean_5,harmony,"librosa chroma_stft 12 pitch classes (mean, std)",valence,0.0869,0.3453,0.1483,0.3714,arousal,False
+audio,chroma_mean_6,harmony,"librosa chroma_stft 12 pitch classes (mean, std)",valence,0.0833,0.3652,0.1405,0.3749,arousal,False
+audio,chroma_mean_7,harmony,"librosa chroma_stft 12 pitch classes (mean, std)",valence,0.0978,0.3629,0.1663,0.392,arousal,False
+audio,chroma_mean_8,harmony,"librosa chroma_stft 12 pitch classes (mean, std)",valence,0.1103,0.2911,0.1487,0.3098,arousal,False
+audio,chroma_mean_9,harmony,"librosa chroma_stft 12 pitch classes (mean, std)",valence,0.1153,0.3909,0.1807,0.4057,arousal,False
+audio,chroma_mean_10,harmony,"librosa chroma_stft 12 pitch classes (mean, std)",valence,0.1176,0.3439,0.1581,0.3525,arousal,False
+audio,chroma_mean_11,harmony,"librosa chroma_stft 12 pitch classes (mean, std)",valence,0.1074,0.3762,0.156,0.3987,arousal,False
+audio,chroma_mean_12,harmony,"librosa chroma_stft 12 pitch classes (mean, std)",valence,0.0687,0.3266,0.12,0.3543,arousal,False
+audio,chroma_std_1,harmony,"librosa chroma_stft 12 pitch classes (mean, std)",valence,0.0594,-0.0293,0.0242,-0.0381,neither,False
+audio,chroma_std_2,harmony,"librosa chroma_stft 12 pitch classes (mean, std)",valence,0.1104,0.0894,0.1221,0.083,valence,True
+audio,chroma_std_3,harmony,"librosa chroma_stft 12 pitch classes (mean, std)",valence,0.0256,-0.0793,-0.017,-0.0997,arousal,False
+audio,chroma_std_4,harmony,"librosa chroma_stft 12 pitch classes (mean, std)",valence,0.1025,0.0831,0.1121,0.081,valence,True
+audio,chroma_std_5,harmony,"librosa chroma_stft 12 pitch classes (mean, std)",valence,0.0552,-0.0136,0.0414,-0.0176,neither,False
+audio,chroma_std_6,harmony,"librosa chroma_stft 12 pitch classes (mean, std)",valence,0.0759,0.0251,0.0743,0.0178,neither,False
+audio,chroma_std_7,harmony,"librosa chroma_stft 12 pitch classes (mean, std)",valence,0.0764,0.0109,0.0801,0.0261,valence,True
+audio,chroma_std_8,harmony,"librosa chroma_stft 12 pitch classes (mean, std)",valence,0.023,-0.1306,-0.0019,-0.1341,arousal,False
+audio,chroma_std_9,harmony,"librosa chroma_stft 12 pitch classes (mean, std)",valence,0.0933,0.0691,0.1124,0.0787,valence,True
+audio,chroma_std_10,harmony,"librosa chroma_stft 12 pitch classes (mean, std)",valence,0.0633,-0.0816,0.0342,-0.099,arousal,False
+audio,chroma_std_11,harmony,"librosa chroma_stft 12 pitch classes (mean, std)",valence,0.0832,0.0369,0.0964,0.0503,valence,True
+audio,chroma_std_12,harmony,"librosa chroma_stft 12 pitch classes (mean, std)",valence,0.0267,-0.0646,0.0062,-0.0574,neither,False
+audio,contrast_mean_1,texture,librosa spectral_contrast 7 bands (mean),arousal,-0.1738,-0.2807,-0.198,-0.2853,arousal,True
+audio,contrast_mean_2,texture,librosa spectral_contrast 7 bands (mean),arousal,-0.3031,-0.5901,-0.3324,-0.6017,arousal,True
+audio,contrast_mean_3,texture,librosa spectral_contrast 7 bands (mean),arousal,-0.1791,-0.5538,-0.259,-0.5727,arousal,True
+audio,contrast_mean_4,texture,librosa spectral_contrast 7 bands (mean),arousal,-0.133,-0.4982,-0.2251,-0.5233,arousal,True
+audio,contrast_mean_5,texture,librosa spectral_contrast 7 bands (mean),arousal,-0.0975,-0.4359,-0.1642,-0.4426,arousal,True
+audio,contrast_mean_6,texture,librosa spectral_contrast 7 bands (mean),arousal,-0.1593,-0.3521,-0.2174,-0.4057,arousal,True
+audio,contrast_mean_7,texture,librosa spectral_contrast 7 bands (mean),arousal,-0.0476,-0.0349,-0.0531,-0.034,neither,False
+lyrics,word_count,content,"regex tokenizacao letras (contagem, diversidade lexical, palavras >=8 chars)",arousal,0.2448,0.3583,0.3233,0.4152,arousal,True
+lyrics,unique_word_ratio,content,"regex tokenizacao letras (contagem, diversidade lexical, palavras >=8 chars)",neither,-0.3704,-0.3313,-0.3573,-0.3582,valence,False
+lyrics,long_word_ratio,content,"regex tokenizacao letras (contagem, diversidade lexical, palavras >=8 chars)",neither,-0.0813,-0.023,-0.058,-0.0453,valence,False
+lyrics,positive_word_ratio,semantics,"lexico fixo positivo/negativo (20 palavras cada, stateless)",valence,0.2162,0.0514,0.2034,0.0121,valence,True
+lyrics,negative_word_ratio,semantics,"lexico fixo positivo/negativo (20 palavras cada, stateless)",valence,-0.3043,-0.1416,-0.3239,-0.1825,valence,True
+lyrics,avg_word_length,style,estatisticas ortograficas/pontuacao e pronomes 1a pessoa,neither,-0.0997,-0.0222,-0.0691,-0.0326,valence,False
+lyrics,uppercase_ratio,style,estatisticas ortograficas/pontuacao e pronomes 1a pessoa,arousal,0.0349,0.061,0.0655,0.0484,neither,False
+lyrics,punctuation_ratio,style,estatisticas ortograficas/pontuacao e pronomes 1a pessoa,arousal,0.2461,0.2598,0.2493,0.2788,arousal,True
+lyrics,exclamation_count,style,estatisticas ortograficas/pontuacao e pronomes 1a pessoa,arousal,0.0812,0.1844,0.1322,0.2591,arousal,True
+lyrics,question_count,style,estatisticas ortograficas/pontuacao e pronomes 1a pessoa,valence,0.0158,0.0725,0.009,0.0888,arousal,False
+lyrics,first_person_ratio,style,estatisticas ortograficas/pontuacao e pronomes 1a pessoa,valence,-0.0785,-0.1087,-0.1165,-0.1198,arousal,False
+lyrics,line_count,song_structure,"linhas, estrofes, palavras/linha e taxa de repeticao",arousal,0.2611,0.3686,0.2952,0.4013,arousal,True
+lyrics,stanza_count,song_structure,"linhas, estrofes, palavras/linha e taxa de repeticao",neither,0.2541,0.3294,0.2496,0.3436,arousal,False
+lyrics,avg_words_per_line,song_structure,"linhas, estrofes, palavras/linha e taxa de repeticao",arousal,-0.0135,0.0169,0.0305,0.0424,neither,False
+lyrics,repeated_line_ratio,song_structure,"linhas, estrofes, palavras/linha e taxa de repeticao",valence,0.2491,0.224,0.2356,0.2191,valence,True
+cover,rgb_mean_r,colour,PIL RGB/HSV mean e std em 224x224,valence,0.095,0.0214,0.0968,0.0209,valence,True
+cover,rgb_mean_g,colour,PIL RGB/HSV mean e std em 224x224,valence,0.1157,0.025,0.1089,0.034,valence,True
+cover,rgb_mean_b,colour,PIL RGB/HSV mean e std em 224x224,valence,0.1194,0.0384,0.1088,0.0559,valence,True
+cover,rgb_std_r,colour,PIL RGB/HSV mean e std em 224x224,arousal,0.0851,0.017,0.0822,0.0357,valence,False
+cover,rgb_std_g,colour,PIL RGB/HSV mean e std em 224x224,arousal,0.0888,0.0376,0.1006,0.0586,valence,False
+cover,rgb_std_b,colour,PIL RGB/HSV mean e std em 224x224,arousal,0.105,0.049,0.112,0.0767,valence,False
+cover,hue_mean,colour,PIL RGB/HSV mean e std em 224x224,valence,0.0509,0.0948,0.0533,0.0894,arousal,False
+cover,saturation_mean,colour,PIL RGB/HSV mean e std em 224x224,arousal,-0.0152,-0.0048,-0.0176,-0.0293,neither,False
+cover,value_mean,colour,PIL RGB/HSV mean e std em 224x224,valence,0.1236,0.0317,0.1201,0.0332,valence,True
+cover,saturation_std,colour,PIL RGB/HSV mean e std em 224x224,arousal,0.0261,0.0505,0.0236,0.0477,neither,False
+cover,value_std,colour,PIL RGB/HSV mean e std em 224x224,arousal,0.0528,0.0211,0.0699,0.0458,neither,False
+cover,glcm_contrast,texture,skimage GLCM (levels=64) + entropia luminancia,arousal,-0.0372,0.0367,-0.0144,0.0536,neither,False
+cover,glcm_homogeneity,texture,skimage GLCM (levels=64) + entropia luminancia,arousal,0.0096,-0.0572,-0.0009,-0.0641,neither,False
+cover,glcm_energy,texture,skimage GLCM (levels=64) + entropia luminancia,arousal,-0.0336,-0.0141,0.0073,-0.0251,neither,False
+cover,luminance_entropy,texture,skimage GLCM (levels=64) + entropia luminancia,arousal,0.0651,0.0389,0.0488,0.0627,neither,False
+cover,edge_density,composition,"gradiente finito (>40), brilho central e simetrias L/R e T/B",arousal,-0.0237,0.0606,0.0029,0.0761,neither,False
+cover,center_brightness,composition,"gradiente finito (>40), brilho central e simetrias L/R e T/B",valence,0.0373,0.0135,0.0348,0.0193,neither,False
+cover,left_right_balance,composition,"gradiente finito (>40), brilho central e simetrias L/R e T/B",neither,-0.0507,0.0108,-0.0708,0.0305,neither,True
+cover,top_bottom_balance,composition,"gradiente finito (>40), brilho central e simetrias L/R e T/B",neither,-0.0055,-0.0604,0.0009,-0.098,arousal,False

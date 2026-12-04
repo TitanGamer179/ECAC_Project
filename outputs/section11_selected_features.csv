@@ -1,46 +1,45 @@
-feature,block,F_score,rf_importance,rank_filter,rank_embedded,in_filter,in_wrapper,in_embedded,n_methods
-audio_eng:contrast_mean_4,audio_eng,265.6553651680121,0.029806453382300452,3,4,True,True,True,3
-metadata:Themes:blue,metadata,156.12578598881632,0.02982468216891576,8,3,True,True,True,3
-audio_eng:contrast_mean_3,audio_eng,306.68139506183763,0.032629191154508935,1,2,True,False,True,2
-audio_eng:contrast_mean_2,audio_eng,266.7873934046308,0.03628850951031205,2,1,True,False,True,2
-audio_eng:mfcc_mean_1,audio_eng,212.26302734653135,0.02027703517458086,4,8,True,False,True,2
-audio_eng:contrast_mean_5,audio_eng,187.72915287173893,0.02237286740772725,5,7,True,False,True,2
-audio_eng:zcr_mean,audio_eng,181.44302511655638,0.020200558111020388,6,9,True,False,True,2
-audio_eng:centroid_mean,audio_eng,169.0130890240444,0.01598385667907641,7,12,True,False,True,2
-metadata:Themes:feeling,metadata,156.12578598881632,0.029754421690898415,9,5,True,False,True,2
-audio_eng:rolloff_mean,audio_eng,149.79471505352322,0.016156202557881697,10,11,True,False,True,2
-audio_eng:chroma_mean_2,audio_eng,131.12109412314598,0.010438761019727938,12,19,True,False,True,2
-audio_eng:chroma_mean_1,audio_eng,123.16267127303152,0.010146624291302272,15,20,True,False,True,2
-metadata:Relevance,metadata,16.4873457965843,0.029635341633138836,110,6,False,True,True,2
-metadata:Styles:metal,metadata,141.0096333359295,0.0077663928576117225,11,30,True,False,False,1
-audio_eng:chroma_mean_9,audio_eng,130.64518898667725,0.008826715123009563,13,27,True,False,False,1
-audio_eng:chroma_mean_4,audio_eng,130.1795315107503,0.009591361599841952,14,22,True,False,False,1
-audio_eng:chroma_mean_7,audio_eng,115.56425945193878,0.009490935613581738,16,23,True,False,False,1
-metadata:Styles:heavy,metadata,115.14663832500828,0.007491848249508227,17,32,True,False,False,1
-audio_eng:chroma_mean_11,audio_eng,105.20872632406092,0.008840072777861616,18,26,True,False,False,1
-audio_eng:mfcc_mean_2,audio_eng,102.6003636521299,0.009388989044659556,19,24,True,False,False,1
-audio_eng:chroma_mean_12,audio_eng,102.31885944293954,0.006127549774309631,20,41,True,False,False,1
-audio_eng:flatness_mean,audio_eng,101.49418587117891,0.010628486814804185,21,18,False,False,True,1
-metadata:Themes:heartache,metadata,77.26511486082202,0.011046613307911577,27,16,False,False,True,1
-lyrics_eng:unique_word_ratio,lyrics_eng,67.98140340223969,0.01363079977079864,30,14,False,False,True,1
-metadata:Themes:partying,metadata,62.85813838815796,0.011005748269160147,31,17,False,False,True,1
-audio_eng:onset_mean,audio_eng,57.39784607888878,0.0161662046064474,34,10,False,False,True,1
-lyrics_eng:word_count,lyrics_eng,51.2792840053931,0.014179100680177751,40,13,False,False,True,1
-metadata:Themes:regret,metadata,41.02666692178163,0.002749641849895362,51,120,False,True,False,1
-lyrics_eng:negative_word_ratio,lyrics_eng,38.26843455793271,0.013344600759174366,52,15,False,False,True,1
-metadata:Themes:revolutionary,metadata,35.75802318540782,0.0018055789262978951,54,134,False,True,False,1
-metadata:Themes:sex,metadata,32.3803562576247,0.0014765080808605993,58,143,False,True,False,1
-metadata:Themes:ambiance,metadata,27.11143738402012,0.002558903569888039,67,125,False,True,False,1
-metadata:Themes:girls,metadata,26.161128667986098,0.0010057980374349447,72,164,False,True,False,1
-metadata:Styles:reggae,metadata,22.87186690175134,0.0021778890778996565,80,132,False,True,False,1
-metadata:Styles:speed/thrash,metadata,18.941959721588557,0.00019916606590599068,102,255,False,True,False,1
-metadata:Themes:holidays,metadata,15.64533322386261,0.0011580404075028905,120,159,False,True,False,1
-metadata:Genres:new,metadata,11.297281683554568,0.0002914977602725918,149,235,False,True,False,1
-metadata:Genres:religious,metadata,10.684278448799821,0.0006634478673705701,153,194,False,True,False,1
-metadata:Themes:new,metadata,9.66765018387833,0.0005273405931168325,161,206,False,True,False,1
-metadata:Genres:latin,metadata,8.778600893363695,5.4817578519580894e-05,168,315,False,True,False,1
-metadata:Styles:funk,metadata,8.26201748530606,0.0001245767630130378,172,284,False,True,False,1
-metadata:Styles:quiet,metadata,7.089996972853658,7.458755503334441e-05,193,306,False,True,False,1
-metadata:Genres:&,metadata,6.1252841114606085,0.0003982562154006774,204,216,False,True,False,1
-metadata:Themes:great,metadata,3.0155068834796936,0.0002740182620491775,259,239,False,True,False,1
-metadata:Styles:british,metadata,2.5974451620405863,0.00024099157322979701,272,249,False,True,False,1
+feature,block,F_score,rf_importance,in_filter,in_wrapper,in_embedded,n_methods
+audio_eng:contrast_mean_3,audio_eng,303.460695756201,0.03592492768216889,True,True,True,3
+audio_eng:contrast_mean_2,audio_eng,262.6449593602175,0.03845585504114022,True,False,True,2
+audio_eng:contrast_mean_4,audio_eng,261.6869405743832,0.032782135283640504,True,False,True,2
+audio_eng:mfcc_mean_1,audio_eng,209.4647519093371,0.022252028744822232,True,False,True,2
+audio_eng:contrast_mean_5,audio_eng,184.73346676150854,0.024503223019463168,True,False,True,2
+audio_eng:zcr_mean,audio_eng,178.6740829646538,0.02820079037502776,True,False,True,2
+audio_eng:centroid_mean,audio_eng,165.94231039389123,0.02085403526853888,True,False,True,2
+audio_eng:rolloff_mean,audio_eng,146.8012223281274,0.01775088750899875,True,False,True,2
+audio_eng:chroma_mean_9,audio_eng,129.74866535669568,0.01096682068984528,True,False,True,2
+audio_eng:chroma_mean_4,audio_eng,128.99965293794844,0.013330911027241174,True,False,True,2
+audio_eng:chroma_mean_2,audio_eng,128.48018065854595,0.012159725426491349,True,False,True,2
+audio_eng:chroma_mean_7,audio_eng,114.15148974129802,0.011632059553289066,True,False,True,2
+audio_eng:mfcc_mean_2,audio_eng,100.06304419140972,0.012679085690175788,True,False,True,2
+audio_eng:flatness_mean,audio_eng,99.25512344929058,0.012748016444054936,True,False,True,2
+lyrics_eng:negative_word_ratio,lyrics_eng,37.133516555017025,0.01967300540369893,False,True,True,2
+meta_tag:Styles:heavy metal,meta_tags,151.63375339364043,0.006955511204546411,True,False,False,1
+audio_eng:chroma_mean_1,audio_eng,121.93838740446635,0.010871461253306262,True,False,False,1
+audio_eng:chroma_mean_11,audio_eng,104.49216379428799,0.010572200444472752,True,False,False,1
+audio_eng:chroma_mean_12,audio_eng,101.95554561555626,0.009285056779241529,True,False,False,1
+audio_eng:chroma_mean_6,audio_eng,92.08636900084457,0.008124388932157441,True,False,False,1
+audio_eng:chroma_mean_5,audio_eng,86.58687164182815,0.009586475828553447,True,False,False,1
+lyrics_eng:unique_word_ratio,lyrics_eng,67.03433657794571,0.018655566074430644,False,False,True,1
+lyrics_eng:line_count,lyrics_eng,57.91918734140087,0.012308839183518383,False,False,True,1
+audio_eng:onset_mean,audio_eng,56.4384748525711,0.01990773696712503,False,False,True,1
+lyrics_eng:word_count,lyrics_eng,49.97486589572939,0.018857272613523563,False,False,True,1
+audio_eng:onset_std,audio_eng,41.27873688689191,0.0118708928658621,False,False,True,1
+meta_tag:Styles:roots reggae,meta_tags,22.976289196498506,0.001992202240263091,False,True,False,1
+meta_tag:Styles:urban,meta_tags,22.80709212396803,0.001344609019825983,False,True,False,1
+meta_tag:Styles:british punk,meta_tags,17.81179767694987,0.0004638049923020993,False,True,False,1
+meta_tag:Styles:christmas,meta_tags,16.82744992336878,0.0014628395389804103,False,True,False,1
+meta_tag:Styles:regional blues,meta_tags,16.366963548582117,0.0006781008445171467,False,True,False,1
+meta_tag:Genres:rap,meta_tags,16.13695020037464,0.0012018166916779383,False,True,False,1
+meta_tag:Styles:alternative/indie rock,meta_tags,15.814768016519647,0.0034504262302787717,False,True,False,1
+meta_tag:Styles:east coast rap,meta_tags,14.733796460710273,0.0014883822612461683,False,True,False,1
+meta_tag:Genres:easy listening,meta_tags,12.759104878154377,0.00034465948236941257,False,True,False,1
+meta_tag:Genres:new age,meta_tags,12.759104878154371,0.0004377156814549151,False,True,False,1
+meta_tag:Styles:gangsta rap,meta_tags,10.870098737458804,0.0007422108882695181,False,True,False,1
+meta_tag:Styles:contemporary r&b,meta_tags,6.073933703401946,9.50508636884365e-05,False,True,False,1
+meta_tag:Styles:ccm,meta_tags,3.8483968262758648,0.0001744091904136294,False,True,False,1
+meta_tag:Styles:pop-rap,meta_tags,3.5931310933092844,5.8033885928344e-06,False,True,False,1
+meta_tag:Styles:british blues,meta_tags,3.0711265761215287,2.752764277406741e-05,False,True,False,1
+meta_tag:Styles:industrial,meta_tags,2.943884310195735,4.533237981127461e-05,False,True,False,1
+meta_tag:Styles:new orleans r&b,meta_tags,1.2533190362988127,0.0005324060279580077,False,True,False,1
+meta_tag:Genres:contemporary pop/rock,meta_tags,1.0944212453704836,2.040725537871095e-05,False,True,False,1

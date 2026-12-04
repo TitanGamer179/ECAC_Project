@@ -1,6 +1,6 @@
 cleaning_family,accuracy,macro_f1,difference_from_raw,chosen_hyperparameters
-duplicates,0.41619528012970636,0.3265069080633611,0.00954499264931502,"[(1, 'euclidean', 'uniform'), (1, 'euclidean', 'uniform'), (1, 'manhattan', 'uniform'), (1, 'euclidean', 'uniform'), (1, 'euclidean', 'uniform')]"
-missing,0.3894065307465165,0.3084651356462199,-0.008496779767826146,"[(1, 'manhattan', 'uniform'), (1, 'euclidean', 'uniform'), (3, 'manhattan', 'distance'), (3, 'manhattan', 'distance'), (1, 'manhattan', 'uniform')]"
-errors,0.41689655082384947,0.32714821098803115,0.010186295573985094,"[(7, 'euclidean', 'distance'), (1, 'manhattan', 'uniform'), (1, 'euclidean', 'uniform'), (3, 'euclidean', 'uniform'), (29, 'euclidean', 'distance')]"
-outliers,0.4112767251755135,0.32180668223707043,0.004844766823024371,"[(9, 'manhattan', 'distance'), (1, 'euclidean', 'uniform'), (23, 'euclidean', 'distance'), (9, 'euclidean', 'distance'), (9, 'euclidean', 'distance')]"
-media,0.41415674774308553,0.31696191541404606,0.0,"[(1, 'euclidean', 'uniform'), (1, 'manhattan', 'uniform'), (1, 'manhattan', 'uniform'), (1, 'euclidean', 'uniform'), (3, 'euclidean', 'uniform')]"
+duplicates,0.39400157853196527,0.3100525579092307,0.01490587313342312,"[(1, 'euclidean', 'uniform'), (1, 'manhattan', 'uniform'), (1, 'euclidean', 'uniform'), (7, 'euclidean', 'distance'), (1, 'euclidean', 'uniform')]"
+missing,0.3938449528613463,0.2883564663259064,-0.006790218449901186,"[(3, 'manhattan', 'uniform'), (3, 'euclidean', 'distance'), (1, 'euclidean', 'uniform'), (5, 'manhattan', 'distance'), (1, 'manhattan', 'uniform')]"
+errors,0.39386897255749714,0.3087184665196678,0.0135717817438602,"[(1, 'euclidean', 'uniform'), (1, 'euclidean', 'uniform'), (3, 'manhattan', 'uniform'), (1, 'manhattan', 'uniform'), (1, 'euclidean', 'uniform')]"
+outliers,0.3993394583558518,0.29218916164150144,-0.0029575231343061392,"[(1, 'manhattan', 'uniform'), (7, 'manhattan', 'distance'), (1, 'euclidean', 'uniform'), (23, 'manhattan', 'distance'), (5, 'euclidean', 'uniform')]"
+media,0.38734762505254305,0.2951466847758076,0.0,"[(1, 'manhattan', 'uniform'), (1, 'euclidean', 'uniform'), (1, 'euclidean', 'uniform'), (1, 'euclidean', 'uniform'), (11, 'euclidean', 'distance')]"

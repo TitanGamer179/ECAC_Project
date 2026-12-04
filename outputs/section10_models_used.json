@@ -1,0 +1,77 @@
+{
+  "audio": {
+    "card": {
+      "model": "PANNs CNN14 (32 kHz)",
+      "weights": "Cnn14_mAP=0.431.pth",
+      "source": "https://zenodo.org/record/3987831 (code: https://github.com/qiuqiangkong/audioset_tagging_cnn)",
+      "reference": "Kong et al. (2020), PANNs: Large-scale pretrained audio neural networks for audio pattern recognition",
+      "trained_on": "AudioSet: about 2 million 10-second clips from YouTube, each tagged with some of 527 sound classes",
+      "output": "2048 activations of the penultimate layer (fc1), per 10-second window",
+      "checkpoint": {
+        "file": "C:\\Users\\User\\.gemini\\antigravity\\brain\\dd7c39da-ab52-4a80-be62-038be0cd9ac6\\scratch\\ecac_models\\Cnn14_mAP=0.431.pth",
+        "sha256": "0dc499e40e9761ef5ea061ffc77697697f277f6a960894903df3ada000e34b31"
+      },
+      "sample_rate": 32000,
+      "window_seconds": 10.0,
+      "mel_bands": "64, from 50 Hz to 14 kHz",
+      "summary": "mean over the windows of the song"
+    },
+    "elapsed_s": 615.5,
+    "failed": 0,
+    "sample_rates": {
+      "32000": 948,
+      "22050": 269,
+      "44100": 106
+    },
+    "channels": {
+      "2": 1321,
+      "1": 2
+    },
+    "seconds_min_max": [
+      26.149,
+      30.48
+    ]
+  },
+  "lyrics": {
+    "card": {
+      "model": "all-MiniLM-L6-v2 (sentence-transformers)",
+      "source": "https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2",
+      "trained_on": "MiniLM, a small BERT-like language model, fine-tuned by contrastive learning on about 1 billion pairs of related texts (questions and answers, titles and abstracts, paraphrases...) so that the cosine of two text vectors measures how similar their meanings are; see the model card",
+      "output": "384 numbers per text, of length 1",
+      "model_id": "sentence-transformers/all-MiniLM-L6-v2",
+      "commit": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+      "max_word_pieces": 256,
+      "dimension": 384,
+      "mode": "chunks",
+      "summary": "mean of the piece vectors weighted by word pieces, scaled to length 1"
+    },
+    "elapsed_s": 53.2,
+    "failed": 0,
+    "pieces_distribution": {
+      "1": 680,
+      "2": 460,
+      "3": 105,
+      "4": 49,
+      "5": 26,
+      "6": 3
+    },
+    "lyrics_longer_than_254_wp": 643,
+    "median_word_pieces": 251.0
+  },
+  "covers": {
+    "card": {
+      "model": "ResNet-50, torchvision weights IMAGENET1K_V2",
+      "source": "https://pytorch.org/vision/stable/models/generated/torchvision.models.resnet50.html",
+      "trained_on": "ImageNet-1k: about 1.28 million photographs, each labelled with one of 1000 object categories",
+      "output": "2048 numbers of the global average pooling, before the 1000-way head",
+      "weights_url": "https://download.pytorch.org/models/resnet50-11ad3fa6.pth",
+      "preprocessing": "ImageClassification(     crop_size=[224]     resize_size=[232]     mean=[0.485, 0.456, 0.406]     std=[0.229, 0.224, 0.225]     interpolation=InterpolationMode.BILINEAR )",
+      "dimension": 2048
+    },
+    "elapsed_s": 52.9,
+    "missing_covers": 109,
+    "image_modes": {
+      "RGB": 1214
+    }
+  }
+}

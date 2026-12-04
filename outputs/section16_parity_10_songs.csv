@@ -1,0 +1,11 @@
+Audio_Song,Artist,Title,true_Q,offline_pred,app_pred,offline_conf,app_conf,max_prob_diff,identical
+MT0009005900,Merle Haggard ,I Made the Prison Band,Q1,Q3,Q3,1.0,1.0,0.0,True
+A153-130,Irene Cara,What a Feeling,Q1,Q1,Q1,1.0,1.0,0.0,True
+MT0008891523,Bee Gees,Too Much Heaven,Q1,Q1,Q1,0.7357,0.7357,1e-08,True
+MT0030214520,Gorilla Biscuits,Forgotten,Q2,Q2,Q2,1.0,1.0,0.0,True
+MT0014953592,DMX ,Life Be My Song,Q2,Q2,Q2,1.0,1.0,0.0,True
+MT0009263768,George Strait,Four Down and Twelve Across,Q3,Q1,Q1,0.6979,0.6979,0.0,True
+MT0000092637,Ella Fitzgerald,Cryin' Mood,Q3,Q3,Q3,1.0,1.0,0.0,True
+MT0004400843,"Cure, The",Want,Q3,Q1,Q1,0.7963,0.7963,0.0,True
+MT0000638634,Lenny Kravitz,Heaven Help,Q4,Q3,Q3,1.0,1.0,0.0,True
+MT0001638394,Natalie Cole,"His Eyes, Her Eyes",Q4,Q3,Q3,0.5971,0.5971,6e-08,True

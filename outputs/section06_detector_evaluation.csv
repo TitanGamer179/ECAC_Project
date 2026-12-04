@@ -1,0 +1,12 @@
+familia,truth_n,sinalizados,TP,FP,FN,precision,recall,f1
+A1 (Duplicados exatos),25,25,25,0,0,1.0,1.0,1.0
+A2 (Grafia artista),120,169,120,49,0,0.7101,1.0,0.8304
+A3 (Variantes titulo),90,98,89,9,1,0.9082,0.9889,0.9468
+C1 (Duration ms),60,60,60,0,0,1.0,1.0,1.0
+C2 (Duration min),25,25,25,0,0,1.0,1.0,1.0
+C3 (Sentinelas),70,156,70,86,0,0.4487,1.0,0.6195
+C4 (Anos futuros),15,15,15,0,0,1.0,1.0,1.0
+C6 (ActualYear<Lowest),40,40,40,0,0,1.0,1.0,1.0
+C7 (Pesos desalinhados),45,45,45,0,0,1.0,1.0,1.0
+H3-H5 (Extremos univ.),3,3,3,0,0,1.0,1.0,1.0
+H1-H2 (Isolados multiv.),2,9,0,9,2,0.0,0.0,0.0

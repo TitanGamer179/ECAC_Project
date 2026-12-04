@@ -1,33 +1,71 @@
+================================================================================
+PROJETO ECAC 2026/2027 — RECONHECIMENTO DE EMOÇÕES EM MÚSICA (MER)
+Relatório de Respostas Fundamentadas (Secções 2 a 16)
+Código reproduzível: leitura.py (SEED=42) | Aplicação: base_app/
+================================================================================
+
+Nota de protocolo (Secção 1):
+Antes de qualquer análise exploratória ou decisão de modelação, o conjunto de
+teste listado em `test_songs.csv` (409 músicas únicas; 416 linhas em
+`metadata.csv`) foi separado e congelado em `tarefa_1_separar_teste()`.
+As Secções 2 a 4 foram conduzidas exclusivamente a partir da documentação e das
+914 músicas únicas fora do teste (932 linhas brutas), sem consultar `truth/` nem
+`merge_original/`. O ficheiro `truth/` só é aberto na Secção 6 como instrumento
+de avaliação da limpeza, `merge_original/` só é consultado na Secção 13 para o
+teto de balanceamento (apenas no treino), e o conjunto de teste é pontuado uma
+única vez na Secção 14.
+
 --------------------------------------------------------------------------------
 2. COMPREENSÃO DOS DADOS (DATA UNDERSTANDING)
 --------------------------------------------------------------------------------
 
 2.1. O que é suposto cada coluna conter? Quais são medições, quais são identificadores e quais são administrativas?
 --------------------------------------------------------------------------------
-De acordo com o `DATA_DICTIONARY.md` e a estrutura do `metadata.csv`, as colunas dividem-se em quatro grupos:
+De acordo com o `DATA_DICTIONARY.md` e o esquema gravado em `outputs/section02_schema.csv`, as 27 colunas de `metadata.csv` organizam-se em quatro papéis (com a respetiva escala de Stevens):
 
-- Identificadores: `Audio_Song` e `Lyric_Song` ligam cada linha aos respetivos ficheiros nas pastas `audio/<Quadrant>/` e `lyrics/<Quadrant>/`. `AllMusic Id` identifica a faixa no catálogo AllMusic, enquanto `AppearancesTrackIDs` e `AppearancesAlbumIDs` listam outros lançamentos ou compilações onde a gravação aparece.
-- Medições: `Relevance` guarda a pontuação de relevância devolvida pela pesquisa na AllMusic. `Year`, `LowestYear` e `ActualYear` registam datas/anos de lançamento (em formatos distintos e, por vezes, com componentes desconhecidas como `'??'`). `Duration` mede a duração da faixa em segundos. As colunas `Moods`, `MoodsAll`, `Genres`, `Themes` e `Styles` contêm listas de etiquetas separadas por vírgula, acompanhadas pelos respetivos pesos (`MoodsAllWeights`, `GenreWeights`, `ThemeWeights`, `StyleWeights`) e pelas contagens `num_Genres` e `num_MoodsAll`. Em paralelo, `av_values.csv` guarda as medições contínuas de `Valence` e `Arousal` entre 0 e 1.
-- Administrativas: `AllMusic Extraction Date` indica a campanha de recolha (`Old` ou `New`), `Sample` assinala se havia excerto de 30 s disponível e `SampleURL` guarda o endereço de origem desse excerto.
-- Alvo: `Quadrant` indica o quadrante emocional no modelo circumplexo de Russell (`Q1`, `Q2`, `Q3`, `Q4`), definido pelo corte em 0.5 na valência e na excitação.
+- Identificadores e chaves de ligação (7 colunas):
+  * `Audio_Song` e `Lyric_Song`: chaves nominais não-variáveis que ligam cada linha aos ficheiros `audio/<Quadrant>/<id>.mp3`, `lyrics/<Quadrant>/<id>.txt` e `album_covers/<Quadrant>/<Audio_Song>.jpg`.
+  * `AllMusic Id`: identificador da faixa no catálogo AllMusic.
+  * `Artist`: identificador nominal de elevada cardinalidade que define a unidade de agrupamento para validação *artist-disjoint*.
+  * `Title`: texto livre com o título publicado da faixa.
+  * `AppearancesTrackIDs` e `AppearancesAlbumIDs`: listas de identificadores de outras edições/compilações onde a gravação aparece.
+- Medições (16 colunas):
+  * `Duration` (rácio contínua): duração completa da faixa em segundos (`> 0`).
+  * `Relevance` (rácio contínua): pontuação de relevância devolvida pela pesquisa na AllMusic (artefacto de recuperação do catálogo).
+  * `Year` e `LowestYear` (intervalo em formato textual): datas de lançamento e de primeira edição conhecida (em formatos distintos, por vezes com dígitos desconhecidos como `'??'`).
+  * `ActualYear` (intervalo discreta): ano de lançamento de 4 dígitos adotado pelos autores.
+  * `Moods`, `MoodsAll`, `Genres`, `Themes`, `Styles` (nominais multi-etiqueta separadas por vírgula) e respetivos pesos ordinais (`MoodsAllWeights`, `GenreWeights`, `ThemeWeights`, `StyleWeights`).
+  * `num_Genres` e `num_MoodsAll` (rácio discretas): contagens previstas de etiquetas de género e de humor.
+  * Em paralelo, `av_values.csv` guarda as medições contínuas de `Valence` e `Arousal` no intervalo `[0, 1]` para as 1323 músicas únicas.
+- Administrativas (3 colunas):
+  * `AllMusic Extraction Date` (nominal binária): campanha de recolha (`Old` vs `New`).
+  * `Sample` (nominal binária): indicador de disponibilidade do excerto de 30 s.
+  * `SampleURL` (URL administrativo): endereço de recolha do excerto.
+- Alvo (1 coluna):
+  * `Quadrant` (nominal, 4 classes: `Q1`, `Q2`, `Q3`, `Q4`): quadrante emocional no modelo circumplexo de Russell, definido pelo corte em 0.5 nos eixos de Valência e Excitação (Arousal).
 
 
 2.2. As quatro fontes juntam-se 1 para 1? Se não, onde falha e o que decorre daí?
 --------------------------------------------------------------------------------
-Não, a ligação entre áudio, letras, capas de álbum e metadados não é 1 para 1. Ao cruzar os ficheiros no disco com a tabela `merge_ecac/metadata.csv`, encontram-se três quebras:
+Não. O cruzamento entre `metadata.csv`, `av_values.csv` e os ficheiros em disco (`outputs/section02_source_joins.json`) revela três quebras claras:
 
-1. As pastas `audio/` e `lyrics/` têm 2216 ficheiros cada (o conjunto MERGE Bimodal Complete original), mas `metadata.csv` tem apenas 1323 músicas únicas (1348 linhas no total). As restantes 893 músicas foram removidas de propósito devido à subamostragem das classes Q2 e Q4 (registadas com o código `F` em `truth_rows.csv`).
-2. A pasta `album_covers/` contém 2019 imagens (faltam 197 capas no conjunto original). Olhando apenas para as músicas presentes em `metadata.csv`, 109 não têm capa associada.
-3. Dentro de `metadata.csv` existem 25 linhas duplicadas exatas (código `A1`), fazendo com que um mesmo ficheiro de áudio apareça em duas linhas da tabela.
+1. Excesso de ficheiros de media no disco face à tabela: as pastas `audio/` e `lyrics/` contêm **2216** ficheiros cada e `album_covers/` contém **2019** imagens, ao passo que `metadata.csv` tem **1348 linhas** correspondentes a **1323 músicas únicas** (`av_values.csv` corresponde exatamente 1:1 às 1323 músicas únicas). Ficam **893** ficheiros de áudio e letras (e 805 capas) presentes no disco mas ausentes de `metadata.csv`, correspondendo a músicas não incluídas neste recorte do catálogo.
+2. Capas em falta para músicas da tabela: todas as 1323 músicas únicas de `metadata.csv` têm o respetivo ficheiro de áudio (`0` em falta) e de letra (`0` em falta), mas **109 músicas** (8.24%) não possuem capa de álbum em `album_covers/`.
+3. Duplicação de linhas na tabela: existem **25 linhas exatamente duplicadas** em `metadata.csv` (18 na partição de treino/validação e 7 na partição de teste), fazendo com que 25 músicas únicas apareçam duas vezes na tabela bruta para o mesmo par de ficheiros no disco.
 
-Na prática, isto obriga a filtrar os ficheiros de media pelos IDs da tabela (para não usar as 893 músicas excluídas), a remover os 25 duplicados antes de qualquer modelação e a prever o tratamento de capas em falta quando se usar a modalidade visual.
+Consequências práticas: (i) qualquer extração de atributos tem de ser indexada pela tabela `metadata.csv` após remoção dos 25 duplicados exatos, ignorando os 893 ficheiros fora da tabela; (ii) a junção de letras deve usar explicitamente a chave `Lyric_Song` (e não `Audio_Song`); e (iii) qualquer pipeline que inclua capas tem de tolerar ~8.2% de capas em falta tanto no treino como na aplicação em produção.
 
 
 2.3. A partir da documentação apenas, antes de qualquer computação: quais colunas são suspeitas de dar o alvo (target leakage)?
 --------------------------------------------------------------------------------
-Pela leitura do `DATA_DICTIONARY.md` e do artigo do MERGE, a lista de colunas suspeitas de fuga do alvo é: `Moods`, `MoodsAll`, `MoodsAllWeights`, `Styles`, `Genres` e `AppearancesTrackIDs`.
+A partir exclusivamente da leitura do `DATA_DICTIONARY.md` e da documentação do MERGE (`outputs/section02_pre_analysis_leakage.json`), identificam-se seis colunas/grupos suspeitos de fuga do alvo antes de qualquer cálculo:
 
-A razão principal está nas colunas de `Moods` e `MoodsAll`: os próprios autores do dataset geraram os rótulos de valência e excitação mapeando estas etiquetas da AllMusic através das normas afetivas de Warriner et al. Logo, não são atributos independentes, mas sim a fonte direta a partir da qual o alvo foi construído. `Styles` e `Genres` também carregam uma associação muito forte com o quadrante emocional (por exemplo, géneros extremos ou relaxantes), e `AppearancesTrackIDs` pode expor ligações a versões já rotuladas.
+1. `Moods`, `MoodsAll` e `MoodsAllWeights` (fuga direta por construção): os rótulos contínuos de `Valence`/`Arousal` (e logo `Quadrant`) foram construídos mapeando as etiquetas emocionais da AllMusic através das normas afetivas de Warriner et al. Incluí-las equivale a fornecer a origem lexical do próprio rótulo.
+2. `Themes` e `ThemeWeights` (fuga semântica e indisponibilidade em produção): os temas da AllMusic incluem descritores diretamente afetivos (ex.: *Heartache*, *Feeling Blue*, *Celebration*) curados editorialmente após a receção da música e inexistentes para canções inéditas.
+3. `Relevance` (fuga de recuperação): pontuação de pesquisa devolvida pela query da AllMusic, dependente do processo de recolha e totalmente indisponível fora daquela consulta.
+4. `Genres` e `Styles` (risco de proxy forte/catálogo): embora descrevam estilo musical, são etiquetas editoriais com associação forte à emoção e dependentes de existência prévia no catálogo AllMusic.
+5. `AppearancesTrackIDs` / `AppearancesAlbumIDs` e `AllMusic Extraction Date`: identificadores de compilações e lote de recolha podem criar atalhos artificiais se diferentes campanhas tiverem proporções distintas de quadrantes.
+6. `Artist`: não dá o alvo diretamente por definição, mas atua como atalho de memorização se o mesmo artista aparecer em treino e validação.
 
 
 --------------------------------------------------------------------------------
@@ -36,40 +74,62 @@ A razão principal está nas colunas de `Moods` e `MoodsAll`: os próprios autor
 
 3.1. Descrever cada coluna: distribuição, alcance e valores em falta.
 --------------------------------------------------------------------------------
-Na partição de treino/validação (`meta_train`, 932 linhas antes da limpeza, correspondentes a 914 músicas únicas):
-- `Audio_Song`, `Lyric_Song`, `Quadrant`, `AllMusic Id`, `AllMusic Extraction Date`, `Artist` e `Title` não têm valores em falta. No `Quadrant` (1323 músicas únicas no total), a distribuição é assimétrica: Q1 (525), Q3 (500), Q2 (168) e Q4 (130).
-- `Relevance` varia entre 1.01 e 1.84 (média 1.06, desvio-padrão 0.10), com 160 valores em falta no treino (17.17%).
-- `Duration` está visivelmente corrompida, misturando sentinelas negativos (-1.0), segundos normais, minutos decimais (< 15) e valores em milissegundos (> 1000).
-- `Year` e `LowestYear` têm 116 (12.45%) e 322 (34.55%) valores em falta no treino, respetivamente, incluindo datas parciais como `'1983-??-??'`.
-- `ActualYear` contém anos fora de gama (como 1921 e anos futuros acima de 2026).
-- `num_Genres` e `num_MoodsAll` estão praticamente vazias em todo o dataset (99.3% de nulos).
+A análise foi executada estritamente nas 914 músicas únicas do treino (`outputs/section03_column_summary.csv`, `outputs/section03_numeric_histograms.png`, `outputs/section03_pairwise_scatter.png`):
+
+- Identificadores completos (`0%` em falta): `Audio_Song` (914 únicos), `Lyric_Song` (914), `Quadrant` (4 classes, entropia = 1.758 bits), `AllMusic Id` (911 únicos — revela valores repetidos ou sentinela como `'not_found'`), `AllMusic Extraction Date` (2 valores, entropia = 0.394 bits), `Artist` (655 grafias brutas) e `Title` (898).
+- `Duration`: 184 valores em falta (20.13%), intervalo bruto `[-1.0, 367000.0]`, média `13233.9 s` (dp `52383.3 s`), mediana `197.0 s` (IQR `94.5 s`, MAD escalado `68.2 s`, assimetria `+4.14`). A disparidade extrema entre média e mediana evidencia imediatamente mistura de unidades e sentinelas.
+- `Relevance`: 157 valores em falta (17.18%), intervalo `[1.0103, 1.8400]`, média `1.0627` (dp `0.0964`), mediana `1.0393` (IQR `0.0191`, MAD `0.0140`, assimetria `+4.33`), com uma cauda/subgrupo secundário em torno de `~1.48`.
+- `Year`, `LowestYear` e `ActualYear`: taxas de ausência de 12.47% (114), 34.35% (314) e 22.98% (210), respetivamente. `Year` e `LowestYear` surgem em texto com formatos mistos e componentes incertos (`'1983-??-??'`); `ActualYear` contém texto não numérico (`'195?'`), valores muito baixos (`0`, `1900`, `1921`) e anos futuros (`> 2026`).
+- Etiquetas e pesos: `Moods` (7.77% em falta), `MoodsAll` (2.19%), `MoodsAllWeights` (2.52%), `Genres` (13.68%, mas `GenreWeights` só tem 2.30% em falta — discrepância de 104 linhas!), `Themes` e `ThemeWeights` (15.97%), `Styles` e `StyleWeights` (8.75%).
+- `Sample` (7.77% em falta, média `0.9941`, IQR `0.0`), `SampleURL` (8.32% em falta), `AppearancesTrackIDs` / `AppearancesAlbumIDs` (11.71% em falta).
+- `num_Genres` e `num_MoodsAll`: 904 valores em falta em 914 linhas (**98.91%** em falta no treino; 99.26% na tabela total).
 
 
 3.2. Quais colunas estão quase vazias? Quais são constantes? Quais medem algo diferente do que o seu nome diz?
 --------------------------------------------------------------------------------
-As colunas `num_Genres` e `num_MoodsAll` estão quase vazias (1338 nulos em 1348 linhas, ou seja, 99.3% em falta) e devem ser descartadas ou recalculadas a partir das listas de texto. Não há colunas estritamente constantes, embora `AllMusic Extraction Date` (`Old` em ~90.7% das linhas) e `Sample` (~90% com valor 1.0) sejam fortemente dominadas por um único valor.
-
-Quanto a colunas que não medem o que o nome indica: `Duration` mistura segundos, milissegundos (53 casos no treino > 1000), minutos decimais (18 casos no treino < 15) e códigos sentinela (-1, 0, 9999); `LowestYear` contém datas completas ou parciais em texto em vez de um ano numérico; e `ActualYear` inclui anos futuros e sentinelas.
+- Quase vazias: `num_Genres` e `num_MoodsAll` estão preenchidas em apenas 10 das 914 músicas de treino (98.91% de omissão), sendo descartadas na íntegra (`outputs/section03_discard_list.csv`).
+- Quase constantes (sem colunas estritamente constantes): `Sample` vale `1.0` em 99.4% dos registos não nulos (entropia quase nula; é `NaN` no lote `New`) e `AllMusic Extraction Date` vale `Old` em ~91% dos registos (entropia = 0.394 bits).
+- Colunas que não medem o que o nome indica:
+  * `Duration` mistura durações reais em segundos, durações em milissegundos (`> 10000`), durações em minutos decimais (`< 15`) e códigos sentinela (`-1`, `0`, `9999`).
+  * `LowestYear` guarda strings de datas completas ou parciais (ex.: `DD/MM/YYYY`), não um ano inteiro.
+  * `ActualYear` é lida como texto (`str`) por conter entradas corrompidas (`'195?'`), sentinelas e anos futuros acima de 2026.
+  * `AllMusic Id` inclui a string literal `'not_found'` em 4 linhas de treino.
 
 
 3.3. Medir o quão bem cada coluna isolada prevê o quadrante. Algumas fazem-no bem demais. Quais, e por que mecanismo?
 --------------------------------------------------------------------------------
-Ao avaliar cada coluna isoladamente no treino com um kNN simples (`k=5`), os cinco atributos com maior associação ao `Quadrant` são: `Relevance` (Macro-F1 de 52.17%, acurácia 63.09%), `Styles` (51.67%), `Artist` (47.89%), `Genres` (47.56%) e `Moods` (46.75%).
+Cada coluna foi avaliada honestamente no treino com validação cruzada 5-fold (sem treino/teste na mesma amostra, com codificação multi-hot ajustada dentro de cada dobra para multi-etiquetas) e com medidas de efeito adequadas à escala (`outputs/section03_target_association.csv`, `outputs/section03_target_association.png`):
 
-Estes valores elevados acontecem por três mecanismos distintos:
-1. `Moods` e `MoodsAll` são a origem léxica a partir da qual o quadrante foi calculado.
-2. `Genres` sofreu remoção condicional ao quadrante (defeito B3, mecanismo MAR dependente do alvo), pelo que a própria presença ou ausência da etiqueta denuncia a classe.
-3. `Artist` memoriza o estilo emocional típico de cada artista (por exemplo, Billie Holiday surge quase sempre no mesmo quadrante), funcionando como atalho em vez de aprender o conteúdo da música.
+| Coluna | Melhor Macro-F1 (5-fold CV) | Medida de efeito | Indício adicional na ausência |
+|---|---:|---|---|
+| `MoodsAll` | **90.49%** (LR) / 85.62% (kNN) | CV Macro-F1 = 0.905 | — |
+| `Moods` | **89.41%** (LR) / 87.73% (kNN) | CV Macro-F1 = 0.894 | — |
+| `Themes` | **65.86%** (LR) / 61.43% (kNN) | CV Macro-F1 = 0.659 | Ausência ligada ao alvo (`V = 0.190, p < 10^-7`) |
+| `Styles` | **64.33%** (LR) / 59.70% (kNN) | CV Macro-F1 = 0.643 | — |
+| `Genres` | **53.83%** (LR) / 43.47% (kNN) | CV Macro-F1 = 0.538 | Ausência ligada ao alvo (`V = 0.179, p = 4.3×10^-7`) |
+| `Relevance` | **40.14%** (kNN) / 30.72% (LR) | Kruskal-Wallis $\varepsilon^2 = 0.313$ ($p = 1.79\times 10^{-51}$) | — |
+| `Artist` | **34.98%** (LR) / 22.24% (kNN) | Cramér $V_{\text{Bergsma}} = 0.446$ ($U = 0.924$) | — |
+
+Mecanismos de fuga confirmados:
+1. Fuga direta por construção (`MoodsAll`, `Moods`, `MoodsAllWeights`): atingem ~90% de Macro-F1 sozinhas porque foram literalmente o ponto de partida para derivar `Valence`, `Arousal` e `Quadrant`.
+2. Fuga editorial/semântica + ausência informativa (`Themes`, `Genres`): `Themes` contém etiquetas afetivas quase sinónimas do alvo e a sua taxa de ausência varia fortemente por quadrante (32.1% em Q2 vs 8.9% em Q3). Em `Genres`, além da associação estilística, a ausência de género varia de 7.1% em Q1 para 24.7% em Q4 (`V = 0.179`), sendo que 104 linhas têm `Genres = NaN` mantendo `GenreWeights` preenchido — sinal claro de apagamento condicionado à classe.
+3. Fuga de recuperação (`Relevance`): o teste de Kruskal-Wallis ($\varepsilon^2 = 0.313, p = 1.79\times 10^{-51}$) mostra que a pontuação de relevância da pesquisa AllMusic separa os quadrantes de forma anómala (sozinha atinge 40.1% de Macro-F1 em kNN), refletindo como as consultas foram montadas e não uma propriedade intrínseca da música.
+4. Memorização de identidade (`Artist`): o coeficiente de incerteza de Theil ($U = 0.924$) e $V_{\text{Bergsma}} = 0.446$ revelam que conhecer o artista reduz drasticamente a incerteza sobre o quadrante, criando risco severo de sobreajuste em partições aleatórias.
+
+Consequentemente, todas as colunas de fuga (`Moods`, `MoodsAll`, `MoodsAllWeights`, `Relevance`, `Themes`, `ThemeWeights`, `GenreWeights`, `StyleWeights`, identificadores e colunas administrativas) constam na lista de descarte em `outputs/section03_discard_list.csv` e são excluídas das representações de modelação (Secção 10 em diante).
 
 
 3.4. Comparar 3.3 com a lista de 2.3. Que proporção era identificável apenas pela leitura da documentação?
 --------------------------------------------------------------------------------
-As principais fugas semânticas (`Moods`, `MoodsAll`, `Styles` e `Genres`) já estavam identificadas na lista da secção 2.3 antes de correr qualquer modelo. Apenas a fuga sintética introduzida pela corrupção B3 em `Genres` e o peso empírico específico de `Relevance` exigiram a medição nos dados para serem confirmados.
+Das seis famílias com sinal elevado ou fuga detetadas empiricamente em 3.3 (`Moods`/`MoodsAll`, `Themes`, `Styles`, `Genres`, `Relevance`, `Artist`), **todas as seis (100% ao nível de família)** tinham sido sinalizadas em 2.3 apenas pela leitura da documentação e do mecanismo de construção do MERGE. O que a documentação por si só não conseguia antecipar — e só a medição em 3.3 revelou — foram (i) a magnitude extrema da fuga em `Relevance` ($\varepsilon^2 = 0.313, p < 10^{-50}$) e (ii) a fuga secundária codificada no próprio padrão de valores em falta em `Genres` (`V = 0.179`, com 104 linhas sem `Genres` mas com `GenreWeights`) e em `Themes` (`V = 0.190`).
 
 
 3.5. Quantas músicas tem cada artista? Quantas músicas de teste partilham artista com o resto dos dados?
 --------------------------------------------------------------------------------
-Considerando as 1323 músicas únicas, o número de faixas por artista varia entre 1 (mediana = 1) e 22 (máximo para Billie Holiday). Há 655 artistas no treino e 284 no teste; destes, 104 artistas aparecem em ambos os lados. Em resultado, 200 das 409 músicas do conjunto de teste (48.90%) pertencem a artistas que já existem no treino — quase metade do conjunto de teste.
+Os resultados completos estão em `outputs/section03_artist_stats.json`:
+
+- **Com grafias brutas de `Artist` (1323 músicas únicas):** 835 grafias distintas (mínimo = 1, mediana = 1.0, média = 1.58, máximo = 22 para *Billie Holiday*; 76.29% dos artistas têm apenas 1 música). Existem 655 grafias no treino, 284 no teste e 104 comuns, resultando em **200 das 409 músicas de teste (48.90%)** a partilhar grafia exata de artista com o treino.
+- **Após canonização de nomes de artistas** (minúsculas, espaços múltiplos, pontuação, normalização `", The"` → `"The ..."`): o número de artistas distintos cai de 835 para **776** (616 no treino, 271 no teste, 111 comuns; 72.42% têm 1 música; máximo mantém-se em 22 para *Billie Holiday*). A partilha real sobe para **223 das 409 músicas de teste (54.52%)** — mais de metade da partição de teste pertence a artistas presentes no treino! Sem canonização, 23 músicas de teste de artistas já vistos ficariam mascaradas por simples diferenças de maiúsculas ou espaços.
 
 
 --------------------------------------------------------------------------------
@@ -78,241 +138,618 @@ Considerando as 1323 músicas únicas, o número de faixas por artista varia ent
 
 4.1. Duplicados
 --------------------------------------------------------------------------------
-- 4.1.1. Identificação de linhas idênticas: Existem 25 linhas exatamente iguais em todas as colunas (defeito `A1`), que devem ser reduzidas a uma única ocorrência por música.
-- 4.1.2. Evidências de mesma gravação: Identificadores (`AllMusic Id`) falham quando a mesma gravação sai em compilações diferentes; artista e título podem coincidir em versões ao vivo ou remixes; letras iguais podem ter arranjos musicais opostos. Só o sinal de áudio (por *acoustic fingerprinting* ou correlação espectral) prova fisicamente tratar-se da mesma gravação.
-- 4.1.3. Remixes e versões ao vivo: Para MER estático não são duplicados ao nível acústico, porque o andamento, a dinâmica e a emoção percebida mudam; contudo, partilham letra e metadados, podendo causar fuga se ficarem divididos entre treino e teste.
-- 4.1.4. Sobreposição na fronteira de teste: Depois de normalizar espaços e maiúsculas em `Artist` e `Title`, o script detetou 1 música presente em ambos os lados da fronteira: `"Rhythm Is Gonna Get You"` de Gloria Estefan (no teste com o ID `MT0003965796` e escrita `"Gloria  Estefan"` com duplo espaço, e no treino com o ID `MT0007132421`). Para não inflacionar o teste nem tocar na partição congelada, a solução é remover `MT0007132421` do treino.
-- 4.1.5. Variações na grafia dos artistas: Existem 120 alterações em nomes de artistas (defeito `A2`: espaços extras, maiúsculas/minúsculas). Sem normalizar estas strings antes de dividir as dobras, uma validação cruzada *artist-disjoint* trata grafias diferentes como artistas distintos e coloca músicas do mesmo artista em dobras separadas.
-- 4.1.6. Decisão por tipo de duplicado: Remover as 25 linhas idênticas (`A1`), remover do treino a entrada repetida na fronteira de teste (`MT0007132421`) e normalizar as strings de artista (espaços e caixa) antes do agrupamento por artista.
+A auditoria completa encontra-se em `outputs/section04_duplicates.json`, `outputs/section04_duplicate_groups.csv` e `outputs/section04_test_boundary_overlaps.csv`:
+
+- **4.1.1. Linhas exatamente idênticas:** existem **25** linhas duplicadas em todas as colunas (18 no treino, 7 no teste), reduzidas a uma única ocorrência por `Audio_Song` (1323 músicas únicas: 914 treino, 409 teste).
+- **4.1.2. Quatro tipos de evidência de mesma gravação:** foram cruzados quatro sinais independentes — (1) identificadores (`AllMusic Id` / `AppearancesTrackIDs`), (2) artista + título base normalizados, (3) cosseno TF-IDF das letras (`>= 0.85`) e (4) hash MD5 dos MP3 + similaridade acústica (cosseno de estatísticas MFCC+croma, `>= 0.995`). Foram identificados **38 pares candidatos**:
+  * **3 pares de mesma gravação com IDs diferentes**, incluindo dois com ficheiro MP3 **byte-a-byte idêntico (MD5 igual)**: `MT0003503243` (treino) vs `A028` (teste), *Godsmack — "I F****** Hate You"* vs *"I Fucking Hate You"* (título censurado escondia o duplicado à comparação textual!), e `MT0011933875` vs `A114-120` (ambos no treino), *Luther Vandross — "Never Too Much"* vs *"Never Too Much - Remastered"*. O terceiro é *Hank Williams* (`MT0001134958` treino vs `MT0015665796` teste, `cos_letras = 1.0`, `sim_acustica = 0.9982`).
+  * **8 pares mesmo artista + mesma canção**, **4 pares remix/edição/ao vivo** e **23 pares cover/dueto por artistas diferentes** (ex.: *Gene Autry* em Q4 vs *Bing Crosby* em Q1 para *"Here Comes Santa Claus"* — mesma letra mas quadrantes emocionais opostos!).
+  Cada evidência isolada falha num caso: IDs falham entre edições/compilações; títulos falham com censura ou sufixos (`Remastered`); letras coincidem em covers de emoções opostas. Só a evidência acústica prova fisicamente a mesma gravação.
+- **4.1.3. Remixes e versões ao vivo:** para MER estático não são duplicados acústicos (a velocidade, instrumentação e excitação mudam), mas partilham quase toda a letra e identidade do artista; se ficarem de lados opostos da fronteira treino/teste geram fuga na modalidade textual.
+- **4.1.4. Sobreposição na fronteira de teste:** dos 19 pares que cruzam a fronteira treino/teste (`outputs/section04_test_boundary_overlaps.csv`), 11 são covers de artistas distintos (legítimos, mantidos) e **8 ligações** envolvem **7 faixas de treino** que replicam gravações, edições ou remixes de faixas do teste: `MT0003503243` (Godsmack, MP3 idêntico a `A028`), `MT0001134958` (Hank Williams), `MT0007132421` (Gloria Estefan, *"Rhythm Is Gonna Get You"*), `MT0000271454` (Ray Charles), `MT0011957429` (Marvin Gaye), `MT0002294387` (Madonna, *"Deeper and Deeper [Album Edit]"*) e `MT0001284282` (Madonna, *"Like a Virgin [Extended Dance Remix]"*). Como o teste está congelado, a única ação válida é remover essas 7 contrapartes do treino (mais `A114-120`, duplicado interno byte-idêntico no treino).
+- **4.1.5. Variações na grafia de artistas:** existem **59 artistas** com múltiplas grafias (reduzindo 835 grafias brutas para 776 artistas canónicos; ex.: `"Gloria  Estefan"` vs `"Gloria Estefan"`, `"Cure, The"` vs `"The Cure"`, `"johnny cash"` vs `"Johnny Cash"`). A canonização antes do agrupamento é obrigatória para que o `StratifiedGroupKFold` não reparta o mesmo artista por dobras diferentes.
+- **4.1.6. Decisão por tipo:** remover as 25 linhas idênticas; remover do treino as 7 contrapartes da fronteira de teste e o duplicado interno byte-idêntico (`A114-120`), mantendo o teste congelado em 409 músicas; manter covers de artistas distintos; canonizar nomes de artistas para o protocolo Artist-Disjoint.
 
 
 4.2. Valores em Falta
 --------------------------------------------------------------------------------
-- 4.2.1. Mecanismo de falta por coluna: `Relevance` segue um mecanismo **MCAR** (remoção uniforme e independente dos valores e do quadrante, defeito B4). `ActualYear` segue **MAR** condicionado a uma variável observada, já que a falta depende do número de músicas do artista (defeito B2). `Genres` segue **MAR** condicionado ao alvo, porque a omissão depende do quadrante (defeito B3). `Duration` segue **MNAR**, pois músicas mais longas tiveram maior probabilidade de ficar em falta (defeito B1).
-- 4.2.2. Porque muda o método de imputação: Numa coluna MCAR, a média ou mediana observada não enviesa a estimativa; numa coluna MNAR como `Duration`, imputar pela média observada subestima sistematicamente o valor real (porque os valores altos é que desapareceram). Já em colunas categóricas como `Genres`, faz sentido usar uma categoria explícita (`"Desconhecido"`) em vez da moda, para não atribuir falsamente um género dominante.
-- 4.2.3. Imputação tentadora e errada: Em `ActualYear`, é tentador copiar o valor de `LowestYear`. Isso está errado porque `LowestYear` guarda a gravação original mais antiga conhecida, enquanto `ActualYear` refere-se à edição ou remasterização da faixa (muitas vezes décadas depois), introduzindo um viés temporal retroativo.
+A análise estatística dos mecanismos de ausência no treino está em `outputs/section04_missingness_mechanisms.json` e `outputs/section04_missingness_map.png`:
+
+- **4.2.1. Mecanismo de ausência por coluna (inferido apenas nos dados de treino):**
+  * `Relevance` (17.18% em falta): fortemente associada à campanha de recolha (`AllMusic Extraction Date`: $V = 0.637, p = 1.04\times 10^{-82}$, ausente no lote `New`), mas dentro do lote `Old` é totalmente independente do quadrante ($V = 0.0, p = 0.945$) e do número de músicas do artista ($p = 0.227$). É **MCAR dentro do lote** (MAR face ao lote de recolha).
+  * `ActualYear` (22.98% em falta): independente do quadrante ($V = 0.0, p = 0.883$), mas significativamente dependente do número de músicas do artista (Mann-Whitney $p = 4.99\times 10^{-4}$: **27.78%** em falta em artistas com 1 música vs **17.94%** em artistas com várias músicas). É **MAR condicionado a uma variável observada**.
+  * `Genres` (13.68% em falta): fortemente dependente do quadrante ($V = 0.179, p = 4.33\times 10^{-7}$), subindo de **7.10%** em Q1 e **9.82%** em Q2 para **19.02%** em Q3 e **24.72%** em Q4 — com 104 linhas sem `Genres` apesar de `GenreWeights` existir. É **MAR dependente do alvo**. (O mesmo padrão de dependência do alvo ocorre em `Themes`, $V = 0.190, p = 7.6\times 10^{-8}$.)
+  * `Duration` (20.13% em falta): apresenta ausência desproporcional nos quadrantes mais calmos/longos (Q2: 10.71% vs Q4: 29.21%, $V = 0.097, p = 0.0087$) e truncatura assimétrica na cauda superior dos valores observados — comportamento compatível com **MNAR** (maior probabilidade de ausência em faixas mais longas).
+  * `Year` (12.47%), `LowestYear` (34.35%) e `Styles` (8.75%): fortemente estruturadas pelo lote `AllMusic Extraction Date` ($V = 0.769, 0.400, 0.937$, todos $p < 10^{-33}$), ou seja, **MAR estrutural de recolha**.
+- **4.2.2. Porque o mecanismo altera a escolha do método de imputação:** em MCAR (`Relevance`), média/mediana/MICE são não-enviesados; em MAR condicionado a preditores observados (`ActualYear`, altamente correlacionado com `Year` e `LowestYear`), imputação multivariada (MICE/KNN) recupera o valor real com erro mínimo, enquanto a média/mediana ignora essa relação; em MNAR (`Duration`), qualquer imputador baseado apenas nos valores observados subestima sistematicamente os valores em falta, tornando útil acrescentar um indicador de ausência (exceto em MAR dependente do alvo como `Genres`, onde o indicador de ausência introduziria fuga artificial do quadrante!).
+- **4.2.3. Imputação tentadora mas errada:** copiar `LowestYear` para preencher `ActualYear` em falta. Embora ambos sejam anos, `LowestYear` representa a primeira gravação/edição histórica conhecida (frequentemente décadas antes), enquanto `ActualYear` refere-se ao ano da edição/lançamento da faixa no álbum em causa; copiá-lo introduz um viés retroativo sistemático (observam-se diferenças reais até 48 anos em reedições e compilações).
 
 
 4.3. Erros
 --------------------------------------------------------------------------------
-- 4.3.1. Valores impossíveis (univariados): Foram detetados códigos sentinela em `Duration` (-1, 0, 9999: 89 casos no treino antes de remover `MT0007132421`), valores em milissegundos (> 1000: 53 no treino, 19 no teste), valores em minutos decimais (< 15: 18 no treino, 7 no teste) e anos impossíveis em `ActualYear` (19 anos futuros > 2026 e 16 sentinelas < 1920 no treino).
-- 4.3.2. Valores impossíveis em conjunto (multivariados por regra): A regra `ActualYear < LowestYear` apanha 32 erros no treino e 8 no teste (`C6`): isoladamente cada ano parece normal, mas uma edição não pode ser anterior à gravação mais antiga conhecida. Também se verificaram inconsistências entre o número de etiquetas e o número de pesos (`C7`: 30 casos no treino).
+Todas as regras determinísticas foram codificadas em `tarefa_4_3_detetar_e_corrigir_erros()` (`outputs/section04_error_rules.csv`):
+
+- **4.3.1. Valores impossíveis numa única coluna:**
+  * `Duration`: sentinelas (`-1`, `0`, `9999`) são anulados primeiro (**88** no treino, **32** no teste — ordem crucial para não converter `9999` em minutos/milissegundos!); valores `> 10000` são convertidos de milissegundos para segundos dividindo por 1000 (**46** treino, **14** teste); valores em `(0, 15)` são convertidos de minutos decimais para segundos multiplicando por 60 (**18** treino, **7** teste).
+  * `ActualYear`: strings não numéricas como `'195?'` (**1** treino, **0** teste), sentinelas `< 1920` (**23** treino, **12** teste) e anos futuros `> 2026` (**11** treino, **4** teste) são convertidos em `NaN`.
+  * `AllMusic Id`: 4 ocorrências de `'not_found'` no treino sinalizadas como `NaN`.
+- **4.3.2. Valores impossíveis em conjunto (regras multivariadas):**
+  * `ActualYear < LowestYear`: embora ambos os anos pareçam válidos isoladamente, uma edição não pode ser anterior à data mais antiga conhecida; detetados **32** casos no treino e **8** no teste (40 no total), anulando `ActualYear` para `NaN`.
+  * Desalinhamento entre listas de etiquetas e listas de pesos (`MoodsAllWeights`, `GenreWeights`, `ThemeWeights`, `StyleWeights`): detetados **30** casos no treino e **15** no teste (45 no total) onde o comprimento da lista de pesos difere do número de etiquetas.
 
 
 4.4. Outliers
 --------------------------------------------------------------------------------
-- 4.4.1. Métodos univariados em `Duration` (treino por limpar): O Z-score clássico (`|z| > 3`) sinalizou 35 pontos, o Modified Z-score com MAD (`> 3.5`) sinalizou 55 e as cercas de Tukey (`1.5 * IQR`) sinalizaram 164. O Z-score falha porque os valores extremos em milissegundos inflam a média e o desvio-padrão, escondendo anomalias intermédias; o método de Tukey exagera numa distribuição assimétrica à direita; o Modified Z-score com MAD mostrou-se o mais equilibrado.
-- 4.4.2 e 4.4.3. Métodos multivariados (k-means vs. DBSCAN): No espaço (`Duration`, `Relevance`) normalizado, o DBSCAN (`eps=1.2`, `min_samples=5`) isola 2 registos como ruído (`-1`: `MT0031834881` com 367000 s e `MT0027149420` com 212000 s). Ao contrário do k-means, que força todo o ponto a integrar um cluster e arrasta centróides, o DBSCAN distingue um ponto isolado (ruído/erro provável) de um pequeno grupo denso e afastado (que pode ser uma subpopulação legítima, como música clássica longa, e não deve ser apagado).
-- 4.4.4. Registo isolado que não viola regras: Nos dados de referência (`truth_cells.csv`), o defeito `H1` (`MT0002604697`, `Relevance` alterada de 1.026 para 1.088) e `H2` (`MT0033459750`) são exemplos que passam todas as regras de domínio e limites univariados isolados, só se destacando na distribuição conjunta; nos dados antes da limpeza de escala, o DBSCAN é dominado pelos valores em milissegundos, sendo necessário aplicá-lo após a correção de unidades de 4.3 para isolar `H1`.
-- 4.4.5. Extremos corretos a preservar: Faixas reais longas (ex.: 8 a 15 minutos, como rock progressivo ou gravações ao vivo) ficam acima da cerca de Tukey mas dentro de um teto físico plausível (até ~1200 s), devendo ser preservadas após a conversão de milissegundos/minutos.
-- 4.4.6. Quatro exemplos distintos:
-  1. Erro que é também outlier: `Duration = 1680.0` (defeito `H3`, `MT0001453285`) ou durações em milissegundos (`> 100000`).
-  2. Erro que nenhuma regra univariada vê e uma regra a duas colunas apanha: `ActualYear < LowestYear` (defeito `C6`).
-  3. Erro que nenhuma regra apanha e só a distribuição conjunta revela: defeito `H1` (`MT0002604697`).
-  4. Outlier que não é erro: uma faixa autêntica longa (ex.: ~10–12 minutos) dentro da escala normal em segundos.
+A análise univariada e multivariada está em `outputs/section04_outliers.json`, `outputs/section04_univariate_outliers.csv`, `outputs/section04_univariate_outliers.png`, `outputs/section04_multivariate_params.png` e `outputs/section04_kmeans_vs_dbscan.png`:
+
+- **4.4.1. Comparação de três detetores univariados (treino):**
+  * Em `Duration` bruto (`n=730`): Z-score clássico (`|z|>3`) marca apenas **35** pontos (sofre de *masking* porque os milissegundos inflam a média para 13234 s e o dp para 52383 s!), Modified Z-score com MAD (`|M|>3.5`) marca **55**, e cercas de Tukey (`1.5×IQR`) marcam **162**.
+  * Em `Duration` limpo (`n=642`): Z-score marca **8**, MAD **11** e Tukey **28**; após transformação `log(Duration)` a assimetria reduz-se e os três métodos convergem fortemente (**9**, **9** e **14**, concordância de 9).
+  * Em `Relevance` (`n=757`): Z-score **33**, MAD **70**, Tukey **94** (assimetria à direita + cluster real em ~1.48).
+  * Em `ActualYear` limpo (`n=637`): Z-score **1**, MAD **28**, Tukey **4**.
+- **4.4.2 e 4.4.3. Deteção multivariada (k-means vs DBSCAN):**
+  * No espaço normalizado (`Duration`, `Relevance`) após limpeza de unidades, o k-means seleciona `k=2` por silhueta (`0.928`), mas força todos os pontos a pertencer a um cluster.
+  * O DBSCAN (`eps=1.2`, `min_samples=5`, escolhidos pelo gráfico de distância ao k-ésimo vizinho e varrimento de parâmetros) separa claramente: **Cluster 0** (517 músicas, massa principal), **Cluster 1** (**21** músicas com `Relevance ≈ 1.48`, uma subpopulação real e densa!) e **Ruído `-1`** (**3** pontos genuinamente isolados: `MT0031834881` Bob Dylan 367 s / Rel 1.487, `MT0006683875` Bruce Springsteen 363 s / Rel 1.483 e `MT0001435061` Michael Bloomfield 656 s / Rel 1.032).
+  * Diferença fundamental: o DBSCAN distingue um **grupo pequeno mas denso** (subpopulação legítima a preservar, como o cluster `Relevance ~ 1.48`) de **pontos isolados sem vizinhança**.
+- **4.4.4. Registo isolado que não viola regras explícitas:** no espaço (`ActualYear`, `LowestYear_yr`), músicas como `MT0001169715` (*Gene Vincent*, `ActualYear=2005`, `LowestYear=1957`, diferença de 48 anos) e `MT0000369188` (*The Easybeats*, 2002 vs 1968) passam todas as regras univariadas e a regra `ActualYear >= LowestYear`, mas destacam-se como pontos isolados no DBSCAN multivariado (sendo, contudo, reedições/compilações tardias plausíveis e não necessariamente erros).
+- **4.4.5. Extremos corretos a preservar:** faixas reais longas de blues/rock/eletrónica (ex.: *Michael Bloomfield* `656 s`, *Laurie Anderson — "O Superman"* `507 s`, *Curtis Mayfield* `478 s`) e o cluster legítimo `Relevance ~ 1.48` são preservados. Apenas extremos fisicamente impossíveis definidos no treino (`Duration > 1000 s`, `Relevance > 1.6`, `ActualYear < 1945`) são anulados para `NaN` (**2** células no treino, **1** no teste).
+- **4.4.6. Quatro exemplos distintos:**
+  1. *Erro que é também outlier univariado:* `Duration = 1680.0 s` (ou `Duration > 100000` em milissegundos) e `Relevance = 1.84`.
+  2. *Erro invisível a regras univariadas mas apanhado por regra a duas colunas:* `ActualYear < LowestYear` (40 registos; cada ano isolado está entre 1950 e 2020, mas a relação temporal é impossível).
+  3. *Registo isolado na distribuição conjunta que passa regras explícitas:* reedições extremas no plano (`ActualYear`, `LowestYear`) ou pontos isolados no plano (`Duration`, `Relevance`) detetados pelo DBSCAN (`-1`).
+  4. *Outlier legítimo que não é erro:* *Laurie Anderson — "O Superman (For Massenet)"* (`Duration = 507 s`, ~8m27s, duração verídica da obra) e o subgrupo denso de 21 músicas com `Relevance ≈ 1.48`.
 
 
 4.5. Media
 --------------------------------------------------------------------------------
-- 4.5.1. Inspeção das capas e áudio: Nas 2019 capas disponíveis, foram encontrados 182 grupos de imagens exatamente idênticas (MD5 igual), envolvendo 427 ficheiros — tipicamente faixas do mesmo álbum. Se músicas com a mesma capa ficarem divididas entre treino e teste, um modelo visual pode reconhecer a imagem do álbum em vez da emoção, inflacionando artificialmente o resultado no teste.
+A inspeção exaustiva das 1323 músicas únicas (`outputs/section04_media.json`, `outputs/section04_cover_dimensions.png`, `outputs/section04_audio_stats.png`) apurou:
+
+- **Capas de álbum:** **1214 presentes** (todas em modo `RGB`, dimensões variadas, maioritariamente quadradas) e **109 em falta** (8.24%). O hashing MD5 revelou **84 grupos de imagens byte-a-byte idênticas** (191 ficheiros — músicas do mesmo álbum ou compilação); destes, **31 grupos cruzam a fronteira treino/teste**, afetando **35 músicas do teste** cuja capa existe exatamente igual no treino. Num modelo puramente visual ou com partição aleatória, isto criaria memorização de álbum; o protocolo Artist-Disjoint mitiga esse risco na validação.
+- **Excertos de áudio (1323 MP3s inspecionados):** 0 ficheiros corrompidos; 3 taxas de amostragem distintas (`32000 Hz`: 948, `22050 Hz`: 269, `44100 Hz`: 106), 1321 estéreo e 2 mono; duração entre `26.149 s` e `30.480 s` (mediana `30.060 s`), com 12 excertos ligeiramente abaixo de `28 s` (ex.: `MT0026682960` com `26.149 s`). A reamostragem uniforme (22.05 kHz para engineered; 32 kHz mono via `soxr` para PANNs CNN14) é portanto obrigatória para evitar enviesamento por taxa de amostragem.
 
 
 4.6. O Dataset Limpo
 --------------------------------------------------------------------------------
-- 4.6.1 e 4.6.2. Decisões aplicadas e custo: A pipeline (`tarefa_4_6_limpar_dataset_completo`) remove os 25 duplicados `A1` e o conflito de fronteira `MT0007132421` do treino, corrige no treino 53 durações em milissegundos e 18 em minutos (e 19 + 7 no teste), anula para `NaN` 88 sentinelas de duração, 18 anos futuros, 16 anos sentinelas e 32 anos inconsistentes `C6` no treino (e respetivos casos no teste: 32, 10, 6 e 8), e aplica imputação pela mediana ajustada apenas no treino. No final, o treino limpo fica com **913 linhas** e o teste limpo com **409 linhas**. A perda de informação útil é mínima, pois as linhas removidas eram redundantes e os valores anulados eram artefactos técnicos.
+O resumo do custo da limpeza está em `outputs/section04_cleaning_cost.csv` (`section04_cleaned_train.csv` e `section04_cleaned_test.csv`):
+
+- **4.6.1. Decisões aplicadas:** remoção das 25 linhas idênticas (18 treino, 7 teste); remoção no treino das 7 contrapartes de duplicados/remixes na fronteira de teste e de 1 duplicado interno byte-idêntico (`A114-120`); canonização de `Artist_canonical` para agrupamento CV; conversão determinística de unidades de `Duration` e anulação de sentinelas, anos futuros, `ActualYear < LowestYear` e pesos desalinhados; anulação apenas dos 3 extremos fisicamente impossíveis (`Duration > 1000 s`, `Relevance > 1.6`, `ActualYear < 1945`). **Nenhuma imputação global é feita fora das dobras de CV**, garantindo zero fuga de informação.
+- **4.6.2. Custo:** o treino passa de 932 linhas brutas (914 únicas) para **906 linhas limpas** (perda real de 8 registos redundantes/fuga, <0.9%); o teste mantém rigorosamente as **409 músicas únicas congeladas** (0 músicas removidas). Foram corrigidas/anuladas 247 células corrompidas no treino e 93 no teste, preservando toda a variação genuína.
 
 
 --------------------------------------------------------------------------------
 5. DISTRIBUIÇÃO DE CLASSES (CLASS DISTRIBUTION)
 --------------------------------------------------------------------------------
 
-5.1. Distribuição e razão entre classes: Nas 1323 músicas únicas, a distribuição é Q1 = 525 (39.68%), Q3 = 500 (37.79%), Q2 = 168 (12.70%) e Q4 = 130 (9.83%). A razão entre a maior classe (Q1) e a menor (Q4) é de **4.04:1**.
+5.1. Distribuição e razão entre classes
+--------------------------------------------------------------------------------
+Nas 1323 músicas únicas (`outputs/section05_class_distribution.json`, `outputs/section05_class_distribution.png`):
+- **Q1:** 525 (39.68%) | **Q3:** 500 (37.79%) | **Q2:** 168 (12.70%) | **Q4:** 130 (9.83%).
+- Após limpeza (1315 músicas = 906 treino + 409 teste): Q1 = 519 (360 treino / 159 teste), Q3 = 499 (346 / 153), Q2 = 167 (111 / 56), Q4 = 130 (89 / 41).
+- A razão entre a classe maioritária (Q1) e a minoritária (Q4) é de **4.04:1** (Q1+Q3 somam 77.5% do conjunto).
 
-5.2. Métricas que deixam de ser informativas: A Acurácia (Accuracy) e o Micro-F1 deixam de ser informativos com este desequilíbrio, porque Q1 e Q3 juntas representam 77.5% dos dados e permitem obter acurácia alta ignorando Q2 e Q4. Por isso, a métrica principal deve ser o **Macro-F1**, acompanhada de recall por classe.
 
-5.3. Classificador de classe maioritária: Prever sempre `Q1` alcança **39.68% de acurácia**, mas apenas **14.20% de Macro-F1** (0.568 de F1 em Q1 e 0 nas restantes três classes).
+5.2. Métricas que deixam de ser informativas
+--------------------------------------------------------------------------------
+A **Acurácia (Accuracy)** e o **Micro-F1** (idêntico à acurácia em classificação multiclasse mutuamente exclusiva) tornam-se enganadores, porque um classificador que ignore completamente Q2 e Q4 e acerte apenas em Q1 e Q3 pode ultrapassar 75% de acurácia. Adota-se portanto o **Macro-F1** como métrica principal (peso igual de 25% por quadrante), complementado por Acurácia e Recall/Precisão por classe.
+
+
+5.3. Classificador de classe maioritária
+--------------------------------------------------------------------------------
+Prever sempre a classe maioritária (`Q1`) obtém:
+- **Acurácia:** `39.68%` (no teste: `38.88%`)
+- **Macro-F1:** `14.20%` (no teste: `14.00%`; apenas `0.568` em Q1 e `0.000` em Q2, Q3 e Q4)
+- **Balanced Accuracy:** `25.00%`
 
 
 --------------------------------------------------------------------------------
-6. AVALIAÇÃO DA LIMPEZA (EVALUATION OF THE CLEANING)
+6. AVALIAÇÃO DA LIMPEZA (EVALUATION OF THE CLEANING — ABERTURA DE `truth/`)
 --------------------------------------------------------------------------------
 
-6.1. Avaliação contra `truth/`: O ficheiro `truth_cells.csv` regista 1140 modificações em células e `truth_rows.csv` regista 918 modificações em linhas (893 subamostragens `F` e 25 duplicados `A1`). As regras determinísticas em `leitura.py` capturam exatamente os 25 duplicados `A1` e os 40 casos `C6` (32 no treino + 8 no teste), bem como os 15 anos futuros `C4` (mais casos pré-existentes no dataset). Como limitação atual do script, a avaliação formal de precisão e recall por família de defeito (ex.: `A3` em títulos ou `C1`/`C2` face a `truth_cells.csv`) ainda não foi automatizada célula a célula.
-
-6.2. Registos sinalizados fora de `truth/`: Ao inspecionar registos sinalizados que não constam de `truth_cells.csv`, distinguem-se três casos: (a) erros pré-existentes na recolha original da AllMusic (datas incompletas como `'195?'`), (b) extremos legítimos (faixas reais curtas como interlúdios ou faixas longas ao vivo) e (c) subpopulações reais (faixas com apenas um estilo raro registado).
-
-6.3. Comparação de imputação contra valores reais: Medindo o erro absoluto médio (MAE) nos valores originais guardados em `truth_cells.csv`:
-- Em `Relevance` (`B4` — MCAR, 120 valores): a imputação pela mediana obteve MAE = **0.0328**, melhor que a média (MAE = **0.0424**).
-- Em `Duration` (`B1` — MNAR, 180 valores): a imputação pela média deu MAE = **66.65 s** e pela mediana MAE = **64.41 s**, confirmando um erro sistemático elevado porque os valores removidos eram tendencialmente das músicas mais longas.
-
-6.4. Conclusão para colunas sem ground truth: Onde não existe `truth/` para validar, imputar cegamente pela média ou mediana pode introduzir viés severo se o mecanismo for MNAR ou depender da classe. É preferível combinar regras de domínio ou codificar explicitamente a ausência em variáveis categóricas.
-
-
+6.1. Avaliação dos detetores da Secção 4 contra `truth/`
 --------------------------------------------------------------------------------
-7. O CLASSIFICADOR (THE CLASSIFIER)
+Na Secção 6 (`tarefa_6_avaliar_limpeza_truth`), cada detetor da Secção 4 foi avaliado formalmente como classificador binário contra `truth_rows.csv` e `truth_cells.csv` (`outputs/section06_detector_evaluation.csv`, `outputs/section06_recall_by_family.png`, `outputs/section06_pr_curve.png`):
+
+| Família de defeito | `truth` n | Sinalizados | TP | FP | FN | Precisão | Recall | F1 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `A1` (Duplicados exatos) | 25 | 25 | 25 | 0 | 0 | **1.000** | **1.000** | **1.000** |
+| `A2` (Grafia artista) | 120 | 169 | 120 | 49 | 0 | 0.710 | **1.000** | 0.830 |
+| `A3` (Variantes título) | 90 | 98 | 89 | 9 | 1 | 0.908 | **0.989** | 0.947 |
+| `C1` (`Duration` em ms) | 60 | 60 | 60 | 0 | 0 | **1.000** | **1.000** | **1.000** |
+| `C2` (`Duration` em min) | 25 | 25 | 25 | 0 | 0 | **1.000** | **1.000** | **1.000** |
+| `C3` (Sentinelas) | 70 | 156 | 70 | 86 | 0 | 0.449 | **1.000** | 0.620 |
+| `C4` (Anos futuros) | 15 | 15 | 15 | 0 | 0 | **1.000** | **1.000** | **1.000** |
+| `C6` (`ActualYear < LowestYear`) | 40 | 40 | 40 | 0 | 0 | **1.000** | **1.000** | **1.000** |
+| `C7` (Pesos desalinhados) | 45 | 45 | 45 | 0 | 0 | **1.000** | **1.000** | **1.000** |
+| `H3–H5` (Extremos univariados) | 3 | 3 | 3 | 0 | 0 | **1.000** | **1.000** | **1.000** |
+| `H1–H2` (Isolados multivariados) | 2 | 9 | 0 | 9 | 2 | 0.000 | 0.000 | 0.000 |
+
+- **Curva Precision-Recall contínua (detetor MAD `|M|` em `Duration` bruto vs `C1+C2+C3+H3`):** Average Precision **AP = 0.8718**; no ponto operativo `|M| > 3.5`, Precisão = **0.947** e Recall = **0.595** (os sentinelas `-1`/`0` e minutos ficam próximos da mediana em magnitude absoluta, exigindo regras de domínio específicas além de MAD).
+- **Onde falhou:** `H1` e `H2` (2 registos) tiveram Recall = 0.00 porque os seus valores alterados continuam dentro da região densa univariada e bivariada de (`ActualYear`, `LowestYear`), provando os limites práticos da deteção não supervisionada em erros subtis.
+
+
+6.2. Inspeção de 10 registos sinalizados e ausentes de `truth_cells.csv`
 --------------------------------------------------------------------------------
-
-7.1. Pipeline baseline: Implementada em `tarefa_7_classificador_knn_baseline` sobre as 914 músicas únicas do treino, usando apenas as colunas numéricas lidas de `metadata.csv`, imputação pela mediana dentro de cada dobra, sem escalonamento, classificador kNN e validação cruzada 5-fold estratificada por classe.
-
-7.2. Resultados com k=5 vs. k afinado (Nested CV):
-- Com `k=5` fixo (pesos uniformes): **Acurácia = 41.80% ± 2.79%**, **Macro-F1 = 29.06% ± 5.03%**.
-- Com `k` afinado em Nested CV (ímpares de 1 a 31, pesos `uniform`/`distance`): em todas as 5 dobras foi escolhido `k=1` com pesos uniformes, obtendo **Acurácia = 39.39% ± 3.73%** e **Macro-F1 = 32.27% ± 3.62%**.
-Os dois critérios discordam porque, com `k=5` num dataset desequilibrado (4:1) e sem escala, os 5 vizinhos são dominados pelas classes maioritárias (Q1 e Q3), subindo a acurácia mas penalizando Q2 e Q4. Ao otimizar para Macro-F1, a afinação escolhe `k=1` para conseguir recuperar amostras das classes raras, ganhando +3.21 pp em Macro-F1 à custa de -2.41 pp em acurácia.
-
-7.3. Porque não sobrevive ao teste escolher k nas mesmas dobras reportadas: Porque gera viés de seleção (*selection bias*). Ao usar as mesmas dobras para escolher o melhor `k` e para reportar o resultado, o hiperparâmetro ajusta-se ao ruído específico daquelas partições, produzindo um valor otimista que cai quando avaliado no conjunto de teste. A Nested CV evita isso separando a escolha (dobra interna) da avaliação (dobra externa).
-
-7.4. O que indica a mudança do melhor k sobre o espaço de atributos: Um `k` ótimo muito baixo (`k=1`) indica um espaço ruidoso, descalibrado (onde variáveis de escala grande como `Duration` dominam as distâncias) ou com fronteiras fragmentadas. Quando o pré-processamento limpa erros e coloca as variáveis na mesma escala, o espaço torna-se mais coerente e o melhor `k` tende a subir, aproveitando a regularização de vários vizinhos.
+Os 10 registos inspecionados (`outputs/section06_ten_unlisted_flagged.csv`) ilustram as três causas exatas de "falsos positivos" face a `truth/`:
+1. **Erros pré-existentes no MERGE original (4 exemplos):** `A160-149` (*Barry White*, `Duration = 0.0`), `MT0000066236` (*Void*, `Duration = 0.0`), `MT0000169836` (*Master P*, `Duration = 0.0`) e `MT0000325093` (*jennifer lopez*, `Duration = 0.0`) — eram já `0.0` no catálogo original (explicando os 86 "FP" de `C3`, que são na verdade defeitos reais pré-existentes!).
+2. **Extremos legítimos (3 exemplos):** `MT0001435061` (*Michael Bloomfield*, `656.0 s`), `MT0008493270` (*Laurie Anderson — "O Superman"*, `507.0 s`) e `MT0000863543` (*Curtis Mayfield*, `478.0 s`) — durações autênticas de faixas longas corretamente preservadas em 4.4.5.
+3. **Subpopulação real (3 exemplos):** `MT0011870505` (*johnny cash*, `Relevance = 1.4815`), `MT0000325093` (*jennifer lopez*, `1.4814`) e `MT0008953247` (*Bruce Springsteen*, `1.4877`) — membros genuínos do cluster denso AllMusic em torno de `1.48`, corretamente preservados pelo DBSCAN.
 
 
+6.3. Benchmark de 4 métodos de imputação (ajustados apenas no treino) contra valores reais
 --------------------------------------------------------------------------------
-8. PROTOCOLO DE VALIDAÇÃO (VALIDATION PROTOCOL)
+Ajustando os quatro imputadores exclusivamente nas linhas de treino e avaliando contra os valores originais em `truth_cells.csv` (`outputs/section06_imputation_benchmark.csv`):
+
+| Defeito / Coluna (Mecanismo, n) | Método | MAE | RMSE | Bias (`pred - real`) |
+|---|---|---:|---:|---:|
+| **`B4` `Relevance` (MCAR, n=120)** | Média | 0.0418 | 0.0908 | **-0.0010** |
+| | Mediana | **0.0329** | 0.0940 | -0.0243 |
+| | KNNImputer (`k=5`, escalado) | 0.0476 | 0.0951 | +0.0018 |
+| | IterativeImputer (MICE) | 0.0406 | **0.0884** | -0.0017 |
+| **`B1` `Duration` (MNAR, n=180)** | Média | 78.93 s | 133.68 s | **-65.94 s** |
+| | Mediana | 83.67 s | 137.72 s | **-73.78 s** |
+| | KNNImputer (`k=5`, escalado) | **73.58 s** | **128.39 s** | **-56.80 s** |
+| | IterativeImputer (MICE) | 78.45 s | 134.65 s | **-66.96 s** |
+| **`B2` `ActualYear` (MAR, n=220)** | Média | 11.08 anos | 13.42 anos | -0.95 anos |
+| | Mediana | 10.23 anos | 14.17 anos | +4.67 anos |
+| | KNNImputer (`k=5`, escalado) | 4.44 anos | 7.52 anos | +0.06 anos |
+| | **IterativeImputer (MICE)** | **0.94 anos** | **4.04 anos** | **+0.18 anos** |
+
+Este benchmark confirma rigorosamente a teoria da Secção 4.2:
+- Em **MCAR (`B4`)**, todos os métodos são quase não-enviesados (Média Bias `-0.001`, Mediana melhor MAE `0.0329` por robustez à cauda ~1.48).
+- Em **MNAR (`B1`)**, **TODOS os quatro métodos apresentam um viés negativo severo (`-56.8 s` a `-73.8 s`)**, porque desapareceram preferencialmente as músicas mais longas e nenhum imputador consegue inferir a distribuição não observada apenas a partir dos restantes metadados.
+- Em **MAR (`B2`)**, **MICE reduz o erro em >10× face à mediana** (`MAE = 0.94 anos` vs `10.23 anos`) ao explorar a relação linear entre `ActualYear`, `Year` e `LowestYear` sem incorrer na cópia ingénua de `LowestYear`.
+
+
+6.4. Conclusão para colunas sem ground truth
 --------------------------------------------------------------------------------
-
-8.1. Estimativas da Experiência 1 e desvio (Nested CV com k afinado e artistas normalizados):
-- Validação Cruzada 5-fold Estratificada por Classe: **Acurácia = 39.39% ± 3.73%**, **Macro-F1 = 32.27% ± 3.62%**.
-- Validação Cruzada 5-fold *Artist-Disjoint* (`StratifiedGroupKFold` por artista): **Acurácia = 38.40% ± 2.72%**, **Macro-F1 = 31.19% ± 2.28%**.
-- Desvio (Gap): **+1.00 pp em Acurácia** e **+1.08 pp em Macro-F1** a favor do protocolo estratificado. Mesmo usando apenas colunas numéricas simples de metadados, partilhar artistas entre treino e validação já inflaciona ligeiramente a estimativa (e este desvio tende a crescer quando entrarem áudio, letras e capas).
-
-8.2. Que pergunta responde cada estimativa:
-- A validação estratificada por classe mede quão bem o modelo prevê emoções para músicas novas de **artistas que já conhece** (cenário *in-catalogue*).
-- A validação *artist-disjoint* mede quão bem o modelo generaliza para **artistas totalmente inéditos** nunca vistos no treino (cenário *cold-start*).
-
-8.3. Qual das duas estimativas deverá reproduzir a partição de teste, e porquê: Como apurado em 3.5, 48.90% das músicas de teste (200 de 409) partilham artista com o treino. Logo, a partição de teste não é *artist-disjoint* e o seu resultado tenderá a ficar mais próximo da estimativa estratificada (ou num valor intermédio entre as duas) do que da estimativa *artist-disjoint* pura.
-
-8.4. Qual pergunta enfrentará a aplicação do ponto 16 e qual protocolo usar no resto do projeto: A aplicação final receberá músicas submetidas por utilizadores, frequentemente de artistas que não estavam no treino (*cold-start*). Por isso, o protocolo adotado para o resto do projeto deve ser o **Artist-Disjoint**, evitando que decisões de *feature engineering* sejam guiadas por memorização de artistas.
-
-
---------------------------------------------------------------------------------
-9. EFEITO DO PRE-PROCESSAMENTO (PREPROCESSING EFFECT)
---------------------------------------------------------------------------------
-Utilizou-se o protocolo Artist-Disjoint definido na secção 8. Para cada dobra externa, a imputação e a escala foram ajustadas apenas nos dados dessa dobra; os hiperparâmetros foram escolhidos numa validação interna Artist-Disjoint sobre a grelha k = {1,3,...,31}, métrica Euclidiana/Manhattan e pesos uniform/distance. Toda a métrica usada como principal foi o Macro-F1, acompanhado da Acurácia.
-
-9.1. Pontuação após cada passo
-- **Raw:** Acurácia = 41.42% ± 2.06 pp; Macro-F1 = 31.70% ± 1.97 pp.
-  Hiperparâmetros das cinco dobras: k=(1,1,1,1,3), com Euclidiana/Manhattan conforme a saída gravada em `outputs/section9_steps.csv`.
-- **Cleaned:** Acurácia = 40.64% ± 1.21 pp; Macro-F1 = 31.42% ± 2.62 pp.
-  Diferença face ao raw: **-0.28 pp** de Macro-F1.
-- **Cleaned + imputado por coluna:** Acurácia = 39.98% ± 1.79 pp; Macro-F1 = 30.55% ± 2.10 pp.
-  Diferença face ao cleaned: **-0.87 pp** de Macro-F1.
-- **Cleaned + imputado por coluna + scaled:** Acurácia = 46.99% ± 2.40 pp; Macro-F1 = 35.00% ± 1.77 pp.
-  Diferença face ao passo anterior: **+4.45 pp** de Macro-F1.
-
-Os resultados completos e os hiperparâmetros por dobra estão em `outputs/section9_steps.csv`.
-
-9.2. Passo que teve maior efeito
-A **escala** foi o passo decisivo: elevou o Macro-F1 de 30.55% para 35.00%, uma melhoria de 4.45 pp. Isto é coerente com kNN, porque a distância é dominada por atributos com unidades grandes, como `Duration`, `LowestYear` e `Relevance`, mesmo quando as outras dimensões seriam informativas. Ao aplicar `StandardScaler` no conjunto de treino interno de cada dobra, todas as variáveis passaram a contribuir numa escala comparável. A escolha do k também passou de valores baixos em grande parte das condições não escaladas para k entre 1 e 15 na condição escalada.
-
-9.3. Importância da ordem
-A ordem importa. A duração em milissegundos, em minutos ou em forma sentinela não pode ser usada antes da conversão para segundos: se fosse escalada nessa forma, um único defeito de unidade dominaria a distância euclidiana. De modo semelhante, `LowestYear` e `ActualYear` devem ser convertidos/parados em anos coerentes antes da imputação, caso contrário um ano anómalo seria imputado ou escalado como se fosse uma verdadeira medição.
-
-No sentido oposto, experimentar a escala antes da imputação não seria seguro: o `SimpleImputer` necessita de um valor numérico observado para ajustar uma mediana, e imputar depois da escala permitiria que a mediana fosse calculada em valores já transformados. A ordem aplicada — limpeza → imputação por coluna → escala — segue a estrutura correta da pipeline. A indicação de ausência foi incluida por coluna na etapa de imputação, permitindo que o kNN veja tanto o valor imputado como a informação de que o valor original estava em falta.
-
-9.4. Experiência por família de defeito
-Cada família foi aplicada isoladamente ao raw, mantendo o mesmo protocolo Artist-Disjoint:
-- **Duplicados:** Acurácia = 41.62%; Macro-F1 = 32.65%; diferença face ao raw = **+0.95 pp**.
-- **Valores em falta:** Acurácia = 38.94%; Macro-F1 = 30.85%; diferença = **-0.85 pp**.
-- **Erros:** Acurácia = 41.69%; Macro-F1 = 32.71%; diferença = **+1.02 pp**.
-- **Outliers:** Acurácia = 41.13%; Macro-F1 = 32.18%; diferença = **+0.48 pp**.
-- **Media:** Acurácia = 41.42%; Macro-F1 = 31.70%; diferença = **0.00 pp** na representação numérica usada nesta experiência.
-
-Os ficheiros da comparação estão em `outputs/section9_defect_families.csv`. O que mais pagou individualmente foram as **correções de erros** (+1.02 pp) e os **duplicados** (+0.95 pp). Os outliers trouxeram uma melhoria pequena (+0.48 pp). A média não trouxe ganho ao kNN numérico porque não é uma variável desse modelo, embora seja relevante para evitar vazamento visual em uma futura representação de capas.
-
-9.5. Passos que baixaram a pontuação
-A limpeza completa como único passo baixou o Macro-F1 0.28 pp, e a adição da imputação por coluna baixou outros 0.87 pp. Estes resultados não mostram, por si só, que as operações sejam inúteis: indicam que remover ou alterar linhas não melhora o pequeno conjunto numérico segundo o mesmo protocolo, possivelmente por perda de informação ou por introduzir indicadores de ausência demasiado poucos dados raros.
-
-Pela regra de avaliação, uma decisão que baixa a pontuação pode ser mantida apenas com uma justificativa substantiva. A imputação por coluna é mantida no pipeline final como decisão de integridade dos dados e como protecção contra sentinelas e mecanismos MNAR/MAR; contudo, a versão isolada não deve ser apresentada como ganho de desempenho. Os ganhos observados só aparecem quando a limpeza e a imputação são acompanhadas da escala. Uma versão sem limpeza não seria uma alternativa legítima para o dataset final porque seria deixar deliberadamente valores impossíveis no modelo.
+Quando não existe `truth/` para auditar a imputação, a escolha do método tem de ser guiada pelo mecanismo diagnosticado em 4.2: imputação multivariada (MICE) quando há preditores observados correlacionados (MAR), mediana simples em MCAR ou embeddings densos, e preservação explícita do indicador de ausência quando a falta é MNAR — evitando sempre imputações cegas que introduzam viés ou fuga do alvo.
 
 
 --------------------------------------------------------------------------------
-10. REPRESENTATIONS
+7. O CLASSIFICADOR BASELINE (THE CLASSIFIER)
 --------------------------------------------------------------------------------
-10.1. Features engineered
-A implementação gera matrizes para as 1323 músicas únicas e associa cada ficheiro de letras pelo identificador correto `Lyric_Song`. As correlações com Valence/Arousal são calculadas apenas nos 914 registos fora do teste. O dicionário por feature e as correlações estão em `outputs/section10_feature_axis_correlations.csv`; dimensões e custos estão em `outputs/section10_representation_matrices.csv`.
 
-**Áudio — 71 features.** O áudio é carregado em mono a 22050 Hz, limitado a 30 segundos. Inclui tempo, força e variação do onset, número de batidas, RMS, ZCR, centróide, rolloff e flatness (médias e desvios quando aplicável), 13 MFCCs (média e desvio), 12 cromas (média e desvio) e 7 bandas de contraste espectral. Os descritores de ritmo/dinâmica são esperados sobretudo para arousal; cromas para harmonia/valência; timbre e contraste podem informar ambos.
+7.1. Pipeline baseline
+--------------------------------------------------------------------------------
+Implementada em `tarefa_7_classificador_knn_baseline()` (`outputs/section07_baseline.json`) sobre as 914 músicas únicas fora do teste, utilizando apenas as 5 colunas numéricas lidas diretamente de `metadata.csv` (`Relevance`, `Duration`, `Sample`, `num_Genres`, `num_MoodsAll`), imputação pela mediana ajustada dentro de cada dobra, sem escalonamento, kNN e validação cruzada 5-fold estratificada por classe com a grelha unificada de **64 configurações** (`k` ímpar em `1..31` × `{euclidean, manhattan}` × `{uniform, distance}`).
 
-**Letras — 15 features.** Inclui quantidade e diversidade lexical, proporção de palavras longas e de vocabulário positivo/negativo, comprimento médio, maiúsculas, pontuação, exclamações e perguntas, primeira pessoa, contagem de linhas/estrofes, palavras por linha e repetição de linhas. Os grupos são conteúdo, estilo e estrutura. O vocabulário positivo/negativo é uma lista fixa, não ajustada aos dados.
 
-**Capas — 19 features.** A imagem é convertida para RGB, HSV e luminância e redimensionada para 224×224. As features cobrem médias/desvios RGB, hue/saturation/value, contraste/homogeneidade/energia GLCM, entropia luminante, densidade de arestas, brilho central, equilíbrio horizontal/vertical e composição. Capas ausentes ficam como NaN.
+7.2. Resultados: `k=5` fixo vs Nested CV (64 configurações)
+--------------------------------------------------------------------------------
+- **`k=5` fixo (euclidean, uniform):** Acurácia = **41.80% ± 2.79%**, Macro-F1 = **29.06% ± 5.03%**.
+- **Nested 5×5 CV (64 configurações, otimizando Macro-F1):** Acurácia = **39.29% ± 4.73%**, Macro-F1 = **31.26% ± 3.79%** (`+2.20 pp` em Macro-F1 à custa de `-2.51 pp` em acurácia; teste $t$ corrigido de Nadeau-Bengio $t = 0.41, p = 0.701$).
+- Hiperparâmetros escolhidos nas 5 dobras externas: `(1, euc, unif)`, `(1, euc, unif)`, `(3, man, dist)`, `(1, euc, unif)`, `(13, euc, dist)`.
+- **Porque divergem os dois critérios:** com desequilíbrio 4:1 e espaço não escalado dominado por `Duration` (milissegundos vs segundos), `k=5` vota maioritariamente em Q1/Q3 (subindo a acurácia mas esmagando Q2/Q4); otimizar Macro-F1 empurra o modelo para `k=1..3` para recuperar vizinhos isolados das classes minoritárias.
 
-**Associação observada.** Nos dados de treino, o maior |r| por domínio é:
-- áudio: 0.336 com Valence e 0.590 com Arousal;
-- letras: 0.370 com Valence e 0.369 com Arousal;
-- capas: 0.124 com Valence e 0.095 com Arousal.
-O áudio mostra associação mais forte com arousal; letras apresentam associação semelhante nos dois eixos. A associação das capas é fraca.
 
-10.2–10.4. Representações aprendidas, tarefas e input
-São extraídas representações sem fine-tuning neste conjunto:
-1. **Áudio:** `facebook/wav2vec2-base-960h` (Hugging Face), treinado para reconhecimento de fala após pré-treino auto-supervisionado em LibriSpeech. Espera waveform mono a 16 kHz. A implementação usa um crop central de 10 segundos e faz mean-pooling do estado oculto (768 dimensões). O modelo é de fala, não de emoção musical; perdem-se 20 segundos do excerto e a ordem temporal no pooling.
-2. **Letras:** `sentence-transformers/all-MiniLM-L6-v2` (Hugging Face Sentence Transformers), treinado para similaridade semântica de frases. Espera texto simples; cada letra é enviada como um documento e produz um embedding de 384 dimensões. O texto além do limite do tokenizer é truncado; não é um modelo treinado especificamente para emoção musical.
-3. **Capas:** ResNet18 `IMAGENET1K_V1` (TorchVision), treinado para classificação de objectos em ImageNet. Espera RGB e aplica as transformações de resize, crop e normalização dos pesos; a camada de classificação é removida, ficando um embedding de 512 dimensões. O crop descarta conteúdo fora da região central e a resolução original.
+7.3. Porque não sobrevive ao teste escolher `k` nas mesmas dobras reportadas
+--------------------------------------------------------------------------------
+Usar as mesmas dobras de validação para selecionar o hiperparâmetro e reportar o score introduz **viés de seleção otimista (*selection bias*)** (análogo a testar 64 hipóteses e reportar o máximo, que inclui o ruído específico das dobras). A validação cruzada aninhada (*Nested CV*) elimina este viés separando a escolha (loop interno) da estimativa de generalização (loop externo).
 
-10.5. Colunas de tags
-`Genres`, `Themes` e `Styles` são codificados separadamente por TF-IDF, com vocabulários ajustados apenas nas músicas de treino/validação. Os tamanhos são 82, 100 e 100 termos, respectivamente; combinados com `Relevance`, `Duration`, `ActualYear` e `num_Genres`, formam 286 dimensões. `Moods` e `MoodsAll` não entram nesta matriz porque participaram na construção do alvo. `Genres` e `Styles` foram identificados como suspeitos nas secções anteriores; as suas matrizes devem ser tratadas como candidatas de análise, não como atributos seguros para a comparação final sem justificar a ausência de leakage. `Themes` é a única destas três sem suspeita documentada até aqui. As listas de pesos e identificadores de aparições não são codificados.
 
-10.6. Separação do teste
-Os transformadores TF-IDF são ajustados apenas sobre `train_mask` e depois aplicados às linhas de treino e teste. As features engineered são calculadas por ficheiro sem ajuste de parâmetros no corpus. Os embeddings vêm de checkpoints pré-treinados sem fine-tuning neste projecto. As correlações são calculadas apenas nas 914 músicas fora do teste.
+7.4. O que indica a mudança do melhor `k` sobre o espaço de atributos
+--------------------------------------------------------------------------------
+Um `k` ótimo igual a `1` revela um espaço ruidoso, mal escalado ou com fronteiras fragmentadas onde vizinhos ligeiramente mais afastados já pertencem a outra classe devido a variáveis de grande magnitude (como `Duration` em ms). Quando o espaço é limpo, escalado corretamente ou transformado num subespaço discriminante coerente, o `k` ótimo sobe naturalmente (como se confirma em 9.1 com `RobustScaler`: `k = 7..13`, e no modelo final da Secção 14: `k = 15`), aproveitando a redução de variância de múltiplos vizinhos.
 
 
 --------------------------------------------------------------------------------
-11. SELECTION AND TRANSFORMATION
+8. PROTOCOLO DE VALIDAÇÃO (EXPERIÊNCIA 1)
 --------------------------------------------------------------------------------
-Usaram-se 913 músicas de treino: as 914 músicas fora do teste menos o duplicado `MT0007132421`, excluído pela implementação. O teste não foi usado. As quatro representações engineered têm 391 dimensões no total (71 áudio, 15 letras, 19 capas e 286 metadata).
 
-11.1. Métodos de selecção e concordância
-Cada método reteve 20 features: filtro ANOVA (`SelectKBest`), wrapper por selecção sequencial forward com kNN e método embutido por importância de floresta aleatória. Os resultados mostram concordância parcial:
-- Filtro/wrapper: 2 features em comum (Jaccard 0.053).
-- Filtro/embutido: 12 (Jaccard 0.429).
-- Wrapper/embutido: 3 (Jaccard 0.081).
-- Duas features aparecem nos três métodos: `audio_eng:contrast_mean_4` e `metadata:Themes:blue`; 13 aparecem em pelo menos dois.
-A correlação de Spearman entre os rankings do filtro e da floresta é 0.765. A lista completa está em `outputs/section11_selected_features.csv`.
+8.1. Comparação Estratificado vs Artist-Disjoint (mesma pipeline e grelha de 64 configurações)
+--------------------------------------------------------------------------------
+Executado em `tarefa_8_protocolo_validacao_experiencia()` (`outputs/section08_exp1.json`) com `Artist_canonical`:
+- **5-fold Estratificado:** Acurácia = **39.29% ± 4.73%**, Macro-F1 = **31.26% ± 3.79%**.
+- **5-fold Artist-Disjoint (`StratifiedGroupKFold`):** Acurácia = **38.73% ± 2.49%**, Macro-F1 = **29.51% ± 2.21%**.
+- **Desvio (Estratificado − Artist-Disjoint):** **+0.55 pp** em Acurácia e **+1.74 pp** em Macro-F1 (além de variância entre dobras quase metade no Artist-Disjoint). Mesmo apenas com 5 colunas numéricas ruidosas, partilhar artistas entre treino e validação já inflaciona a estimativa.
 
-11.2. Desempenho após selecção
-Com selecção reajustada dentro das dobras e validação cruzada Artist-Disjoint aninhada:
-- **Filtro:** Macro-F1 = 60.51% ± 1.49 pp; acurácia = 72.18% ± 0.90 pp.
-- **Embutido:** Macro-F1 = 64.01% ± 2.99 pp; acurácia = 75.14% ± 1.65 pp.
-Neste ensaio, a selecção embutida teve pontuação superior. Os resultados e hiperparâmetros estão em `outputs/section11_selection_infold_scores.csv`.
 
-11.3. Estabilidade e custo
-O Jaccard médio entre as cinco selecções das dobras foi 0.872 para o filtro e 0.768 para a floresta. O wrapper demorou 368.53 segundos nesta execução; extrapolando o custo medido para as 15 combinações planeadas na tarefa 12, o código estima 64.56 horas. Por isso, a opção definida para levar à tarefa 12 é o **filtro**, mais rápido e estável. A extrapolação de custo é uma estimativa, não uma medição da tarefa 12. Detalhes em `outputs/section11_selection_cost.csv`.
+8.2. Que pergunta responde cada estimativa
+--------------------------------------------------------------------------------
+- **Estratificado:** quão bem o modelo prevê o quadrante de novas músicas de **artistas já presentes no catálogo de treino** (*in-catalogue*).
+- **Artist-Disjoint:** quão bem o modelo generaliza para **artistas completamente inéditos**, nunca ouvidos durante o treino (*cold-start*).
 
-11.4. Transformação e redução de dimensão
-PCA foi ajustada sem rótulos e LDA com rótulos, apenas nos dados de treino. Para preservar 90% da variância, são necessários 120 componentes em engineered, 266 em learned e 287 em ambas. Por domínio: áudio engineered 28, letras engineered 10, capas engineered 8, metadata 138, áudio learned 25, letras learned 161 e capas learned 162. LDA produz no máximo três dimensões para as quatro classes. Foram também guardadas projecções PCA/LDA de treino e validação e matrizes reduzidas por selecção, PCA e LDA.
 
-11.5. Sinal por dimensão individual
-Pela estatística F univariada de ANOVA, áudio engineered teve o maior valor máximo (306.68), seguido de metadata (156.13) e áudio learned (129.83). Após correcção de Bonferroni, as maiores fracções de dimensões significativas foram áudio engineered (91.5%), letras engineered (80.0%) e áudio learned (81.4%). Este teste avalia cada dimensão isoladamente; não demonstra causalidade nem substitui a validação do classificador. Tabela em `outputs/section11_single_dimension_signal.csv`.
+8.3. Qual das duas estimativas deverá reproduzir a partição de teste, e porquê
+--------------------------------------------------------------------------------
+Como medido em 3.5, **54.52% (223/409)** das músicas do conjunto de teste partilham artista canónico com o treino. Logo, o conjunto de teste **não é artist-disjoint** — é uma mistura 55%/45% de artistas vistos e inéditos. Por isso, o resultado final no conjunto de teste tenderá a ficar **acima** da estimativa conservadora Artist-Disjoint (o que se verificará empiricamente em 14.4!).
 
-11.6. Concentração das distâncias
-Com todas as 2055 dimensões de engineered + learned, a razão entre distância ao vizinho mais próximo e distância média subiu de 0.044 (2 dimensões) para 0.719, enquanto o contraste relativo entre vizinho mais distante e mais próximo caiu de 104.57 para 1.36. No ruído Gaussiano de controlo, o contraste caiu de 107.02 para 0.089. Os resultados mostram a perda de contraste relativo à medida que a dimensão aumenta; a tabela e o gráfico estão em `outputs/section11_distance_concentration.csv` e `outputs/section11_distance_concentration.png`.
 
-Os restantes resultados, incluindo variância explicada, projecções e matrizes reduzidas, estão nos ficheiros `outputs/section11_*.csv`, `outputs/section11_*.png` e `outputs/section11_reduced_*.npz`.
+8.4. Qual pergunta enfrentará a aplicação da Secção 16 e protocolo escolhido
+--------------------------------------------------------------------------------
+A aplicação da Secção 16 recebe músicas submetidas por utilizadores, tipicamente de artistas inéditos ou fora do catálogo MERGE. Portanto, todo o restante projeto (Experiências 2 a 5 e seleção do modelo final) adota estritamente o protocolo **5-fold Artist-Disjoint Nested CV** sobre artistas canonizados, impedindo que decisões de modelação sejam guiadas por memorização de artistas.
 
 
 --------------------------------------------------------------------------------
-12. REPRESENTATION VS TREATMENT
+9. EFEITO DO PRÉ-PROCESSAMENTO (EXPERIÊNCIA 2)
 --------------------------------------------------------------------------------
-Foram comparadas 33 células em validação cruzada aninhada Artist-Disjoint, usando apenas as 913 músicas de treino. A grelha combina três representações (engineered, learned e ambas), três tratamentos (selecção por filtro, PCA e LDA) e dimensões 2, 3, 5, 10 e 20; LDA foi testada apenas em 3 dimensões, o máximo possível para quatro classes. Em cada dobra, preparação, redução e escolha de k/métrica/pesos foram ajustadas sem usar a dobra de validação. O conjunto de teste permaneceu intocado.
 
-12.1–12.2. Melhor representação e tratamento
-A melhor célula foi **engineered + LDA, 3 dimensões**, com Macro-F1 = **73.20% ± 4.15 pp**. LDA também foi o melhor tratamento dentro de cada representação:
-- **Engineered:** LDA 73.20%; selecção, melhor em 10 dimensões, 61.87%; PCA, melhor em 20, 55.49%.
-- **Learned:** LDA 59.46%; PCA, melhor em 10 dimensões, 55.64%; selecção, melhor em 20, 44.15%.
-- **Both:** LDA 69.88%; selecção, melhor em 10 dimensões, 62.14%; PCA, melhor em 10, 56.51%.
+9.1. Pontuação passo a passo (Artist-Disjoint Nested CV, sem ler `merge_original/`)
+--------------------------------------------------------------------------------
+Resultados em `outputs/section9_steps.csv` e `outputs/section09_exp2.json`:
 
-Na dimensão comum de 3, LDA obteve 73.20% em engineered, 59.46% em learned e 69.88% em both. O resultado sugere que a projecção supervisionada aproveita melhor a separação das classes neste conjunto do que a PCA, que procura variância sem olhar para os rótulos. A dimensão máxima de LDA é três porque há quatro classes.
+| Passo (adicionado cumulativamente) | Acurácia | Macro-F1 ± dp | Δ Macro-F1 | Hiperparâmetros (5 dobras) |
+|---|---:|---:|---:|---|
+| 1. `raw` (5 col. numéricas brutas, mediana, s/ escala) | 38.73% ± 2.49% | **29.51% ± 2.21%** | — | `k=(1,1,1,1,11)` |
+| 2. `cleaned` (limpeza Sec. 4, mediana, s/ escala) | 36.21% ± 3.23% | **28.49% ± 2.49%** | `-1.03 pp` | `k=(3,1,1,1,3)` |
+| 3. `cleaned + imputed_per_column` (MICE + indicadores, s/ escala) | 36.98% ± 5.94% | **27.49% ± 3.68%** | `-1.00 pp` | `k=(1,3,3,7,1)` |
+| 4a. `cleaned + imputed + StandardScaler` | 42.50% ± 3.96% | **32.47% ± 2.93%** | **`+4.98 pp`** | `k=(1,3,3,1,3)` |
+| 4b. **`cleaned + imputed + RobustScaler`** | **50.89% ± 2.35%** | **37.31% ± 1.85%** | **`+9.82 pp`** (vs passo 3; **`+7.79 pp`** vs raw) | **`k=(11,7,11,7,13)`** |
+| *Controlo: passo 4b sem `Relevance` (fuga)* | 39.41% ± 4.05% | 28.58% ± 2.24% | `-8.73 pp` | `k=(3,5,3,3,1)` |
 
-12.3. Número reduzido de dimensões
-Usando como tolerância o desvio entre dobras da melhor célula de cada representação/tratamento, o menor número testado dentro dessa margem foi: PCA both, 2 dimensões; PCA engineered, 3; PCA learned, 10; selecção learned, 3; selecção engineered e both, 10. LDA tem sempre 3. Esta tolerância é uma regra operacional da análise, não um teste de significância estatística. Tabela completa em `outputs/section12_few_dimensions.csv`.
 
-12.4. Junção de blocos
-Para both/PCA em 10 dimensões, ponderar os blocos por tamanho elevou o Macro-F1 de **54.49% para 56.51%** face à concatenação estandardizada sem esses pesos. Sem ponderação, o áudio learned representava 80.7% da contribuição de variância estimada da PCA; com ponderação, a contribuição ficou mais repartida (24.1% áudio learned, 23.7% letras engineered e 28.1% capas engineered). Isto indica que a ponderação reduz a dominância de um bloco grande, embora a melhor pontuação global continue a ser da representação engineered com LDA.
+9.2. Passo com maior efeito
+--------------------------------------------------------------------------------
+O **escalonamento** foi decisivo: `StandardScaler` subiu `+4.98 pp` sobre a condição não escalada (Nadeau-Bengio $t = 2.06, p = 0.109$, probabilidade Bayesiana ROPE de superioridade `91.2%`) e **`RobustScaler` subiu `+9.82 pp`** (alcançando `37.31%`, superando `StandardScaler` em `+4.84 pp` porque `Relevance` e `Duration` mantêm caudas reais assimétricas onde mediana/IQR são muito mais estáveis que média/dp!). Notavelmente, com `RobustScaler` o `k` ótimo saltou de `1..3` para `7..13` em todas as dobras, comprovando diretamente a hipótese de 7.4. O controlo sem `Relevance` cai para `28.58%`, confirmando que o ganho sobre metadados puramente numéricos vinha sobretudo de desbloquear a variável de fuga `Relevance` (que será excluída na Secção 10).
 
-12.5–12.6. Distância e desempenho por domínio
-Manhattan foi escolhida em 43.6% das combinações de dobra/célula. Forçando a métrica na melhor célula de cada representação, Manhattan foi melhor em engineered (75.23% vs 73.87% Euclidiana); Euclidiana foi ligeiramente melhor em learned (59.46% vs 58.75%) e both (70.42% vs 70.10%). As diferenças são pequenas face à variação entre dobras e não demonstram uma vantagem universal de uma métrica.
 
-Repetindo a melhor célula global (engineered/LDA/3) em cada domínio separadamente: metadata obteve 58.87% Macro-F1, áudio 57.65%, letras 44.99% e capas 27.75%, contra 73.20% com os blocos engineered combinados. Nesta experiência, nenhum domínio isolado igualou a combinação.
+9.3. Importância da ordem das operações
+--------------------------------------------------------------------------------
+A ordem **limpeza determinística → imputação in-fold → escalonamento in-fold** é indispensável:
+- Escalar antes de corrigir unidades/sentinelas faria com que `Duration = 367000 ms` ou `9999` distorcessem a média, o desvio-padrão e o IQR de todas as músicas válidas.
+- Imputar antes de remover sentinelas trataria `-1`, `0` e `9999` como medições reais ao ajustar o MICE/mediana.
+- Ajustar imputador ou escalonador fora das dobras de CV introduziria fuga de estatísticas de validação para o treino.
 
-12.7. Custo e escolha para a tarefa seguinte
-A melhor célula levou aproximadamente **7 segundos** na avaliação aninhada. A tolerância global foi 4.15 pp; `both`/LDA/3 ficou dentro dessa margem (69.88%, perda de 3.33 pp), mas levou cerca de 99 segundos. Assim, a opção com melhor pontuação e também a mais barata dentro da tolerância é **engineered/LDA/3**. O código guardou esta configuração em `outputs/section12_carried_cell.json`.
 
-Estes valores são resultados de validação no conjunto de treino, não uma pontuação no teste. Como a melhor célula foi escolhida entre 33 alternativas avaliadas, o seu Macro-F1 deve ser entendido como resultado de selecção; o teste deve continuar reservado para uma avaliação final, depois de fixadas as decisões do modelo. Resultados detalhados e gráfico estão em `outputs/section12_*.csv` e `outputs/section12_grid.png`.
+9.4. Repetição da limpeza uma família de defeito de cada vez (vs `raw`)
+--------------------------------------------------------------------------------
+Resultados em `outputs/section9_defect_families.csv`:
+- **Duplicados:** Macro-F1 = `31.01%` (**`+1.49 pp`** vs raw)
+- **Erros (unidades/sentinelas/anos):** Macro-F1 = `30.87%` (**`+1.36 pp`** vs raw)
+- **Media:** Macro-F1 = `29.51%` (`0.00 pp`, pois o baseline numérico não usa áudio/capas)
+- **Outliers:** Macro-F1 = `29.22%` (`-0.30 pp`)
+- **Valores em falta (MICE + indicadores s/ escala):** Macro-F1 = `28.84%` (`-0.68 pp`)
+
+
+9.5. Passos que baixaram a pontuação e justificação substantiva
+--------------------------------------------------------------------------------
+Sem escalonamento, `cleaned` baixou `-1.03 pp` e `cleaned + imputed_per_column` baixou `-1.00 pp` adicionais porque: (i) corrigir milissegundos (`> 100000`) reduz a variância de `Duration` e altera o peso implícito das restantes colunas não escaladas; e (ii) acrescentar colunas binárias indicadoras (`0`/`1`) junto a `Duration` (`~200 s`) e `ActualYear` (`~1990`) sem escalar não traz benefício métrico ao kNN. **Justificação para manter limpeza e imputação:** não seria metodologicamente legítimo manter durações em milissegundos, sentinelas `-1`/`9999` ou duplicados na fronteira de teste; além disso, em conjunto com o escalonamento (`RobustScaler`), a pipeline limpa atinge `37.31%` (`+7.79 pp` acima do raw).
+
+
+--------------------------------------------------------------------------------
+10. REPRESENTAÇÕES (REPRESENTATIONS)
+--------------------------------------------------------------------------------
+
+10.1. Features engineered (documentação e eixo esperado vs observado)
+--------------------------------------------------------------------------------
+Foram extraídas features *stateless* (sem ajuste no corpus) para todas as 1323 músicas únicas (`outputs/section10_feature_documentation.csv`, `outputs/section10_representation_matrices.csv`, `outputs/section10_best_features_by_class.png`, `outputs/section10_correlation_matrices.png`):
+
+- **Áudio (71 features, 0% NaN):** carregado a 22.05 kHz mono (30 s, normalizado por pico) — ritmo (`tempo_bpm`, `onset_mean/std`, `beat_count`), dinâmica (`rms_mean/std`), timbre (`zcr`, `centroid`, `rolloff`, `flatness` média/dp + 13 MFCCs média/dp), harmonia (12 cromas média/dp) e textura (7 bandas de contraste espectral).
+- **Letras (15 features, 0% NaN, indexadas por `Lyric_Song`):** conteúdo (`word_count`, diversidade lexical, palavras `>=8` letras), semântica com léxico fixo *stateless* (20 palavras positivas / 20 negativas), estilo (comprimento médio, maiúsculas, pontuação, `!`, `?`, 1.ª pessoa) e estrutura (linhas, estrofes, palavras/linha, repetição de linhas).
+- **Capas (19 features, 8.24% NaN nas 109 capas em falta):** RGB/HSV média e dp em 224×224, textura GLCM (contraste, homogeneidade, energia) + entropia de luminância, densidade de arestas, brilho central e equilíbrios L/R e T/B.
+- **Eixo esperado vs observado (correlação com `Valence` e `Arousal` calculada APENAS nas 914 músicas de treino):**
+  * Concordância global: **52.4%** (55/105 features) — **Áudio 60.6%** (máx $|r|$ Arousal = **0.590**, Valence = **0.336**), **Letras 46.7%** (máx $|r|$ Valence = **0.370**, Arousal = **0.369**), **Capas 26.3%** (máx $|r|$ Valence = **0.124**, Arousal = **0.095**). O áudio domina o eixo de **Arousal**, as letras contribuem simetricamente para **Valence** e **Arousal**, e as capas *engineered* têm sinal muito fraco.
+
+
+10.2–10.4. Representações aprendidas congeladas (`ecac_extractors` oficiais)
+--------------------------------------------------------------------------------
+Extraídas sem qualquer *fine-tuning* utilizando os três extratores oficiais congelados (`outputs/section10_models_used.json`, `outputs/section10_learned_models.csv`):
+
+| Modalidade | Modelo e versão exata | Tarefa de pré-treino | Transformação de entrada e resumo | O que se perde na transformação |
+|---|---|---|---|---|
+| **Áudio (2048D)** | **PANNs CNN14** (`Cnn14_mAP=0.431.pth`, SHA-256 `0dc499e40e9761ef...`, Zenodo 3987831; 615.5 s, 0 falhas) | Classificação de 527 classes sonoras no AudioSet (~2M clips de 10 s do YouTube) | Mono, reamostrado a 32 kHz (`soxr`), 3 janelas de 10 s, log-mel 64 bandas (50 Hz–14 kHz), média dos embeddings `fc1` | Informação estéreo, frequências `<50 Hz` e `>14 kHz`, arco/dinâmica temporal (diluído na média das janelas), afinação tonal fina |
+| **Letras (384D)** | **`sentence-transformers/all-MiniLM-L6-v2`** (commit `1110a243fdf4706b`, HuggingFace; 53.2 s, 0 falhas) | Aprendizagem contrastiva de similaridade semântica em ~1B pares de textos | UTF-8 em **modo `chunks`** (partição por linhas ≤254 *word pieces*, média ponderada pelo tamanho e normalizada L2). **643/1323 letras (48.6%) excedem 254 tokens** (mediana 251; até 6 chunks) — o modo `chunks` evita truncatura silenciosa de metade do corpus! | Estrutura narrativa de longo alcance entre estrofes, prosódia/entrega vocal e, parcialmente, polaridade emocional (modelos de similaridade aproximam antónimos como *"love"* e *"hate"*) |
+| **Capas (2048D)** | **ResNet-50 `IMAGENET1K_V2`** (`resnet50-11ad3fa6.pth`, TorchVision; 52.9 s, 109 em falta como `NaN`) | Classificação de 1000 categorias de objetos em ImageNet-1k (1.28M fotos) | RGB, redimensionamento do lado menor para 232 px, recorte central 224×224, normalização ImageNet, vetor pós-GAP | Margens/relação de aspeto (cortadas pelo crop central), tipografia pequena, arranjo espacial (colapsado pelo Global Average Pooling) |
+
+
+10.5. Colunas de etiquetas e metadados sem fuga
+--------------------------------------------------------------------------------
+Na representação `metadata` (**estritamente livre de leakage**), foram **excluídas** `Moods`, `MoodsAll`, `MoodsAllWeights`, `Relevance`, `Themes`, `ThemeWeights`, `GenreWeights`, `StyleWeights`, `num_Genres`, `num_MoodsAll` e todos os identificadores/administrativas. Permanecem apenas as **4 colunas numéricas limpas** (`Duration`, `ActualYear`, `LowestYear_yr`, `Year_yr`) e as 2 colunas de etiquetas musicais (`Genres`, `Styles`), codificadas por **multi-hot binário** (`CountVectorizer(tokenizer=virgula, binary=True, min_df=3)` — preservando etiquetas multi-palavra como *"Hard Rock"* ou *"Contemporary R&B"*) **ajustado estritamente dentro de cada dobra de CV** em `PreparadorMultimodal` (~30 géneros + ~187 estilos no treino completo, totalizando ~221 dimensões).
+
+
+10.6. Separação do conjunto de teste
+--------------------------------------------------------------------------------
+As features *engineered* são calculadas por ficheiro de forma *stateless*; os três extratores aprendidos estão congelados sem *fine-tuning*; todas as correlações de 10.1 foram calculadas apenas nas 914 músicas fora do teste; e tanto os vocabulários multi-hot (`Genres`/`Styles`) como medianas, médias, desvios-padrão, seletores, PCA e LDA são ajustados **exclusivamente na partição de treino de cada dobra**.
+
+
+--------------------------------------------------------------------------------
+11. SELEÇÃO E TRANSFORMAÇÃO DE ATRIBUTOS (SELECTION AND TRANSFORMATION)
+--------------------------------------------------------------------------------
+Executado sobre as **906 músicas limpas de treino** (`engineered` = 326 dimensões sem leakage: 71 áudio + 15 letras + 19 capas + 4 num + 217 tags multi-hot).
+
+11.1. Três métodos de seleção (top-20) e concordância
+--------------------------------------------------------------------------------
+Resultados em `outputs/section11_selection_overlap.csv`, `outputs/section11_selection_jaccard.csv` e `outputs/section11_selected_features.csv`:
+- **Filtro (ANOVA $F$)** vs **Embutido (RandomForest MDI):** **14/20** features comuns (Jaccard = **0.538**, Spearman entre rankings globais $\rho = \mathbf{0.712}$).
+- **Filtro** vs **Wrapper (`SequentialFeatureSelector` forward com `Pipeline(StandardScaler + kNN)` em Artist-Disjoint CV):** **1/20** comum (Jaccard = `0.026`).
+- **Wrapper** vs **Embutido:** **2/20** comuns (Jaccard = `0.053`).
+- Feature selecionada pelos **3 métodos em simultâneo:** `audio_eng:contrast_mean_3`. A baixa sobreposição do wrapper é esperada pela literatura: o filtro e a floresta escolhem features individualmente fortes (muitas vezes redundantes entre si, como bandas espectrais adjacentes), enquanto o wrapper *forward* evita redundância e escolhe subconjuntos complementares para o kNN.
+
+
+11.2. Desempenho in-fold (Artist-Disjoint Nested CV, `k_sel = 20`)
+--------------------------------------------------------------------------------
+Resultados em `outputs/section11_selection_infold_scores.csv`:
+- **Filtro (ANOVA $F$ in-fold):** Macro-F1 = **53.45% ± 2.90%**, Acurácia = **65.02%** (`7.2 s`).
+- **Embutido (RandomForest in-fold):** Macro-F1 = **55.82% ± 2.35%**, Acurácia = **70.20%** (`34.5 s`).
+
+
+11.3. Estabilidade entre dobras (Jaccard e Índice de Nogueira $\Phi$) e custo
+--------------------------------------------------------------------------------
+Resultados em `outputs/section11_selection_cost.csv`:
+- **Filtro (ANOVA $F$):** `0.028 s/fit`, estabilidade Jaccard = **0.897**, **Nogueira $\Phi = 0.941$** (excelente estabilidade), custo extrapolado para toda a grelha da Secção 12 = **0.03 horas** (~2 min).
+- **Embutido (RF):** `0.480 s/fit`, Jaccard = **0.797**, **Nogueira $\Phi = 0.878$**, custo extrapolado para a Secção 12 = **0.59 horas**.
+- **Wrapper (SFS):** **`177.75 s`** num único ajuste em 326 dimensões → custo extrapolado linearmente para as 15 células de seleção da Secção 12 (incluindo 4480D e 4806D) = **170.33 horas** (inviável).
+- **Método levado para a Secção 12:** **Filtro (ANOVA $F$)** pela sua elevada estabilidade ($\Phi = 0.941$), reprodutibilidade determinística e custo computacional compatível com 30 ajustes aninhados por célula.
+
+
+11.4. Transformação e redução de dimensão (PCA + Análise Paralela de Horn vs LDA)
+--------------------------------------------------------------------------------
+Resultados em `outputs/section11_pca_summary.csv`, `outputs/section11_explained_variance.png`, `outputs/section11_projections_2d.png` e `outputs/section11_lda_info.csv`:
+- **PCA (não supervisionada, com ponderação de blocos $1/\sqrt{d_b}$):** componentes necessários para **90% da variância**: `engineered` = **106** (de 326), `learned` = **441** (de 4480), `both` = **321** (de 4806). Por domínio isolado: `audio_eng` 28/71, `lyrics_eng` 10/15, `cover_eng` 8/19, `metadata` 101/221, `audio_learned` 175/2048, `lyrics_learned` 158/384, `cover_learned` 380/2048.
+- **Análise Paralela de Horn** (comparação contra o percentil 95 de 10 matrizes Gaussianas com igual escala marginal por coluna): retém **14** componentes acima do ruído em `engineered`, **≥120** em `learned` e **30** em `both`.
+- **LDA (supervisionada com encolhimento de Ledoit-Wolf):** produz no máximo **$C - 1 = 3$ dimensões** para 4 classes. As projeções 2D (`section11_projections_2d.png`) ilustram a armadilha crítica da LDA: projetada nos dados de treino onde foi ajustada (*in-sample*), separa quase perfeitamente as classes devido a $d \gg n$ (`4480 > 906`), mas projetada nos 1/5 *held-out* mostra sobreposição realista (especialmente entre Q3 e Q4) — confirmando que a LDA **tem de ser ajustada estritamente dentro de cada dobra** e regularizada com *shrinkage*.
+
+
+11.5. Sinal por dimensão individual (engineered vs learned)
+--------------------------------------------------------------------------------
+Resultados em `outputs/section11_single_dimension_signal.csv`:
+- `audio_learned` (PANNs 2048D) atinge o maior $F$ máximo (**453.47**), mas com mediana `0.00` (neurónios ReLU esparsos) e apenas **18.1%** de dimensões significativas após Bonferroni.
+- `audio_eng` (71D) tem $F_{\max} = \mathbf{303.46}$, mediana `31.94` e **90.1%** de dimensões significativas; `lyrics_eng` (15D) tem **80.0%**; `lyrics_learned` (384D) tem **63.0%** ($F_{\max} = 59.01$); `metadata` (221D) tem **31.7%** ($F_{\max} = 151.63$); `cover_eng` (19D) **31.6%** ($F_{\max} = 9.11$); `cover_learned` (2048D) apenas **4.8%** ($F_{\max} = 27.33$).
+- **Implicação:** em representações *learned* de alta dimensão, a informação emocional está distribuída por combinações lineares (direções densas/rotadas no espaço), não concentrada em 3 ou 5 coordenadas individuais — antecipando por que PCA/LDA devem superar a seleção univariada nos embeddings!
+
+
+11.6. Concentração de distâncias (maldição da dimensionalidade)
+--------------------------------------------------------------------------------
+Resultados em `outputs/section11_distance_concentration.csv` e `outputs/section11_distance_concentration.png`:
+- Ao crescer de `d = 2` até `d = 4806` (colunas aleatórias de `both`), a razão `dist_vizinho_mais_proximo / dist_media` sobe de **0.034** para **0.712**, enquanto o contraste relativo `(d_max - d_min) / d_min` cai de `>100` (em `d=5..10`) para apenas **1.73** em `d=4806`.
+- No controlo Gaussiano i.i.d. com o mesmo $n$, o fenómeno é ainda mais extremo: `d_min / d_mean` sobe de `0.042` para **0.971** e o contraste relativo colapsa de `101.1` para **0.059**. Nas músicas reais, a estrutura de variedade (*manifold*) retarda ligeiramente o colapso, mas em `d=4806` as distâncias perdem contraste severamente, justificando a redução de dimensão antes do kNN.
+
+
+--------------------------------------------------------------------------------
+12. REPRESENTAÇÃO CONTRA TRATAMENTO (EXPERIÊNCIAS 3 E 4)
+--------------------------------------------------------------------------------
+Grelha completa de **33 células** em 5-fold Artist-Disjoint Nested CV (`n = 906`, `outputs/section12_grid_report.csv`, `outputs/section12_grid_long.csv`, `outputs/section12_grid.png`, `outputs/section12_carried_cell.json`):
+
+| Representação | Sel d=3 | Sel d=5 | Sel d=10 | Sel d=20 | Sel d=40 | PCA d=3 | PCA d=5 | PCA d=10 | PCA d=20 | PCA d=40 | **LDA d=3** |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **`engineered`** | 52.2 ± 1.6 | 50.5 ± 0.9 | 52.9 ± 3.8 | 53.5 ± 2.9 | 55.5 ± 1.9 | 46.0 ± 1.9 | 52.7 ± 2.9 | 53.8 ± 6.6 | 54.9 ± 3.4 | 55.7 ± 2.5 | **60.1 ± 1.8** |
+| **`learned`** | 57.5 ± 4.1 | 58.5 ± 3.3 | 59.9 ± 3.3 | 62.4 ± 3.4 | 63.5 ± 2.2 | 53.5 ± 2.8 | 63.0 ± 3.3 | 65.6 ± 2.3 | 65.8 ± 3.2 | 61.9 ± 3.9 | **72.3 ± 2.1** |
+| **`both`** | 57.5 ± 4.1 | 58.9 ± 3.3 | 59.5 ± 3.1 | 62.8 ± 3.6 | 61.1 ± 1.2 | 51.2 ± 4.5 | 53.1 ± 1.7 | 55.7 ± 3.0 | 60.4 ± 3.2 | 59.0 ± 3.1 | **72.0 ± 1.3** |
+
+
+12.1. Experiência 3 (linhas — Representação)
+--------------------------------------------------------------------------------
+- **Vencedora absoluta: `learned / LDA / d=3`** com **Macro-F1 = 72.29% ± 2.07%** (Acurácia = **77.82% ± 1.43%**).
+- Comparação das três linhas na sua melhor célula: **`learned` (72.29%)** > **`both` (72.00% ± 1.28%)** >> **`engineered` (60.14% ± 1.84%)**.
+- Os embeddings pré-treinados oficiais (PANNs CNN14 + MiniLM chunks + ResNet-50) superam as features *engineered* + metadados limpos em **+12.15 pp**!
+- Comparando `learned` vs `both`: a diferença é de apenas `+0.29 pp` (Nadeau-Bengio $t = 0.365, p = 0.733$; probabilidade Bayesiana ROPE de equivalência = **69.7%**). Acrescentar 326 dimensões *engineered* e metadados de catálogo não traz ganho mensurável sobre os embeddings puros — e eliminar metadados de catálogo confere ainda uma vantagem decisiva para a aplicação da Secção 16 (zero degradação em músicas novas sem registo na AllMusic!).
+
+
+12.2. Experiência 4 (colunas — Tratamento e dimensão)
+--------------------------------------------------------------------------------
+- **LDA (`d=3`) vence de forma inequívoca em TODAS as três representações** (`60.14%`, `72.29%`, `72.00%`).
+- Em `learned`: **LDA (`72.29%`, `d=3`)** > **PCA (`65.79%`, `d=20`)** > **Seleção por filtro (`63.50%`, `d=40`)**.
+- O ganho de LDA (`72.29%`) sobre o segundo melhor tratamento (`PCA d=20`, `65.79%`) é de **`+6.50 pp`** e é **estatisticamente significativo mesmo sob o teste $t$ corrigido conservador de Nadeau-Bengio** ($t = 3.027, p = 0.0389$, IC 95% `[+0.54 pp, +12.47 pp]`; probabilidade Bayesiana ROPE de superioridade = **96.9%**).
+- **Ligação a 11.5:** confirma-se empiricamente que nos embeddings pré-treinados, a projeção em subespaço (PCA `+2.29 pp` e LDA `+8.79 pp`) supera claramente a seleção de coordenadas individuais, porque o sinal emocional reside em direções combinadas e não em eixos individuais.
+
+
+12.3. Efeito da dimensão `d`
+--------------------------------------------------------------------------------
+Em `selected` e `pca`, o desempenho cresce rapidamente de `d=3` até `d=10..20` (em `learned/pca`: `53.5% → 63.0% → 65.6% → 65.8%`) e depois estabiliza ou degrada em `d=40` (`61.9%`), refletindo o compromisso entre informação retida e concentração de distâncias do kNN (11.6). A LDA contorna este dilema concentrando toda a separação entre os 4 quadrantes em apenas `d=3` eixos discriminantes ortogonais no espaço branqueado pela covariância intra-classe.
+
+
+12.4. Junção de blocos de tamanhos desiguais (`both / PCA / d=20`)
+--------------------------------------------------------------------------------
+Resultados em `outputs/section12_join_block_shares.csv` e `outputs/section12_join_comparison.csv`:
+- **Sem pesos por bloco:** `cover_learned` (2048D) captura **56.48%** da variância da PCA e `audio_learned` (2048D) **29.91%**, enquanto todos os blocos *engineered* juntos recebem menos de 4.5%. Contudo, alcança **Macro-F1 = 64.42% ± 3.33%**.
+- **Com pesos $1/\sqrt{d_{\text{bloco}}}$ por sub-bloco:** equalizar a variância total dos 8 sub-blocos transfere **28.52%** da variância da PCA para `meta_num` (apenas 4 colunas!) e **24.21%** para `cover_eng` (19 colunas de sinal fraco), comprimindo `audio_learned` (o bloco mais informativo!) para apenas **1.78%** — fazendo o Macro-F1 cair para **60.37% ± 3.23%** (`-4.05 pp`).
+- **Lição:** concatenar blocos de dimensões muito díspares sem ponderação deixa blocos grandes ruidosos (`cover_learned`) dominar a PCA, mas equalizar cegamente a variância de blocos pequenos de baixo sinal (`meta_num`, `cover_eng`) prejudica ainda mais; a LDA com *shrinkage* resolve naturalmente o problema porque pondera cada direção pela razão variância entre-classes / intra-classes (atingindo `72.00%` em `both` e `72.29%` em `learned`).
+
+
+12.5. Comparação de distâncias (Euclidiana vs Manhattan vs Cosseno)
+--------------------------------------------------------------------------------
+Resultados em `outputs/section12_metric_forced.csv` (forçando cada métrica na melhor célula de cada representação):
+- **`engineered / LDA / d=3`:** Manhattan **60.80% ± 1.79%** > Euclidiana `60.29% ± 1.82%` > Cosseno `58.89% ± 1.63%`.
+- **`learned / LDA / d=3`:** **Euclidiana 72.33% ± 2.12%** > Cosseno `71.76% ± 1.75%` > Manhattan `71.61% ± 1.24%`.
+- **`both / LDA / d=3`:** **Euclidiana 72.64% ± 0.87%** > Manhattan `72.14% ± 1.30%` > Cosseno `71.28% ± 2.27%`.
+- **Explicação geométrica:** no espaço nativo de embeddings de alta dimensão, o cosseno ajuda por ignorar norma; porém, após a LDA projetar os dados num espaço discriminante compacto de 3 dimensões onde a covariância intra-classe já está branqueada ($S_W = I_3$), a distância Euclidiana corresponde exatamente à distância de Mahalanobis discriminante e supera o cosseno (que perde a distância à origem no plano Valência-Arousal!).
+
+
+12.6. Ablação por domínio isolado (na célula vencedora `learned / LDA / d=3`)
+--------------------------------------------------------------------------------
+Resultados em `outputs/section12_per_domain.csv`:
+- **Multimodal completo (`audio + lyrics + cover`):** **72.29% ± 2.07%**
+- **Áudio isolado (`PANNs CNN14`):** **67.53% ± 2.31%** (`-4.76 pp` face à fusão)
+- **Letras isoladas (`MiniLM chunks`):** **61.05% ± 3.75%** (`-11.24 pp`)
+- **Capas isoladas (`ResNet-50 V2`):** **38.67% ± 4.65%** (`-33.62 pp`, ainda assim muito acima do classificador maioritário `14.20%` e do baseline numérico `29.51%`)
+- A fusão multimodal supera claramente a melhor modalidade isolada (áudio) em **+4.76 pp**, demonstrando complementaridade real entre áudio (dominante em Arousal) e letras (fundamentais em Valência).
+
+
+12.7. Custo computacional vs pontuação
+--------------------------------------------------------------------------------
+Resultados em `outputs/section12_cost.csv` e painel direito de `outputs/section12_grid.png`:
+- Dentro de uma tolerância de 1 desvio-padrão da melhor célula (`72.29% - 2.07% = 70.22%`), **apenas `learned / LDA / d=3` (`72.29%`) e `both / LDA / d=3` (`72.00%`) cumprem o critério** — sendo `learned / LDA / d=3` simultaneamente a mais precisa e a mais barata das duas (além de exigir ~0.5 s por ajuste com a fatorização exata de Woodbury-Lanczos implementada em `SafeLDA`).
+- A célula levada para a Secção 13 é **`learned / LDA / d=3` (`72.29% ± 2.07%`)**.
+
+
+--------------------------------------------------------------------------------
+13. BALANCEAMENTO DE CLASSES (EXPERIÊNCIA 5)
+--------------------------------------------------------------------------------
+Executado em `tarefa_13_balanceamento()` sobre a célula vencedora `learned / LDA / d=3` (`outputs/section13_conditions.csv`, `outputs/section13_per_class.csv`, `outputs/section13_exp5.json`, `outputs/section13_smote_2d.png`, `outputs/section13_wrong_place.csv`).
+
+13.1. Quatro condições comparadas (Artist-Disjoint Nested CV)
+--------------------------------------------------------------------------------
+| Condição | Macro-F1 ± dp | Acurácia | Δ vs Untreated | Recall Q1 | Recall Q2 | Recall Q3 | Recall Q4 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **`untreated` (sem remédio)** | **72.29% ± 2.07%** | **77.82%** | `0.00 pp` | 86.67% | 83.68% | 74.87% | 46.14% |
+| `smote` (dentro da dobra, `k=5`) | 72.11% ± 1.32% | 76.82% | `-0.18 pp` | 85.00% | 88.18% | 71.39% | 50.59% |
+| `balanced_vote` (voto inverso à frequência) | 71.10% ± 1.54% | 76.05% | `-1.19 pp` | 84.44% | 86.36% | 71.10% | 48.37% |
+| `ceiling` (restauro de 892 reais Q2/Q4 de `merge_original/` só no treino) | 71.88% ± 3.21% | 74.84% | `-0.41 pp` | 81.67% | **94.55%** | 63.00% | **68.69%** |
+
+- Testes emparelhados de Nadeau-Bengio face a `untreated`: `smote` ($t = -0.14, p = 0.898$, ROPE equivalência `51.6%`), `balanced_vote` ($t = -1.34, p = 0.253$).
+- **Leitura crítica do `ceiling` (`71.88%`):** restaurar 505 músicas reais de Q2 e 387 reais de Q4 exclusivamente nas dobras de treino dispara o recall das classes minoritárias (**Q2: `83.68% → 94.55%`**, **Q4: `46.14% → 68.69%`, +22.55 pp!**), mas **não aumenta o Macro-F1 global** porque altera a probabilidade *a priori* de treino (~26% Q4) face à partição de validação/teste que permanece desequilibrada (9.8% Q4), fazendo o modelo sobre-prever Q4 à custa de Q3 (o recall de Q3 cai de `74.87%` para `63.00%`, baixando a precisão de Q4). O mesmo fenómeno explica porque tanto SMOTE (`-0.18 pp`) como `balanced_vote` (`-1.19 pp`) ganham +2 a +4.5 pp de recall em Q2/Q4 mas perdem precisão equivalente em Q3.
+
+
+13.2. Análise por classe: Q2 vs Q4 (raridade vs sobreposição)
+--------------------------------------------------------------------------------
+Embora Q2 (`n_treino = 111`) e Q4 (`n_treino = 89`) sejam ambas minoritárias com tamanhos comparáveis, o seu comportamento é radicalmente oposto:
+- **Q2** já atinge **83.68% de recall mesmo sem qualquer balanceamento** (`untreated`), subindo para `88.18%` com SMOTE e `94.55%` no teto — porque músicas de alta excitação e baixa valência (metal, punk, rock agressivo) ocupam uma região acusticamente muito bem separada no espaço PANNs+LDA.
+- **Q4** atinge apenas **46.14% de recall** sem tratamento, sendo **35.96% das suas músicas confundidas com Q3** (ambos os quadrantes têm baixa excitação — baladas, jazz suave, folk — diferindo apenas na valência positiva vs melancólica). Mesmo restaurando **387 músicas reais de Q4** (`ceiling`), o recall de Q4 fica em `68.69%` (26 pp abaixo de Q2). Isto prova empiricamente que **a dificuldade de Q4 resulta primariamente da sobreposição intrínseca de classes com Q3, e não apenas da escassez de exemplos**.
+
+
+13.3. Geometria do SMOTE e vizinhos sintéticos
+--------------------------------------------------------------------------------
+Na dobra 1 (`outputs/section13_smote_neighbours.csv`, `outputs/section13_smote_2d.png`), o SMOTE sintetiza 199 pontos de Q2 e 217 de Q4 por interpolação linear no espaço 3D da LDA. Para as músicas de validação, **49.1%** dos 5 vizinhos mais próximos de Q2 e **37.8%** dos de Q4 passam a ser pontos sintéticos (vs apenas `6.9%` em Q1). Como Q4 se sobrepõe fortemente a Q3 no plano da LDA, interpolar linearmente entre músicas de Q4 gera pontos sintéticos que invadem a região fronteiriça de Q3, aumentando falsos positivos de Q4.
+
+
+13.4. SMOTE aplicado no sítio errado (antes da divisão CV)
+--------------------------------------------------------------------------------
+Resultados em `outputs/section13_wrong_place.csv`:
+- **SMOTE dentro da dobra de treino (CORRETO):** Macro-F1 = **72.11% ± 1.32%** (inflação = `0.00 pp`).
+- **LDA + SMOTE antes de CV Artist-Disjoint (sintéticas avaliadas):** Macro-F1 = **99.86% ± 0.28%** (**inflação artificial de `+27.75 pp`**!).
+- **LDA + SMOTE antes de CV Estratificado (só reais avaliadas):** Macro-F1 = **100.00% ± 0.00%** (**inflação de `+27.89 pp`**!).
+- **LDA + SMOTE antes de CV Estratificado (todas avaliadas):** Macro-F1 = **100.00% ± 0.00%** (**inflação de `+27.89 pp`**!).
+Esta experiência demonstra de forma dramática como aplicar transformações supervisionadas ou reamostragem *antes* da divisão em dobras fabrica uma ilusão de classificação quase perfeita (`~100%`) completamente destruída em dados novos.
+
+**Decisão para a Secção 14:** mantém-se **`untreated`** (sem reamostragem nem reponderação), por obter o maior Macro-F1 em validação (`72.29%`), menor distorção de calibração das probabilidades face à prevalência real do problema e máxima simplicidade.
+
+
+--------------------------------------------------------------------------------
+14. MODELO FINAL E AVALIAÇÃO ÚNICA NO CONJUNTO DE TESTE
+--------------------------------------------------------------------------------
+
+14.1. Tabela unificada das cinco experiências
+--------------------------------------------------------------------------------
+Resumo completo gravado em `outputs/section14_five_experiments.csv` e `outputs/section14_five_experiments_chart.png`:
+
+| Exp. | Condição A (referência) | Condição B (avaliada) | Score A (CV F1) | Score B (CV F1) | Diferença | Hiperparâmetros (5 dobras) | Mantida |
+|---|---|---|---:|---:|---:|---|---|
+| **E1 (Protocolo)** | 5-fold Stratified | 5-fold Artist-Disjoint | 31.26% | 29.51% | `-1.74 pp` | `k=(1,1,1,1,11)` | **B (Artist-Disjoint — cold-start)** |
+| **E2 (Pré-proc.)** | Raw (Artist-Disjoint) | Cleaned + Imputed + RobustScaler | 29.51% | 37.31% | **`+7.79 pp`** | `k=(11,7,11,7,13)` | **B (Limpeza + Imputação + Escala)** |
+| **E3 (Represent.)** | `both (lda, d=3)` | `learned (lda, d=3)` | 72.00% | **72.29%** | `+0.29 pp` (`+12.15 pp` vs `engineered`) | `k=1,man,unif; 9,euc,dist; 3,man,unif; 15,man,dist; 5,euc,unif` | **B (`learned` — puro conteúdo)** |
+| **E4 (Tratamento)** | `pca (learned, d=20)` | `lda (learned, d=3)` | 65.79% | **72.29%** | **`+6.50 pp`** ($p=0.039$) | `k=1,man,unif; 9,euc,dist; 3,man,unif; 15,man,dist; 5,euc,unif` | **B (`lda, d=3`)** |
+| **E5 (Balanceam.)** | `untreated` | `smote` (`72.11%`) / `balanced_vote` (`71.10%`) / `ceiling` (`71.88%`) | **72.29%** | 72.11% | `-0.18 pp` | `k=1,man,unif; 9,euc,dist; 3,man,unif; 15,man,dist; 5,euc,unif` | **A (`untreated`)** |
+
+
+14.2. Pipeline final e avaliação única no conjunto de teste
+--------------------------------------------------------------------------------
+Os hiperparâmetros finais foram selecionados por 5-fold Artist-Disjoint CV sobre as 906 músicas limpas de treino (sem tocar no teste):
+- **Pipeline final:** Embeddings oficiais congelados (`PANNs CNN14 2048D` + `all-MiniLM-L6-v2 chunks 384D` + `ResNet-50 IMAGENET1K_V2 2048D` = `4480D`) → `PreparadorMultimodal` (mediana por bloco + z-score + peso $1/\sqrt{d_b}$) → `SafeLDA (d=3, Ledoit-Wolf shrinkage)` → `kNN (k=15, metric="euclidean", weights="distance", untreated)`.
+- Reajustada uma única vez nas **906** músicas limpas de treino e avaliada uma única vez nas **409** músicas congeladas de teste (`outputs/section14_test_results.json`, `outputs/section14_test_predictions.csv`, `outputs/section14_final_model.joblib`).
+
+
+14.3. Pontuação no teste e intervalos de confiança a 95%
+--------------------------------------------------------------------------------
+- **Macro-F1 no teste:** **75.48%** — IC 95% bootstrap percentil (2000 reamostragens): **`[70.77%, 79.85%]`**.
+- **Acurácia no teste:** **81.91%** (`335/409`) — IC 95% Wilson: **`[77.88%, 85.34%]`** (bootstrap: `[78.00%, 85.57%]`).
+
+
+14.4. Comparação com validação e decomposição artistas vistos vs inéditos
+--------------------------------------------------------------------------------
+- **Desvio Teste − Validação Artist-Disjoint:** `75.48% − 72.29%` = **`+3.19 pp`** (dentro do IC 95% bootstrap `[70.77%, 79.85%]`, que contém integralmente o score de validação `72.29%`).
+- **Confirmação exata da previsão da Secção 8.3:** decompondo as 409 músicas do teste segundo a presença do artista canónico no treino:
+  * **223 músicas (54.5%) de artistas VISTOS no treino:** Macro-F1 = **80.49%**, Acurácia = **85.20%**.
+  * **186 músicas (45.5%) de artistas INÉDITOS (*cold-start*):** Macro-F1 = **69.09%**, Acurácia = **77.96%**.
+- O ganho de `+11.40 pp` entre artistas vistos (`80.49%`) e inéditos (`69.09%`) explica na perfeição por que o conjunto de teste superou ligeiramente a estimativa Artist-Disjoint (`72.29%`), e confirma que a aplicação em produção (perante artistas novos) deverá operar em torno de **~69–72% de Macro-F1** (`~78%` de acurácia).
+
+
+14.5. Matriz de confusão e métricas por classe (n = 409)
+--------------------------------------------------------------------------------
+Matriz de confusão gravada em `outputs/section14_confusion_matrix.png` e métricas em `outputs/section14_per_class_test.csv`:
+
+| Real \ Previsto | Q1 | Q2 | Q3 | Q4 | Suporte | Precisão [Wilson 95%] | Recall [Wilson 95%] | F1 [Bootstrap 95%] |
+|---|---:|---:|---:|---:|---:|---|---|---|
+| **Q1** | **145** | 3 | 8 | 3 | 159 | **89.51%** `[83.8, 93.3]` | **91.19%** `[85.8, 94.7]` | **90.34%** `[86.8, 93.5]` |
+| **Q2** | 2 | **49** | 4 | 1 | 56 | **92.45%** `[82.1, 97.0]` | **87.50%** `[76.4, 93.8]` | **89.91%** `[83.2, 95.2]` |
+| **Q3** | 10 | 1 | **125** | 17 | 153 | **79.62%** `[72.6, 85.2]` | **81.70%** `[74.8, 87.0]` | **80.65%** `[75.2, 85.3]` |
+| **Q4** | 5 | 0 | 20 | **16** | 41 | **43.24%** `[28.7, 59.1]` | **39.02%** `[25.7, 54.3]` | **41.03%** `[27.2, 55.1]` |
+
+- **Par de classes mais confundido (soma nas duas direções $M_{ij} + M_{ji}$):** **`Q3 ↔ Q4` com 37 erros** (20 músicas Q4 previstas como Q3 + 17 músicas Q3 previstas como Q4), representando **50.0% de todos os 74 erros** do modelo! O segundo par mais confundido é `Q1 ↔ Q3` (18 erros), enquanto os quadrantes opostos `Q2 ↔ Q4` têm apenas **1** erro em 409 músicas.
+
+
+14.6. Comparação com baselines e curva Macro-F1 vs `k`
+--------------------------------------------------------------------------------
+- **Baseline maioritário (`Q1`) no teste:** Acurácia = `38.88%`, Macro-F1 = `14.00%`.
+- **Baseline da Secção 7 (`raw` numérico, `k=1` escolhido na CV) no teste:** Acurácia = `40.59%`, Macro-F1 = **`30.96%`**.
+- **Modelo final no teste:** Acurácia = **`81.91%`** (`+41.32 pp`), Macro-F1 = **`75.48%`** (**`+44.52 pp`** face à Secção 7; **`+61.48 pp`** face ao maioritário).
+- **Teste de McNemar emparelhado nas 409 músicas de teste:** o modelo final acerta **195** músicas onde a Secção 7 erra, contra apenas **26** onde a Secção 7 acerta e o final erra — **$\chi^2 = 127.71$, $p = 1.30 \times 10^{-29}$** (superioridade estatística esmagadora).
+- A curva **Macro-F1 em função de `k`** (em CV Artist-Disjoint de treino, `outputs/section14_score_vs_k.png`) mostra a pipeline final consistentemente acima de `70%` em toda a gama `k = 5..31` (pico suave em `k = 15`), contrastando com o baseline da Secção 7 em torno de `25–30%`.
+
+
+14.7. Limite de precisão estatística na classe Q4 (n = 41)
+--------------------------------------------------------------------------------
+Com apenas **41 músicas de Q4** na partição de teste, o intervalo de confiança de Wilson a 95% para o recall de Q4 estende-se de **`25.66%` a `54.27%`** — uma amplitude de **28.6 pontos percentuais** (e o IC bootstrap do F1 de Q4 vai de `27.16%` a `55.07%`). Cada única música classificada de forma diferente desloca o recall de Q4 em `2.44 pp`. Por conseguinte, qualquer diferença de poucos pontos percentuais em Q4 no teste é indistinguível de ruído amostral e nunca justificaria voltar atrás para reajustar decisões.
+
+
+--------------------------------------------------------------------------------
+15. INTERPRETAÇÃO DO MODELO FINAL (INTERPRETATION)
+--------------------------------------------------------------------------------
+
+15.1. Importância por permutação agrupada (agnóstica ao modelo) e direção dos efeitos
+--------------------------------------------------------------------------------
+Aplicou-se importância por permutação **em bloco** (permutando conjuntamente todas as colunas de cada modalidade com a mesma ordem de linhas, em 30 repetições sobre o conjunto retido, para não quebrar a estrutura interna dos embeddings; `outputs/section15_block_permutation_importance.csv`, `outputs/section15_permutation_importance.png`, `outputs/section15_reduced_axes_va_direction.csv`):
+
+| Bloco / Modalidade | Dimensões | Queda média Macro-F1 (± dp) | Queda F1 Q1 | Queda F1 Q2 | Queda F1 Q3 | Queda F1 Q4 |
+|---|---:|---:|---:|---:|---:|---:|
+| **`audio_learned` (PANNs CNN14)** | 2048 | **`-40.30 pp` (± 2.36 pp)** | `-39.66 pp` | **`-71.61 pp`** | `-32.17 pp` | `-17.76 pp` |
+| **`lyrics_learned` (MiniLM chunks)** | 384 | **`-13.10 pp` (± 1.30 pp)** | `-10.45 pp` | `-9.78 pp` | `-11.01 pp` | **`-21.16 pp`** |
+| **`cover_learned` (ResNet-50 V2)** | 2048 | **`-2.30 pp` (± 1.81 pp)** | `-4.21 pp` | `-0.32 pp` | `-1.24 pp` | `-3.43 pp` |
+
+Descoberta central:
+- O **áudio** é o motor principal do classificador (`-40.30 pp`), sendo praticamente indispensável para distinguir Q2 (`-71.61 pp` ao permutar áudio!).
+- As **letras** contribuem decisivamente (`-13.10 pp`), e **o seu maior impacto individual ocorre precisamente em Q4 (`-21.16 pp` — superando o próprio áudio `-17.76 pp` em Q4!)**: separar músicas calmas positivas (Q4) de calmas negativas (Q3) depende fortemente da valência semântica das letras.
+- As **capas** acrescentam um contributo pequeno mas positivo (`-2.30 pp`, concentrado em Q1 e Q4).
+- **Direção dos efeitos nos eixos da LDA (correlação com `Valence` e `Arousal` no treino):**
+  * **`LDA_1`:** eixo de **+Arousal** (Spearman $\rho = +0.714$, Pearson $r = +0.479$)
+  * **`LDA_2`:** eixo de **−Valence** (Pearson $r = -0.859$, Spearman $\rho = -0.754$)
+  * **`LDA_3`:** eixo secundário de **−Valence** ($r = -0.315, \rho = -0.366$)
+  Sem nunca receber `Valence` nem `Arousal`, a LDA reconstruiu diretamente o plano circumplexo de Russell a partir de áudio, letras e capas!
+
+
+15.2. Explicações locais nativas do kNN (2 corretas e 2 incorretas)
+--------------------------------------------------------------------------------
+A partir dos `k = 15` vizinhos mais próximos no espaço 3D da LDA (`outputs/section15_knn_explanations.csv`):
+
+1. **Correta #1 — `MT0030214520` (*Gorilla Biscuits — "Forgotten"*, Real: `Q2`, Previsto: `Q2`, 15/15 votos `Q2`, conf. 100%):** os vizinhos mais próximos são *10,000 Things* (`d=0.51`, Q2), *AC/DC — "Show Down in Flames"* (`d=1.01`, Q2), *Babes in Toyland* (`d=1.24`, Q2), *Donae'o* (`d=1.25`, Q2) e *New Model Army* (`d=1.47`, Q2) — um aglomerado coeso de punk/hardcore/rock enérgico e agressivo.
+2. **Correta #2 — `MT0000092637` (*Ella Fitzgerald — "Cryin' Mood"*, Real: `Q3`, Previsto: `Q3`, 15/15 votos `Q3`, conf. 100%):** rodeada por *Johnny Winter — "Early in the Morning"* (`d=0.70`, Q3), *Love as Laughter* (`d=0.81`, Q3), *Liz Phair — "Divorce Song"* (`d=0.88`, Q3), *The Everly Brothers — "So Lonely"* (`d=0.89`, Q3) e *Billie's Blues* (`d=0.93`, Q3) — baladas e blues lentos de temática melancólica.
+3. **Incorreta #1 — `MT0000638634` (*Lenny Kravitz — "Heaven Help"*, Real: `Q4`, Previsto: `Q3`, 15/15 votos `Q3`, conf. 100%):** os vizinhos imediatos são *Inner Circle — "You've Lost That Lovin' Feelin'"* (`d=0.48`, Q3), *Barrington Levy* (`d=0.49`, Q3), *Love as Laughter* (`d=0.55`, Q3), *Guitar Slim — "Quicksand"* (`d=0.57`, Q3) e *The Everly Brothers — "So Lonely"* (`d=0.76`, Q3). Trata-se de uma balada soul lenta com letra suplicante (*"Heaven help the fool..."*), cujo registo acústico e tonalidade emotiva a colocam no centro da região Q3.
+4. **Incorreta #2 — `MT0000091781` (*Marianne Faithfull — "Love in the Afternoon"*, Real: `Q3`, Previsto: `Q4`, 15/15 votos `Q4`, conf. 100%):** os vizinhos mais próximos são *Edie Brickell — "Picture Perfect Morning"* (`d=1.34`, Q4), *Shirley Bassey — "Let's Fall in Love"* (`d=1.73`, Q4), *Jim Brickman — "Looking Back"* (`d=2.05`, Q4) e *Stan Getz — "My Old Flame"* (`d=2.30`, Q4). O arranjo suave e o léxico romântico (*"Love in the Afternoon"*) deslocam a faixa para a vizinhança calma-positiva de Q4 — ilustrando fisicamente o erro dominante `Q3 ↔ Q4`.
+
+
+15.3. Auditoria de fuga face à Secção 3
+--------------------------------------------------------------------------------
+A auditoria automática em `outputs/section15_interpretation.json` confirma **`leakage_audit_columns_found = []` (`leakage_free = True`)**: o modelo final não utiliza absolutamente nenhuma coluna de fuga (`Moods`, `MoodsAll`, `Relevance`, `Themes`, `Genres`, `Styles`, `Artist`, `SampleURL`, `Valence`, `Arousal`). Todo o poder preditivo (`75.48%` Macro-F1, `81.91%` Acurácia) provém exclusivamente do conteúdo da música (áudio, letra e capa).
+
+
+--------------------------------------------------------------------------------
+16. DEPLOYMENT E VERIFICAÇÃO NA APLICAÇÃO (`base_app/`)
+--------------------------------------------------------------------------------
+
+16.1. Pipeline serializada e arquitetura de deployment
+--------------------------------------------------------------------------------
+A pipeline final foi integrada em `base_app/student_pipeline.py` (com os extratores oficiais empacotados em `base_app/ecac_extractors/`, dependências em `base_app/requirements.txt` e interface Streamlit em `base_app/app.py` e `base_app/contract.py`).
+- `python student_pipeline.py` lê exclusivamente `metadata.csv`, `test_songs.csv` e as pastas de media (nunca `truth/`, `merge_original/` nem `av_values.csv`), exclui as 409 músicas de teste, duplicados exatos e os 8 duplicados de treino da Secção 4.1 (`906` músicas limpas), extrai os embeddings com cache por SHA-256 (`cached_vector`), ajusta `BlockPreprocessor → ShrinkageLDA(d=3) → DistanceWeightedKNN(k=15, euclidean, distance)` e grava `base_app/model.joblib` (**396 KB**, 100% autocontido).
+- `predict(metadata, audio_path, lyrics_path, cover_path)` nunca ajusta o modelo; apenas carrega `model.joblib` e pontua a música devolvendo `{"quadrant": ..., "probabilities": {"Q1": ..., "Q2": ..., "Q3": ..., "Q4": ...}}`.
+
+
+16.2–16.3. Verificação de paridade exata em 10 músicas do conjunto de teste
+--------------------------------------------------------------------------------
+Foram submetidas 10 músicas do conjunto de teste (cobrindo os 4 quadrantes) diretamente à função `contract.predict()` da aplicação (`tarefa_16_deployment`, `outputs/section16_parity_10_songs.csv`, `outputs/section16_deployment.json`), executando extração ao vivo a partir dos ficheiros `.mp3`, `.txt` e `.jpg` brutos e comparando contra a previsão offline de `leitura.py`:
+
+| `Audio_Song` | Artista — Título | Real | Offline | App | Conf. Offline | Conf. App | Máx `|Δ prob|` | Idêntico |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| `MT0009005900` | Merle Haggard — *I Made the Prison Band* | Q1 | Q3 | Q3 | 1.0000 | 1.0000 | `0.00e+00` | **Sim** |
+| `A153-130` | Irene Cara — *What a Feeling* | Q1 | Q1 | Q1 | 1.0000 | 1.0000 | `0.00e+00` | **Sim** |
+| `MT0008891523` | Bee Gees — *Too Much Heaven* | Q1 | Q1 | Q1 | 0.7357 | 0.7357 | `1.00e-08` | **Sim** |
+| `MT0030214520` | Gorilla Biscuits — *Forgotten* | Q2 | Q2 | Q2 | 1.0000 | 1.0000 | `0.00e+00` | **Sim** |
+| `MT0014953592` | DMX — *Life Be My Song* | Q2 | Q2 | Q2 | 1.0000 | 1.0000 | `0.00e+00` | **Sim** |
+| `MT0009263768` | George Strait — *Four Down and Twelve Across* | Q3 | Q1 | Q1 | 0.6979 | 0.6979 | `0.00e+00` | **Sim** |
+| `MT0000092637` | Ella Fitzgerald — *Cryin' Mood* | Q3 | Q3 | Q3 | 1.0000 | 1.0000 | `0.00e+00` | **Sim** |
+| `MT0004400843` | The Cure — *Want* | Q3 | Q1 | Q1 | 0.7963 | 0.7963 | `0.00e+00` | **Sim** |
+| `MT0000638634` | Lenny Kravitz — *Heaven Help* | Q4 | Q3 | Q3 | 1.0000 | 1.0000 | `0.00e+00` | **Sim** |
+| `MT0001638394` | Natalie Cole — *His Eyes, Her Eyes* | Q4 | Q3 | Q3 | 0.5971 | 0.5971 | `5.90e-08` | **Sim** |
+
+**Resultado:** **10/10 previsões 100% idênticas** em quadrante e probabilidades (diferença máxima `5.90 × 10^-8`, precisão numérica `float32`).
+
+
+16.4. Desempenho realista perante uma música nova fora do catálogo AllMusic
+--------------------------------------------------------------------------------
+Como o modelo final usa **exclusivamente embeddings de conteúdo** (áudio PANNs CNN14 + letras MiniLM chunks + capa ResNet-50) e **zero metadados de catálogo**, uma música nova lançada hoje — sem entrada na AllMusic, sem géneros/estilos catalogados e de um artista inédito — **não sofre qualquer quebra por ausência de metadados**. A sua taxa de acerto esperada corresponde diretamente à estimativa *cold-start* medida em artistas inéditos: **~69–72% de Macro-F1** e **~78% de acurácia** (com elevada fiabilidade em Q1/Q2/Q3 e maior incerteza na fronteira calma `Q3 ↔ Q4`).
+
+
+16.5. Robustez a ficheiros e campos em falta na aplicação
+--------------------------------------------------------------------------------
+Foram validados três cenários de entrada incompleta em `contract.predict()` (`outputs/section16_deployment.json`):
+- **Apenas áudio + letra (sem metadados nem capa):** devolve previsão limpa e confiante (`Q1` com `94.8%`, `Q3` `5.2%`), imputando o bloco da capa com as medianas de treino.
+- **Apenas metadados parciais (`Duration`, `ActualYear`) sem ficheiros de media** ou **entrada totalmente vazia (`{}` + `None, None, None`):** devolve probabilidades válidas sem erro (`Q1: 46.4%, Q3: 46.2%, Q4: 7.4%, Q2: 0.0%`), refletindo a vizinhança do centroide de treino.
+- Em qualquer cenário, a interface Streamlit (`base_app/app.py`) apresenta explicitamente no recibo quais os ficheiros e campos fornecidos e quais estiveram ausentes, nunca expondo a coluna `Quadrant` no menu de exemplos (`load_examples`: 1348 linhas, `Quadrant` ausente).

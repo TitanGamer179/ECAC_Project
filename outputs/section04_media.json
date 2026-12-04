@@ -1,0 +1,77 @@
+{
+  "capas_presentes": 1214,
+  "capas_em_falta": 109,
+  "capas_modos": {
+    "RGB": 1214
+  },
+  "grupos_capas_repetidas": 84,
+  "ficheiros_capas_repetidas": 191,
+  "grupos_capas_cruzam_fronteira_teste": 31,
+  "musicas_teste_com_capa_identica_no_treino": 35,
+  "audio_inspecionados": 1323,
+  "audio_sample_rates": {
+    "32000": 948,
+    "22050": 269,
+    "44100": 106
+  },
+  "audio_canais": {
+    "2": 1321,
+    "1": 2
+  },
+  "audio_duracao_min_med_max": [
+    26.149,
+    30.06,
+    30.48
+  ],
+  "audio_fora_30s": 12,
+  "audio_fora_30s_exemplos": [
+    {
+      "Audio_Song": "A143-72",
+      "duration_s": 27.167,
+      "sr": 22050,
+      "rms": 0.1070126742124557
+    },
+    {
+      "Audio_Song": "MT0028615001",
+      "duration_s": 27.144,
+      "sr": 32000,
+      "rms": 0.297217309474945
+    },
+    {
+      "Audio_Song": "MT0026682960",
+      "duration_s": 26.149,
+      "sr": 22050,
+      "rms": 0.1291716396808624
+    },
+    {
+      "Audio_Song": "MT0015511866",
+      "duration_s": 26.149,
+      "sr": 22050,
+      "rms": 0.269072413444519
+    },
+    {
+      "Audio_Song": "MT0029166572",
+      "duration_s": 27.18,
+      "sr": 32000,
+      "rms": 0.194773256778717
+    },
+    {
+      "Audio_Song": "MT0015005100",
+      "duration_s": 27.141,
+      "sr": 22050,
+      "rms": 0.077267862856388
+    },
+    {
+      "Audio_Song": "MT0013305827",
+      "duration_s": 27.167,
+      "sr": 22050,
+      "rms": 0.1098944023251533
+    },
+    {
+      "Audio_Song": "MT0000171852",
+      "duration_s": 27.167,
+      "sr": 22050,
+      "rms": 0.0918202623724937
+    }
+  ]
+}

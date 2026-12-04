@@ -1,0 +1,8 @@
+coluna,n_obs,z_gt3,mad_gt3.5,tukey_1.5iqr,acordo_todos3
+Duration_bruto,730,35,55,162,35
+Duration_limpo,642,8,11,28,8
+log_Duration_limpo,642,9,9,14,9
+Relevance,757,33,70,94,33
+ActualYear_limpo,637,1,28,4,1
+Year_yr,799,0,34,28,0
+LowestYear_yr,599,0,9,9,0

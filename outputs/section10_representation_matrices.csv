@@ -1,8 +1,8 @@
 domain,family,dimension,rows_with_nan,cost
-audio,engineered,71,0.0,"librosa, 30 s excerpt @22.05 kHz; slowest step (CQT-free, ~1 s/song)"
-lyrics,engineered,15,0.0,regex + lexicon scan; seconds in total
-cover,engineered,19,0.08238851095993953,PIL/skimage on 224x224; seconds per hundred covers
-metadata,numeric + tag TF-IDF,286,0.9962207105064248,negligible; vocabularies fitted on train rows only
-audio,learned,768,0.0,"wav2vec2-base-960h on CPU, 10 s crop"
-lyrics,learned,384,0.0,"all-MiniLM-L6-v2, CPU"
-cover,learned,512,0.08238851095993953,"ResNet18 ImageNet, CPU"
+audio,engineered,71,0.0,librosa 30s @22.05 kHz (stateless)
+lyrics,engineered,15,0.0,"regex + lexico fixo (<1s total, stateless)"
+cover,engineered,19,0.0824,"PIL/skimage 224x224 (~6s total, stateless)"
+metadata,numeric + multi-hot (in-fold),221,0.6538,"4 num limpas + multi-hot in-fold (Genres~30, Styles~187)"
+audio,learned (PANNs CNN14),2048,0.0,PANNs CNN14 32kHz 3x10s (615.5s)
+lyrics,learned (MiniLM chunks),384,0.0,all-MiniLM-L6-v2 chunks (53.2s)
+cover,learned (ResNet-50 V2),2048,0.0824,ResNet-50 IMAGENET1K_V2 (52.9s)

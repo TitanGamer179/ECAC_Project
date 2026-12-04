@@ -1,0 +1,110 @@
+{
+  "steps": [
+    {
+      "step": "raw",
+      "accuracy": 0.38734762505254305,
+      "accuracy_std": 0.024944544078222063,
+      "macro_f1": 0.2951466847758076,
+      "macro_f1_std": 0.02206656775571238,
+      "difference": null,
+      "chosen_hyperparameters": "[(1, 'manhattan', 'uniform'), (1, 'euclidean', 'uniform'), (1, 'euclidean', 'uniform'), (1, 'euclidean', 'uniform'), (11, 'euclidean', 'distance')]"
+    },
+    {
+      "step": "cleaned",
+      "accuracy": 0.3620605913423593,
+      "accuracy_std": 0.03225056287313677,
+      "macro_f1": 0.28486048048663437,
+      "macro_f1_std": 0.024856804163508446,
+      "difference": -0.010286204289173206,
+      "chosen_hyperparameters": "[(3, 'euclidean', 'distance'), (1, 'manhattan', 'uniform'), (1, 'manhattan', 'uniform'), (1, 'euclidean', 'uniform'), (3, 'manhattan', 'distance')]"
+    },
+    {
+      "step": "cleaned_imputed_per_column",
+      "accuracy": 0.36983789690972013,
+      "accuracy_std": 0.059390837037502454,
+      "macro_f1": 0.27489669480751344,
+      "macro_f1_std": 0.03684702090508995,
+      "difference": -0.009963785679120929,
+      "chosen_hyperparameters": "[(1, 'manhattan', 'uniform'), (3, 'manhattan', 'distance'), (3, 'manhattan', 'uniform'), (7, 'manhattan', 'distance'), (1, 'manhattan', 'uniform')]"
+    },
+    {
+      "step": "cleaned_imputed_StandardScaler",
+      "accuracy": 0.4249711614352498,
+      "accuracy_std": 0.03963583007970989,
+      "macro_f1": 0.32470234486046257,
+      "macro_f1_std": 0.02925602331505122,
+      "difference": 0.049805650052949124,
+      "chosen_hyperparameters": "[(1, 'euclidean', 'uniform'), (3, 'euclidean', 'distance'), (3, 'euclidean', 'distance'), (1, 'manhattan', 'uniform'), (3, 'manhattan', 'distance')]"
+    },
+    {
+      "step": "cleaned_imputed_RobustScaler",
+      "accuracy": 0.5088519215591039,
+      "accuracy_std": 0.02345575223648284,
+      "macro_f1": 0.37307152417284595,
+      "macro_f1_std": 0.018543388996466497,
+      "difference": 0.04836917931238338,
+      "chosen_hyperparameters": "[(11, 'manhattan', 'distance'), (7, 'manhattan', 'distance'), (11, 'manhattan', 'uniform'), (7, 'euclidean', 'distance'), (13, 'manhattan', 'distance')]"
+    },
+    {
+      "step": "cleaned_imputed_scaled_sem_Relevance",
+      "accuracy": 0.3940683625766499,
+      "accuracy_std": 0.040489961682168334,
+      "macro_f1": 0.2858234062048497,
+      "macro_f1_std": 0.022360036435758714,
+      "difference": -0.03887893865561287,
+      "chosen_hyperparameters": "[(3, 'euclidean', 'distance'), (5, 'manhattan', 'distance'), (3, 'euclidean', 'uniform'), (3, 'manhattan', 'distance'), (1, 'euclidean', 'uniform')]"
+    }
+  ],
+  "defect_families": [
+    {
+      "cleaning_family": "duplicates",
+      "accuracy": 0.39400157853196527,
+      "macro_f1": 0.3100525579092307,
+      "difference_from_raw": 0.01490587313342312,
+      "chosen_hyperparameters": "[(1, 'euclidean', 'uniform'), (1, 'manhattan', 'uniform'), (1, 'euclidean', 'uniform'), (7, 'euclidean', 'distance'), (1, 'euclidean', 'uniform')]"
+    },
+    {
+      "cleaning_family": "missing",
+      "accuracy": 0.3938449528613463,
+      "macro_f1": 0.2883564663259064,
+      "difference_from_raw": -0.006790218449901186,
+      "chosen_hyperparameters": "[(3, 'manhattan', 'uniform'), (3, 'euclidean', 'distance'), (1, 'euclidean', 'uniform'), (5, 'manhattan', 'distance'), (1, 'manhattan', 'uniform')]"
+    },
+    {
+      "cleaning_family": "errors",
+      "accuracy": 0.39386897255749714,
+      "macro_f1": 0.3087184665196678,
+      "difference_from_raw": 0.0135717817438602,
+      "chosen_hyperparameters": "[(1, 'euclidean', 'uniform'), (1, 'euclidean', 'uniform'), (3, 'manhattan', 'uniform'), (1, 'manhattan', 'uniform'), (1, 'euclidean', 'uniform')]"
+    },
+    {
+      "cleaning_family": "outliers",
+      "accuracy": 0.3993394583558518,
+      "macro_f1": 0.29218916164150144,
+      "difference_from_raw": -0.0029575231343061392,
+      "chosen_hyperparameters": "[(1, 'manhattan', 'uniform'), (7, 'manhattan', 'distance'), (1, 'euclidean', 'uniform'), (23, 'manhattan', 'distance'), (5, 'euclidean', 'uniform')]"
+    },
+    {
+      "cleaning_family": "media",
+      "accuracy": 0.38734762505254305,
+      "macro_f1": 0.2951466847758076,
+      "difference_from_raw": 0.0,
+      "chosen_hyperparameters": "[(1, 'manhattan', 'uniform'), (1, 'euclidean', 'uniform'), (1, 'euclidean', 'uniform'), (1, 'euclidean', 'uniform'), (11, 'euclidean', 'distance')]"
+    }
+  ],
+  "nadeau_bengio_scale_vs_imp": {
+    "mean_diff": 0.04980565005294914,
+    "se_corrected": 0.024199759347267546,
+    "t_stat": 2.0581051794043073,
+    "p_value": 0.1086858886834584,
+    "ci_95": [
+      -0.017383653333736385,
+      0.11699495343963466
+    ],
+    "bayesian_rope": {
+      "P(A_worse)": 0.03442410893734075,
+      "P(equivalent)": 0.05324600405856301,
+      "P(A_better)": 0.9123298870040962
+    }
+  }
+}

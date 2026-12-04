@@ -1,0 +1,29 @@
+{
+  "linhas_identicas_total": 25,
+  "linhas_identicas_treino": 18,
+  "linhas_identicas_teste": 7,
+  "pares_candidatos": 38,
+  "contagem_por_tipo": {
+    "cover_ou_dueto_mesma_letra": 23,
+    "mesmo_artista_mesma_cancao": 8,
+    "remix_edicao_ou_ao_vivo": 4,
+    "mesma_gravacao_id_diferente": 3
+  },
+  "conflitos_fronteira_total": 19,
+  "remover_treino_fronteira": [
+    "MT0000271454",
+    "MT0001134958",
+    "MT0001284282",
+    "MT0002294387",
+    "MT0003503243",
+    "MT0007132421",
+    "MT0011957429"
+  ],
+  "remover_treino_interno": [
+    "A114-120"
+  ],
+  "artistas_multipla_grafia": 59,
+  "artistas_brutos": 835,
+  "artistas_canonicos": 776,
+  "pares_fuzzy_artistas": []
+}

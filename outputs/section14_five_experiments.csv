@@ -1,0 +1,6 @@
+experiment,condition A,condition B,score A,score B,difference,hyperparameters,kept
+E1 (Protocolo),5-fold Stratified,5-fold Artist-Disjoint,0.3126,0.2951,-0.0174,"[[1, 'manhattan', 'uniform'], [1, 'euclidean', 'uniform'], [1, 'euclidean', 'uniform'], [1, 'euclidean', 'uniform'], [11, 'euclidean', 'distance']]",B (Artist-Disjoint — cold-start app)
+E2 (Pre-processamento),Raw (Artist-Disjoint),Cleaned + Imputed + RobustScaler,0.2951,0.3731,0.0779,"[(11, 'manhattan', 'distance'), (7, 'manhattan', 'distance'), (11, 'manhattan', 'uniform'), (7, 'euclidean', 'distance'), (13, 'manhattan', 'distance')]",B (Limpeza + Imputacao + RobustScaler)
+E3 (Representacao — linhas),"both (lda, d=3)","learned (lda, d=3)",0.72,0.7229,0.0029,"k=1,man,unif; k=9,euc,dist; k=3,man,unif; k=15,man,dist; k=5,euc,unif",B (learned)
+E4 (Tratamento — colunas),"pca (learned, d=20)","lda (learned, d=3)",0.6579,0.7229,0.065,"k=1,man,unif; k=9,euc,dist; k=3,man,unif; k=15,man,dist; k=5,euc,unif","B (lda, d=3)"
+E5 (Balanceamento),Untreated,untreated (teto=0.719),0.7229,0.7229,0.0,"k=1,man,unif; k=9,euc,dist; k=3,man,unif; k=15,man,dist; k=5,euc,unif",A (untreated)

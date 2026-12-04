@@ -1,0 +1,30 @@
+{
+  "bruto": {
+    "artistas_unicos_total": 835,
+    "artistas_treino": 655,
+    "artistas_teste": 284,
+    "artistas_comuns": 104,
+    "musicas_teste_partilhadas": 200,
+    "pct_partilhada": 48.9,
+    "min": 1,
+    "mediana": 1.0,
+    "media": 1.58,
+    "max": 22,
+    "top_artista": "Billie Holiday",
+    "artistas_1_musica_pct": 76.29
+  },
+  "canonizado": {
+    "artistas_unicos_total": 776,
+    "artistas_treino": 616,
+    "artistas_teste": 271,
+    "artistas_comuns": 111,
+    "musicas_teste_partilhadas": 223,
+    "pct_partilhada": 54.52,
+    "min": 1,
+    "mediana": 1.0,
+    "media": 1.7,
+    "max": 22,
+    "top_artista": "billie holiday",
+    "artistas_1_musica_pct": 72.42
+  }
+}

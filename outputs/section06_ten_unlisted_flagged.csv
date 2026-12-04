@@ -1,0 +1,11 @@
+song_id,artist,title,coluna,valor,detetor,veredito
+A160-149,Barry White,"You're the First, the Last, My Everything - Remastered",Duration,0.0,Regra C3,Erro pre-existente no MERGE original
+MT0000066236,Void,My Rules,Duration,0.0,Regra C3,Erro pre-existente no MERGE original
+MT0000169836,Master P,Return of da Don,Duration,0.0,Regra C3,Erro pre-existente no MERGE original
+MT0000325093,jennifer lopez,Waiting for Tonight,Duration,0.0,Regra C3,Erro pre-existente no MERGE original
+MT0001435061,Michael Bloomfield,It's My Own Fault,Duration,656.0 s,Tukey/MAD,Extremo legitimo (faixa longa real)
+MT0008493270,Laurie Anderson,O Superman (For Massenet),Duration,507.0 s,Tukey/MAD,Extremo legitimo (faixa longa real)
+MT0000863543,Curtis Mayfield,"Love Me, Love Me Now",Duration,478.0 s,Tukey/MAD,Extremo legitimo (faixa longa real)
+MT0011870505,johnny cash,Old Apache Squaw,Relevance,1.4815,Tukey/MAD,Subpopulacao real (cluster AllMusic ~1.48)
+MT0000325093,jennifer lopez,Waiting for Tonight,Relevance,1.4814,Tukey/MAD,Subpopulacao real (cluster AllMusic ~1.48)
+MT0008953247,Bruce Springsteen,MY HOMETOWN,Relevance,1.4877,Tukey/MAD,Subpopulacao real (cluster AllMusic ~1.48)

@@ -1,0 +1,39 @@
+song_1,song_2,artist_1,artist_2,title_1,title_2,quad_1,quad_2,test_1,test_2,cruza_fronteira_teste,ev_ids,ev_art_tit,ev_letras,cos_letras,ev_audio_md5,sim_acustica,tipo
+MT0006421356,MT0026905937,Karen Brooks,T.G. Sheppard,Faking Love,Faking Love,Q3,Q3,False,True,True,False,False,True,1.0,False,0.9902,cover_ou_dueto_mesma_letra
+MT0003603497,MT0000128573,Gene Autry,Bing Crosby,Here Comes Santa Claus,Here Comes Santa Claus (Remastered),Q4,Q1,False,True,True,False,False,True,0.9195,False,0.9894,cover_ou_dueto_mesma_letra
+MT0001134958,A004,Hank Williams,johnny cash,I'm So Lonesome,I'm So Lonesome I Could Cry,Q3,Q3,False,True,True,False,False,True,0.9572,False,0.9875,cover_ou_dueto_mesma_letra
+MT0002619035,A001,Willie Nelson,Louis Armstrong,What a Wonderful World,What a Wonderful World,Q4,Q4,False,True,True,False,False,True,0.9774,False,0.9836,cover_ou_dueto_mesma_letra
+MT0002177145,MT0010100285,Paul McCartney,The Beatles,Getting Closer,Getting Better,Q1,Q1,True,False,True,False,False,True,0.9451,False,0.9797,cover_ou_dueto_mesma_letra
+MT0001523435,MT0004184616,Billie Holiday,Ella Fitzgerald,I Gotta Right to Sing the Blues,I Gotta Right to Sing the Blues,Q3,Q3,True,False,True,False,False,True,0.8896,False,0.9609,cover_ou_dueto_mesma_letra
+MT0001372070,MT0034549623,Roger Miller,Jim Reeves,When Two Worlds Collide,WHEN TWO WORLD COLLIDES,Q3,Q3,True,False,True,False,False,True,0.973,False,0.9471,cover_ou_dueto_mesma_letra
+MT0005540907,MT0006540794,Hank Ballard & the Midnighters,Hank Ballard,Look at Little Sister, Look at Little Sister,Q1,Q1,False,True,True,False,False,True,1.0,False,0.9413,cover_ou_dueto_mesma_letra
+MT0001673884,MT0012658386,Jon Hendricks,Buddy Johnson,Since I Fell for You,Since I Fell for You,Q3,Q3,True,False,True,False,False,True,0.8655,False,0.9097,cover_ou_dueto_mesma_letra
+MT0011847514,MT0007067293,Sparks,Erasure,Amateur Hour,Amateur Hour,Q1,Q1,False,True,True,False,False,True,1.0,False,0.8844,cover_ou_dueto_mesma_letra
+MT0001521543,MT0000146966,Elmore James,The Black Crowes,Shake Your Moneymaker,Shake Your Moneymaker,Q1,Q1,True,False,True,False,False,True,0.9625,False,0.5541,cover_ou_dueto_mesma_letra
+MT0003503243,A028,Godsmack,Godsmack,I F****** Hate You,I Fucking Hate You,Q2,Q2,False,True,True,False,False,True,1.0,True,1.0,mesma_gravacao_id_diferente
+MT0001134958,MT0015665796,Hank Williams,Hank  Williams,I'm So Lonesome,"I'm So Lonesome, I Could Cry",Q3,Q3,False,True,True,False,True,True,1.0,False,0.9982,mesma_gravacao_id_diferente
+MT0003965796,MT0007132421,Gloria  Estefan,Gloria Estefan,Rhythm Is Gonna Get You,Rhythm Is Gonna Get You,Q1,Q1,True,False,True,False,True,True,0.9609,False,0.9876,mesmo_artista_mesma_cancao
+MT0000271454,MT0000245808,Ray Charles,Ray Charles,"What'd I Say, Pts. 1 & 2","What'd I Say, Pt. 1",Q1,Q1,False,True,True,False,True,False,0.8432,False,0.9299,mesmo_artista_mesma_cancao
+MT0012521149,MT0011957429,Marvin Gaye,Marvin Gaye,Stubborn Kind of Fellow [Single Version (Mono)],Stubborn Kind of Fellow,Q1,Q1,True,False,True,False,True,True,0.9655,False,0.8351,mesmo_artista_mesma_cancao
+MT0004692456,MT0002294387,Madonna,Madonna,Deeper and Deeper,Deeper and Deeper [Album Edit],Q1,Q1,True,False,True,False,True,True,0.9999,False,0.9693,remix_edicao_ou_ao_vivo
+MT0002366291,MT0002294387,Madonna,Madonna,Deeper and Deeper [Shep's Fierce Deeper Dub],Deeper and Deeper [Album Edit],Q1,Q1,True,False,True,False,True,True,0.9656,False,0.9099,remix_edicao_ou_ao_vivo
+MT0001284282,MT0028241237,Madonna,Madonna,Like a Virgin [Extended Dance Remix],Like a Virgin,Q1,Q1,False,True,True,False,True,True,0.8885,False,0.7623,remix_edicao_ou_ao_vivo
+MT0006492385,MT0010815151,Billie Holiday,Buck Clayton,Foolin' Myself,Foolin' Myself,Q3,Q3,False,False,False,False,False,True,0.8681,False,0.9942,cover_ou_dueto_mesma_letra
+MT0030289937,MT0034197846,Louis Armstrong,Great Vocalists,Billie's Blues,Billie's Blues,Q3,Q3,False,False,False,False,False,True,0.9922,False,0.9876,cover_ou_dueto_mesma_letra
+MT0003109823,MT0001309422,Roy Clark,Ernest Tubb,I'm With a Crowd But So Alone,I'm With a Crowd But So Alone,Q3,Q3,False,False,False,False,False,True,0.9959,False,0.9875,cover_ou_dueto_mesma_letra
+A004,MT0015665796,johnny cash,Hank  Williams,I'm So Lonesome I Could Cry,"I'm So Lonesome, I Could Cry",Q3,Q3,True,True,False,False,False,True,0.9572,False,0.985,cover_ou_dueto_mesma_letra
+MT0001661022,MT0005656534,les brown,Nat King Cole,The Christmas Song,The Christmas Song,Q4,Q4,True,True,False,False,False,True,0.9909,False,0.9812,cover_ou_dueto_mesma_letra
+MT0002915967,MT0034197846,Billie Holiday,Great Vocalists,Billie's Blues,Billie's Blues,Q3,Q3,False,False,False,False,False,True,0.9922,False,0.9794,cover_ou_dueto_mesma_letra
+MT0030289937,MT0002915967,Louis Armstrong,Billie Holiday,Billie's Blues,Billie's Blues,Q3,Q3,False,False,False,False,False,True,1.0,False,0.9762,cover_ou_dueto_mesma_letra
+MT0006036535,MT0005294278,Kansas City Five,Billie Holiday,Love Me or Leave Me,Love Me or Leave Me (Breakdown),Q3,Q3,False,False,False,False,False,True,0.9054,False,0.9737,cover_ou_dueto_mesma_letra
+MT0012619690,MT0000954088,Bing Crosby,the andrews sisters,"South America, Take It Away!","South America, Take It Away!",Q1,Q1,False,False,False,False,False,True,0.9373,False,0.9678,cover_ou_dueto_mesma_letra
+MT0033381821,MT0001795697,Jan & Dean,The Beach Boys,Drag City,Drag City,Q1,Q1,False,False,False,False,False,True,0.9081,False,0.8513,cover_ou_dueto_mesma_letra
+MT0011914836,MT0013101577,The Beatles,Paul McCartney,I Saw Her Standing There,I Saw Her Standing There,Q1,Q1,False,False,False,False,False,True,0.9113,False,0.6883,cover_ou_dueto_mesma_letra
+MT0002672499,A146-118,The Isley Brothers,The Beatles,Twist and Shout,Twist and Shout,Q1,Q1,True,True,False,False,False,True,1.0,False,0.653,cover_ou_dueto_mesma_letra
+MT0011933875,A114-120,Luther Vandross,Luther  Vandross,Never Too Much,Never Too Much - Remastered,Q1,Q1,False,False,False,True,True,True,0.9403,True,1.0,mesma_gravacao_id_diferente
+MT0002343207,A105-117,Prince,Prince ,Kiss - Remastered,kiss,Q1,Q1,False,False,False,False,True,True,1.0,False,0.991,mesmo_artista_mesma_cancao
+MT0004444570,A005,Prince ,Prince ,U Got the Look,U GOT THE LOOK,Q1,Q1,True,True,False,True,True,True,1.0,False,0.9863,mesmo_artista_mesma_cancao
+MT0011451296,MT0014082915,Billie Holiday,Billie Holiday,24 Hours a Day,Twenty Four Hours a Day,Q1,Q1,False,False,False,False,False,True,0.9843,False,0.9772,mesmo_artista_mesma_cancao
+MT0004337195,MT0011767762,Gene Vincent,Gene Vincent,Be-Bop-A-Lula '69,Be-Bop-A-Lula,Q1,Q1,False,False,False,False,True,True,0.974,False,0.957,mesmo_artista_mesma_cancao
+MT0009968194,MT0002894033,GARTH BROOKS,GARTH BROOKS,Beer Run (B-Double E-Double Are You In?),Beer Run,Q1,Q1,False,False,False,False,True,False,0.8456,False,0.9437,mesmo_artista_mesma_cancao
+MT0002366291,MT0004692456,Madonna,Madonna,Deeper and Deeper [Shep's Fierce Deeper Dub],Deeper and Deeper,Q1,Q1,True,True,False,False,True,True,0.9657,False,0.9151,remix_edicao_ou_ao_vivo

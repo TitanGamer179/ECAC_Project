@@ -1,0 +1,21 @@
+coluna,motivo_descarte
+Audio_Song,Identificador de ficheiro (chave)
+Lyric_Song,Identificador de ficheiro (chave)
+AllMusic Id,Identificador de catalogo (contem sentinela 'not_found')
+AllMusic Extraction Date,Administrativa (90.6% Old; proxy do lote de recolha)
+Artist,Chave de agrupamento Artist-Disjoint; memoriza estilo do artista
+Title,Identificador textual livre
+Sample,Administrativa quase constante (99.2% dos nao-nulos = 1.0; NaN no lote New)
+SampleURL,URL administrativo unico por musica
+AppearancesTrackIDs,IDs de catalogo de outras edicoes (risco de atalho/duplicados)
+AppearancesAlbumIDs,IDs de catalogo de albuns
+num_Genres,Quase vazia (99.3% NaN)
+num_MoodsAll,Quase vazia (99.3% NaN) e derivada de MoodsAll
+Moods,FUGA DIRETA DO ALVO: etiquetas emocionais usadas com Warriner para construir Quadrant (CV F1=89.4%)
+MoodsAll,FUGA DIRETA DO ALVO: vocabulario completo de humor origem do alvo (CV F1=90.5%)
+MoodsAllWeights,FUGA DIRETA DO ALVO: pesos das etiquetas de humor
+Relevance,"FUGA DE RECUPERACAO: score de pesquisa AllMusic varia fortemente por quadrante (KW eps^2=0.313, p<1e-50) e nao existe para musicas novas"
+Themes,"FUGA SEMANTICA / CATALOGO: temas afetivos ('Feeling Blue', 'Heartache'; CV F1=65.9%) e ausencia dependente do quadrante (V=0.19)"
+ThemeWeights,Pesos de Themes (fuga + erros C7)
+GenreWeights,Pesos de catalogo indisponiveis fora da AllMusic + erros C7
+StyleWeights,Pesos de catalogo indisponiveis fora da AllMusic + erros C7

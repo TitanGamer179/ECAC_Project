@@ -1,4 +1,4 @@
-method,seconds_per_fit_engineered,fold_stability_jaccard,fits_per_cell,cells_with_selection,estimated_hours_in_12
-filter,0.013406133651733399,0.8717485413137588,30,15,0.005871612245164564
-embedded,0.4090022087097168,0.768146056841709,30,15,0.17913459908322
-wrapper,368.52958059310913,,30,15,64.56336642104343
+method,sec_per_fit_eng,jaccard_stability,nogueira_phi,est_hours_in_12
+filter,0.0278,0.897,0.9414,0.03
+embedded,0.4796,0.7966,0.8775,0.59
+wrapper,177.7532,,,170.33

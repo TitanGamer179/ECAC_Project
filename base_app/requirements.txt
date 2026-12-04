@@ -1,0 +1,15 @@
+streamlit==1.67.0
+pandas>=2.2
+numpy>=2.0
+scipy>=1.14
+scikit-learn==1.9.1
+joblib==1.6.0
+Pillow>=10.4
+soundfile>=0.12
+soxr>=0.5
+torch>=2.5
+torchvision>=0.20
+torchlibrosa>=0.1.0
+sentence-transformers>=3.3
+huggingface-hub>=0.26
+tqdm>=4.66

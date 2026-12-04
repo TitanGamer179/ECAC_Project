@@ -1,0 +1,193 @@
+{
+  "Relevance": {
+    "em_falta": 157,
+    "pct_em_falta": 17.18,
+    "V_lote_extracao": 0.6367,
+    "p_lote_extracao": 1.0408508521417352e-82,
+    "V_quadrant": 0.0,
+    "p_quadrant": 0.8371813415813314,
+    "V_quadrant_lote_Old": 0.0,
+    "p_quadrant_lote_Old": 0.945100405859639,
+    "p_mannwhitney_n_musicas_artista": 0.22668853674603162,
+    "taxa_falta_artista_1musica": 0.188,
+    "taxa_falta_artista_multi": 0.1547,
+    "taxa_falta_por_quadrante": {
+      "Q1": 0.1694,
+      "Q2": 0.1518,
+      "Q3": 0.1844,
+      "Q4": 0.1573
+    }
+  },
+  "ActualYear": {
+    "em_falta": 210,
+    "pct_em_falta": 22.98,
+    "V_lote_extracao": 0.0882,
+    "p_lote_extracao": 0.004432799846871395,
+    "V_quadrant": 0.0,
+    "p_quadrant": 0.8828460898289643,
+    "V_quadrant_lote_Old": 0.0,
+    "p_quadrant_lote_Old": 0.9563210744255056,
+    "p_mannwhitney_n_musicas_artista": 0.0004992159887705508,
+    "taxa_falta_artista_1musica": 0.2778,
+    "taxa_falta_artista_multi": 0.1794,
+    "taxa_falta_por_quadrante": {
+      "Q1": 0.224,
+      "Q2": 0.2143,
+      "Q3": 0.2334,
+      "Q4": 0.2584
+    }
+  },
+  "Genres": {
+    "em_falta": 125,
+    "pct_em_falta": 13.68,
+    "V_lote_extracao": 0.179,
+    "p_lote_extracao": 3.8182158051317135e-08,
+    "V_quadrant": 0.1794,
+    "p_quadrant": 4.334677508302995e-07,
+    "V_quadrant_lote_Old": 0.1695,
+    "p_quadrant_lote_Old": 5.3682576570025995e-06,
+    "p_mannwhitney_n_musicas_artista": 0.019389911936527796,
+    "taxa_falta_artista_1musica": 0.1667,
+    "taxa_falta_artista_multi": 0.1054,
+    "taxa_falta_por_quadrante": {
+      "Q1": 0.071,
+      "Q2": 0.0982,
+      "Q3": 0.1902,
+      "Q4": 0.2472
+    },
+    "genres_na_mas_weights_presente": 104
+  },
+  "Duration": {
+    "em_falta": 184,
+    "pct_em_falta": 20.13,
+    "V_lote_extracao": 0.1775,
+    "p_lote_extracao": 4.845303796806967e-08,
+    "V_quadrant": 0.0973,
+    "p_quadrant": 0.008683573153437416,
+    "V_quadrant_lote_Old": 0.0993,
+    "p_quadrant_lote_Old": 0.01020918113684589,
+    "p_mannwhitney_n_musicas_artista": 0.1669618267389743,
+    "taxa_falta_artista_1musica": 0.2222,
+    "taxa_falta_artista_multi": 0.1794,
+    "taxa_falta_por_quadrante": {
+      "Q1": 0.1913,
+      "Q2": 0.1071,
+      "Q3": 0.219,
+      "Q4": 0.2921
+    }
+  },
+  "Year": {
+    "em_falta": 114,
+    "pct_em_falta": 12.47,
+    "V_lote_extracao": 0.7685,
+    "p_lote_extracao": 1.6977999068218757e-119,
+    "V_quadrant": 0.0245,
+    "p_quadrant": 0.3140523307933649,
+    "V_quadrant_lote_Old": 0.0765,
+    "p_quadrant_lote_Old": 0.047387242285822695,
+    "p_mannwhitney_n_musicas_artista": 0.7442508853449006,
+    "taxa_falta_artista_1musica": 0.1282,
+    "taxa_falta_artista_multi": 0.1211,
+    "taxa_falta_por_quadrante": {
+      "Q1": 0.1148,
+      "Q2": 0.0893,
+      "Q3": 0.1354,
+      "Q4": 0.1685
+    }
+  },
+  "LowestYear": {
+    "em_falta": 314,
+    "pct_em_falta": 34.35,
+    "V_lote_extracao": 0.4,
+    "p_lote_extracao": 7.480227646266313e-34,
+    "V_quadrant": 0.1179,
+    "p_quadrant": 0.0013118346280018246,
+    "V_quadrant_lote_Old": 0.1436,
+    "p_quadrant_lote_Old": 0.00014332791205501322,
+    "p_mannwhitney_n_musicas_artista": 0.14225746103656386,
+    "taxa_falta_artista_1musica": 0.3162,
+    "taxa_falta_artista_multi": 0.3722,
+    "taxa_falta_por_quadrante": {
+      "Q1": 0.4016,
+      "Q2": 0.2143,
+      "Q3": 0.3141,
+      "Q4": 0.382
+    }
+  },
+  "Themes": {
+    "em_falta": 146,
+    "pct_em_falta": 15.97,
+    "V_lote_extracao": 0.183,
+    "p_lote_extracao": 1.9206741484009795e-08,
+    "V_quadrant": 0.19,
+    "p_quadrant": 7.643010364701064e-08,
+    "V_quadrant_lote_Old": 0.2252,
+    "p_quadrant_lote_Old": 6.523833214382005e-10,
+    "p_mannwhitney_n_musicas_artista": 0.1203174549881819,
+    "taxa_falta_artista_1musica": 0.188,
+    "taxa_falta_artista_multi": 0.13,
+    "taxa_falta_por_quadrante": {
+      "Q1": 0.1667,
+      "Q2": 0.3214,
+      "Q3": 0.0893,
+      "Q4": 0.2022
+    }
+  },
+  "Styles": {
+    "em_falta": 80,
+    "pct_em_falta": 8.75,
+    "V_lote_extracao": 0.937,
+    "p_lote_extracao": 1.532167376205875e-176,
+    "V_quadrant": 0.0,
+    "p_quadrant": 0.5580949752547897,
+    "V_quadrant_lote_Old": 0.0356,
+    "p_quadrant_lote_Old": 0.25402449809170463,
+    "p_mannwhitney_n_musicas_artista": 0.16138769338575665,
+    "taxa_falta_artista_1musica": 0.1026,
+    "taxa_falta_artista_multi": 0.0717,
+    "taxa_falta_por_quadrante": {
+      "Q1": 0.0765,
+      "Q2": 0.0714,
+      "Q3": 0.1037,
+      "Q4": 0.0899
+    }
+  },
+  "Sample": {
+    "em_falta": 71,
+    "pct_em_falta": 7.77,
+    "V_lote_extracao": 1.0,
+    "p_lote_extracao": 8.880038904154943e-201,
+    "V_quadrant": 0.0,
+    "p_quadrant": 0.7830013160278058,
+    "V_quadrant_lote_Old": 0.0,
+    "p_quadrant_lote_Old": 1.0,
+    "p_mannwhitney_n_musicas_artista": 0.2988181974758366,
+    "taxa_falta_artista_1musica": 0.0876,
+    "taxa_falta_artista_multi": 0.0673,
+    "taxa_falta_por_quadrante": {
+      "Q1": 0.071,
+      "Q2": 0.0714,
+      "Q3": 0.0893,
+      "Q4": 0.0674
+    }
+  },
+  "Moods": {
+    "em_falta": 71,
+    "pct_em_falta": 7.77,
+    "V_lote_extracao": 1.0,
+    "p_lote_extracao": 8.880038904154943e-201,
+    "V_quadrant": 0.0,
+    "p_quadrant": 0.7830013160278058,
+    "V_quadrant_lote_Old": 0.0,
+    "p_quadrant_lote_Old": 1.0,
+    "p_mannwhitney_n_musicas_artista": 0.2988181974758366,
+    "taxa_falta_artista_1musica": 0.0876,
+    "taxa_falta_artista_multi": 0.0673,
+    "taxa_falta_por_quadrante": {
+      "Q1": 0.071,
+      "Q2": 0.0714,
+      "Q3": 0.0893,
+      "Q4": 0.0674
+    }
+  }
+}

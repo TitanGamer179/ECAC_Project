@@ -1,0 +1,4 @@
+group,n_cols,mean_f1_drop,std_f1_drop,drop_Q1,drop_Q2,drop_Q3,drop_Q4
+audio_learned,2048,0.403,0.0236,0.3966,0.7161,0.3217,0.1776
+lyrics_learned,384,0.131,0.013,0.1045,0.0978,0.1101,0.2116
+cover_learned,2048,0.023,0.0181,0.0421,0.0032,0.0124,0.0343

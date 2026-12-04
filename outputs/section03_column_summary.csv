@@ -1,0 +1,28 @@
+coluna,papel,escala,dtype,em_falta,pct_em_falta,unicos,min,max,media,dp,mediana,iqr,mad_norm,assimetria,entropia_bits
+Audio_Song,Identificador,Nao-variavel (Chave),str,0,0.0,914,,,,,,,,,9.836
+Lyric_Song,Identificador,Nao-variavel (Chave),str,0,0.0,914,,,,,,,,,9.836
+Quadrant,Alvo,Nominal (4 classes),str,0,0.0,4,,,,,,,,,1.758
+AllMusic Id,Identificador,Nao-variavel (Chave),str,0,0.0,911,,,,,,,,,9.827
+AllMusic Extraction Date,Administrativa,Nominal (Binaria),str,0,0.0,2,,,,,,,,,0.394
+Artist,Identificador / Chave de Grupo,Nominal (Alta card.),str,0,0.0,655,,,,,,,,,9.076
+Title,Identificador / Texto Livre,Nao-variavel (Texto),str,0,0.0,898,,,,,,,,,9.8
+Relevance,Medicao (Recuperacao),Racio (Continua),float64,157,17.18,757,1.0103,1.84,1.0627,0.0964,1.0393,0.0191,0.014,4.328,
+Year,Medicao (Data),Intervalo (Data texto),str,114,12.47,487,,,,,,,,,8.623
+LowestYear,Medicao (Data),Intervalo (Data texto),str,314,34.35,371,,,,,,,,,8.238
+Duration,Medicao,Racio (Continua),float64,184,20.13,272,-1.0,367000.0,13233.909,52383.2908,197.0,94.5,68.1997,4.142,
+Moods,Medicao (Etiquetas),Nominal Multi-etiqueta,str,71,7.77,731,,,,,,,,,9.333
+MoodsAll,Medicao (Etiquetas),Nominal Multi-etiqueta,str,20,2.19,809,,,,,,,,,9.556
+MoodsAllWeights,Medicao (Pesos),Ordinal Multi-etiqueta,str,23,2.52,617,,,,,,,,,8.661
+Genres,Medicao (Etiquetas),Nominal Multi-etiqueta,str,125,13.68,116,,,,,,,,,4.846
+GenreWeights,Medicao (Pesos),Ordinal Multi-etiqueta,str,21,2.3,88,,,,,,,,,4.173
+Themes,Medicao (Etiquetas),Nominal Multi-etiqueta,str,146,15.97,628,,,,,,,,,9.123
+ThemeWeights,Medicao (Pesos),Ordinal Multi-etiqueta,str,146,15.97,252,,,,,,,,,6.604
+Styles,Medicao (Etiquetas),Nominal Multi-etiqueta,str,80,8.75,582,,,,,,,,,8.908
+StyleWeights,Medicao (Pesos),Ordinal Multi-etiqueta,str,80,8.75,265,,,,,,,,,6.991
+AppearancesTrackIDs,Identificador (Ligacao),Chave Multi-etiqueta,str,107,11.71,807,,,,,,,,,9.656
+AppearancesAlbumIDs,Identificador (Ligacao),Chave Multi-etiqueta,str,107,11.71,780,,,,,,,,,9.585
+Sample,Administrativa,Nominal (Binaria),float64,71,7.77,2,0.0,1.0,0.9941,0.0768,1.0,0.0,0.0,-12.869,
+SampleURL,Administrativa,Nao-variavel (URL),str,76,8.32,838,,,,,,,,,9.711
+ActualYear,Medicao (Data),Intervalo (Discreta),str,210,22.98,69,,,,,,,,,5.561
+num_Genres,Medicao (Contagem),Racio (Discreta),float64,904,98.91,3,0.0,2.0,1.2,0.6325,1.0,0.75,0.0,-0.111,
+num_MoodsAll,Medicao (Contagem),Racio (Discreta),float64,904,98.91,8,0.0,23.0,11.2,6.1427,12.5,3.5,2.2239,-0.053,
