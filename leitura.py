@@ -11,7 +11,6 @@ import warnings
 from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
-
 import joblib
 import librosa
 import matplotlib
@@ -49,7 +48,6 @@ warnings.filterwarnings("ignore")
 
 SEED = 42
 QUADRANTS = ("Q1", "Q2", "Q3", "Q4")
-
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 ECAC_DIR = os.path.join(BASE_DIR, "build", "MERGE_ECAC", "merge_ecac")
 ORIG_DIR = os.path.join(BASE_DIR, "build", "MERGE_ECAC", "merge_original")
@@ -60,7 +58,6 @@ BASE_APP_DIR = os.path.join(BASE_DIR, "base_app")
 
 os.makedirs(OUT_DIR, exist_ok=True)
 if BASE_APP_DIR not in sys.path: sys.path.insert(0, BASE_APP_DIR)
-
 # Grelha unica de hiperparametros usada em TODAS as condicoes (Seccoes 7 a 14)
 GRELHA = [(k, metric, weights) for k in range(1, 32, 2) for metric in ("euclidean", "manhattan") for weights in ("uniform", "distance")]
 
@@ -72,7 +69,6 @@ def _save_json(obj, path):
         if isinstance(o, Path): return str(o)
         if isinstance(o, set): return sorted(o)
         return str(o)
-
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as fh:
         json.dump(obj, fh, indent=2, ensure_ascii=False, default=_default)
@@ -302,7 +298,6 @@ ESQUEMA_COLUNAS = [
     ("num_Genres", "Medicao (Contagem)", "Racio (Discreta)", "Numero de etiquetas de genero"),
     ("num_MoodsAll", "Medicao (Contagem)", "Racio (Discreta)", "Numero de etiquetas de humor"),
 ]
-
 SUSPEITAS_LEAKAGE_2_3 = {"data_registo": "2026-10-05 (antes de qualquer calculo, a partir de DATA_DICTIONARY.md e artigo MERGE [1])", "fuga_direta_construcao_alvo": ["av_values.csv (Valence, Arousal)", "Moods", "MoodsAll", "MoodsAllWeights", "num_MoodsAll", "Nome da pasta de media (Q1..Q4)"], "fuga_recuperacao_e_semantica": ["Relevance", "Themes", "ThemeWeights", "Styles", "StyleWeights", "Genres", "GenreWeights"], "atalhos_identidade_estrutura": ["Artist", "AppearancesTrackIDs", "AppearancesAlbumIDs", "Audio_Song", "Lyric_Song", "AllMusic Id", "SampleURL"]}
 
 def tarefa_2_1_dicionario_e_leakage_a_priori():
@@ -316,18 +311,15 @@ def tarefa_2_2_verificar_fontes(dataset_dir=None, metadata_df=None):
     if dataset_dir is None: dataset_dir = DATASET_DIR
     if metadata_df is None: metadata_df = pd.read_csv(os.path.join(ECAC_DIR, "metadata.csv"), encoding="utf-8")
     av_df = pd.read_csv(os.path.join(ECAC_DIR, "av_values.csv"), encoding="utf-8")
-
     audio_files = [f for f in glob.glob(os.path.join(dataset_dir, "audio", "*", "*")) if not os.path.basename(f).startswith(".")]
     lyrics_files = [f for f in glob.glob(os.path.join(dataset_dir, "lyrics", "*", "*")) if not os.path.basename(f).startswith(".")]
     cover_files = [f for f in glob.glob(os.path.join(dataset_dir, "album_covers", "*", "*")) if not os.path.basename(f).startswith(".")]
-
     audio_names = {os.path.splitext(os.path.basename(f))[0] for f in audio_files}
     lyrics_names = {os.path.splitext(os.path.basename(f))[0] for f in lyrics_files}
     cover_names = {os.path.splitext(os.path.basename(f))[0] for f in cover_files}
     meta_audio = set(metadata_df["Audio_Song"].astype(str))
     meta_lyrics = set(metadata_df["Lyric_Song"].astype(str))
     av_audio = set(av_df["Audio_Song"].astype(str))
-
     relatorio = {"total_audio": len(audio_names), "total_lyrics": len(lyrics_names), "total_covers": len(cover_names), "meta_linhas": int(len(metadata_df)), "meta_audio_unicos": len(meta_audio), "meta_lyrics_unicos": len(meta_lyrics), "linhas_duplicadas_exatas": int(metadata_df.duplicated().sum()), "av_linhas": int(len(av_df)), "meta_igual_av": meta_audio == av_audio, "audio_sem_meta": len(audio_names - meta_audio), "lyrics_sem_meta": len(lyrics_names - meta_lyrics), "meta_sem_audio": len(meta_audio - audio_names), "meta_sem_lyrics": len(meta_lyrics - lyrics_names), "covers_em_falta_no_meta": len(meta_audio - cover_names), "covers_sem_meta": len(cover_names - meta_audio)}
     print("\n2.2 Verificacao da relacao 1:1 entre as 4 fontes:")
     print(f" - Ficheiros no disco -> Audio: {relatorio['total_audio']} | Letras: {relatorio['total_lyrics']} | Capas: {relatorio['total_covers']}")
@@ -358,17 +350,14 @@ def tarefa_3_1_descrever_colunas(df):
         else:
             entry.update({"min": np.nan, "max": np.nan, "media": np.nan, "dp": np.nan, "mediana": np.nan, "iqr": np.nan, "mad_norm": np.nan, "assimetria": np.nan, "entropia_bits": round(_shannon_entropy(s), 3)})
         resumo.append(entry)
-
     tabela_resumo = pd.DataFrame(resumo)
     tabela_resumo.to_csv(os.path.join(OUT_DIR, "section03_column_summary.csv"), index=False)
     print("\n3.1 Resumo de todas as colunas (treino deduplicado, n =", len(df_dedup), "):")
     print(tabela_resumo[["coluna", "dtype", "em_falta", "pct_em_falta", "unicos", "mediana", "mad_norm", "entropia_bits"]].to_string(index=False))
-
     # Graficos sugeridos: histogramas (regra de Freedman-Diaconis) e matriz de dispersao
     yr_p = df_dedup["Year"].apply(extrair_ano)
     ly_p = df_dedup["LowestYear"].apply(extrair_ano)
     ay_p = pd.to_numeric(df_dedup["ActualYear"], errors="coerce")
-
     fig, axes = plt.subplots(2, 3, figsize=(13, 7))
     painels = [("Duration (bruto)", df_dedup["Duration"]), ("Duration (plausivel 15-1000 s)", df_dedup["Duration"].where(df_dedup["Duration"].between(15, 1000))), ("Relevance (bruto)", df_dedup["Relevance"]), ("ActualYear (1920-2045)", ay_p.where(ay_p.between(1920, 2045))), ("Year (ano extraido)", yr_p), ("LowestYear (ano extraido)", ly_p)]
     for ax, (titulo, ser) in zip(axes.ravel(), painels):
@@ -384,7 +373,6 @@ def tarefa_3_1_descrever_colunas(df):
     fig.tight_layout()
     fig.savefig(os.path.join(OUT_DIR, "section03_numeric_histograms.png"), dpi=160, bbox_inches="tight")
     plt.close(fig)
-
     pair_df = pd.DataFrame({"Duration_s": df_dedup["Duration"].where(df_dedup["Duration"].between(15, 1000)), "Relevance": df_dedup["Relevance"].where(df_dedup["Relevance"] <= 1.6), "ActualYear": ay_p.where(ay_p.between(1920, 2026)), "LowestYear": ly_p.where(ly_p.between(1920, 2026)), "Quadrant": df_dedup["Quadrant"]}).dropna()
     g = sns.pairplot(pair_df, hue="Quadrant", hue_order=list(QUADRANTS), palette={"Q1": "#e67e22", "Q2": "#c0392b", "Q3": "#2980b9", "Q4": "#27ae60"}, plot_kws={"alpha": 0.55, "s": 16, "edgecolor": "none"}, diag_kind="kde", height=2.1)
     g.fig.suptitle("Seccao 3.1 — Matriz de Dispersao Par-a-Par (Treino)", y=1.02, fontsize=11, fontweight="bold")
@@ -455,13 +443,11 @@ def tarefa_3_3_fuga_do_alvo(df):
     y = df_d["Quadrant"].astype(str).to_numpy()
     tag_cols = {"Moods", "MoodsAll", "Genres", "Themes", "Styles"}
     resultados = []
-
     for col in df_d.columns:
         if col == "Quadrant": continue
         s = df_d[col]
         if 0 < s.isna().sum() < len(df_d): p_na, _, v_na = _cramers_v_bergsma(s.isna().to_numpy(), y)
         else: p_na, v_na = 1.0, 0.0
-
         if col in tag_cols:
             fk, fl, al = _cv_coluna_isolada(s, y, "multietiqueta")
             resultados.append({"coluna": col, "tipo_analise": "multi-etiqueta (multi-hot CV)", "medida_efeito": "CV Macro-F1 (LR)", "efeito": round(fl, 4), "cv5_knn_macro_f1": round(fk, 4), "cv5_lr_macro_f1": round(fl, 4), "best_cv_macro_f1": round(max(fk, fl), 4), "cv5_lr_acc": round(al, 4), "missing_cramers_v": round(v_na, 4), "missing_p": round(p_na, 5), "detalhe_estatistico": f"kNN={fk:.3f}, LR={fl:.3f}"})
@@ -478,10 +464,8 @@ def tarefa_3_3_fuga_do_alvo(df):
             lam = _goodman_kruskal_lambda(y, s_fill.to_numpy())
             fk, fl, al = _cv_coluna_isolada(s, y, "categorica")
             resultados.append({"coluna": col, "tipo_analise": "categorica / ID", "medida_efeito": "V Cramer (Bergsma)", "efeito": round(v_corr, 4), "cv5_knn_macro_f1": round(fk, 4), "cv5_lr_macro_f1": round(fl, 4), "best_cv_macro_f1": round(max(fk, fl), 4), "cv5_lr_acc": round(al, 4), "missing_cramers_v": round(v_na, 4), "missing_p": round(p_na, 5), "detalhe_estatistico": f"V_corr={v_corr:.3f}, U={u_t:.3f}, lam={lam:.3f}"})
-
     res_df = pd.DataFrame(resultados).sort_values("best_cv_macro_f1", ascending=False).reset_index(drop=True)
     res_df.to_csv(os.path.join(OUT_DIR, "section03_target_association.csv"), index=False)
-
     # Lista fundamentada de colunas a descartar (3.2 + 3.3)
     descarte = [
         ("Audio_Song", "Identificador de ficheiro (chave)"),
@@ -506,7 +490,6 @@ def tarefa_3_3_fuga_do_alvo(df):
         ("StyleWeights", "Pesos de catalogo indisponiveis fora da AllMusic + erros C7"),
     ]
     pd.DataFrame(descarte, columns=["coluna", "motivo_descarte"]).to_csv(os.path.join(OUT_DIR, "section03_discard_list.csv"), index=False)
-
     plot_df = res_df.sort_values("best_cv_macro_f1", ascending=True)
     fuga_set = {"Moods", "MoodsAll", "MoodsAllWeights", "Relevance", "Themes", "ThemeWeights"}
     cuidado_set = {"Styles", "Genres", "Artist"}
@@ -524,7 +507,6 @@ def tarefa_3_3_fuga_do_alvo(df):
     fig.tight_layout()
     fig.savefig(os.path.join(OUT_DIR, "section03_target_association.png"), dpi=160, bbox_inches="tight")
     plt.close(fig)
-
     print("\n3.3 Top 10 Colunas com Maior Poder Preditivo em 5-Fold CV Honesto (Treino):")
     print(res_df.head(10)[["coluna", "tipo_analise", "best_cv_macro_f1", "missing_cramers_v", "detalhe_estatistico"]].to_string(index=False))
     return res_df
@@ -573,12 +555,10 @@ def tarefa_4_1_identificar_duplicados(df, test_songs_df):
     dup_total = int(dup_mask.sum())
     dup_train = int((dup_mask & ~df["Audio_Song"].isin(test_ids)).sum())
     dup_test = int((dup_mask & df["Audio_Song"].isin(test_ids)).sum())
-
     df_d = df.drop_duplicates().copy().reset_index(drop=True)
     df_d["is_test"] = df_d["Audio_Song"].isin(test_ids)
     df_d["art_canon"] = _normalizar_artistas(df_d)
     df_d["tit_base"] = df_d["Title"].apply(_titulo_base)
-
     audio_md5s, lyric_texts, lyric_md5s, audio_paths = [], [], [], []
     for _, r in df_d.iterrows():
         ap = _encontrar_ficheiro_media(os.path.join(DATASET_DIR, "audio"), r["Audio_Song"], ".mp3")
@@ -593,11 +573,9 @@ def tarefa_4_1_identificar_duplicados(df, test_songs_df):
         else:
             lyric_texts.append("")
             lyric_md5s.append(None)
-
     df_d["audio_md5"] = audio_md5s
     df_d["lyric_norm_md5"] = lyric_md5s
     pair_ev = defaultdict(set)
-
     # Evidencia 1: Identificadores (AllMusic Id + AppearancesTrackIDs)
     id_map = defaultdict(list)
     for idx, r in df_d.iterrows():
@@ -615,7 +593,6 @@ def tarefa_4_1_identificar_duplicados(df, test_songs_df):
             for a_i in range(len(idxs)):
                 for b_i in range(a_i + 1, len(idxs)):
                     pair_ev[(min(idxs[a_i], idxs[b_i]), max(idxs[a_i], idxs[b_i]))].add("identifiers")
-
     # Evidencia 2: Artista + Titulo (exato base e fuzzy Jaro-Winkler)
     for _, g in df_d.groupby(["art_canon", "tit_base"]):
         if len(g) > 1:
@@ -632,7 +609,6 @@ def tarefa_4_1_identificar_duplicados(df, test_songs_df):
                     t1, t2 = df_d.at[i, "tit_base"], df_d.at[j, "tit_base"]
                     if t1 and t2 and (JaroWinkler.normalized_similarity(t1, t2) >= 0.88 or (min(len(t1), len(t2)) >= 8 and (t1 in t2 or t2 in t1))):
                         pair_ev[(min(i, j), max(i, j))].add("artist_title_fuzzy")
-
     # Evidencia 3: Letras (MD5 normalizado + TF-IDF cosseno >= 0.85)
     for h, g in df_d.groupby("lyric_norm_md5"):
         if h and len(g) > 1:
@@ -647,7 +623,6 @@ def tarefa_4_1_identificar_duplicados(df, test_songs_df):
     hi_i, hi_j = np.where(np.triu(sim_l >= 0.85, k=1))
     for i, j in zip(hi_i.tolist(), hi_j.tolist()):
         pair_ev[(i, j)].add("lyrics_tfidf_ge85")
-
     # Evidencia 4: Audio (MD5 identico + similaridade acustica nos pares candidatos)
     for h, g in df_d.groupby("audio_md5"):
         if h and len(g) > 1:
@@ -655,11 +630,9 @@ def tarefa_4_1_identificar_duplicados(df, test_songs_df):
             for a_i in range(len(idxs)):
                 for b_i in range(a_i + 1, len(idxs)):
                     pair_ev[(min(idxs[a_i], idxs[b_i]), max(idxs[a_i], idxs[b_i]))].add("audio_exact_md5")
-
     grupos_rows = []
     remover_treino_fronteira = set()
     remover_treino_interno = set()
-
     for (i, j), evs in sorted(pair_ev.items()):
         r1, r2 = df_d.iloc[i], df_d.iloc[j]
         aud_eq = r1["audio_md5"] == r2["audio_md5"]
@@ -668,25 +641,20 @@ def tarefa_4_1_identificar_duplicados(df, test_songs_df):
         cross = bool(r1["is_test"] != r2["is_test"])
         t1_l, t2_l = str(r1["Title"]).lower(), str(r2["Title"]).lower()
         is_remix = any(kw in t1_l or kw in t2_l for kw in ("remix", "dub", "edit", "live", "extended", "acoustic"))
-
         if aud_eq or (aud_sim is not None and aud_sim >= 0.992 and same_art): tipo = "mesma_gravacao_id_diferente"
         elif same_art and is_remix: tipo = "remix_edicao_ou_ao_vivo"
         elif same_art: tipo = "mesmo_artista_mesma_cancao"
         else: tipo = "cover_ou_dueto_mesma_letra"
-
         if cross and tipo in ("mesma_gravacao_id_diferente", "remix_edicao_ou_ao_vivo", "mesmo_artista_mesma_cancao"):
             remover_treino_fronteira.add(r1["Audio_Song"] if not r1["is_test"] else r2["Audio_Song"])
         elif (not cross) and (not r1["is_test"]) and tipo == "mesma_gravacao_id_diferente":
             c1, c2 = r1.notna().sum(), r2.notna().sum()
             remover_treino_interno.add(r2["Audio_Song"] if c1 >= c2 else r1["Audio_Song"])
-
         grupos_rows.append({"song_1": r1["Audio_Song"], "song_2": r2["Audio_Song"], "artist_1": r1["Artist"], "artist_2": r2["Artist"], "title_1": r1["Title"], "title_2": r2["Title"], "quad_1": r1["Quadrant"], "quad_2": r2["Quadrant"], "test_1": bool(r1["is_test"]), "test_2": bool(r2["is_test"]), "cruza_fronteira_teste": cross, "ev_ids": "identifiers" in evs, "ev_art_tit": ("artist_title" in evs) or ("artist_title_fuzzy" in evs), "ev_letras": ("lyrics_exact" in evs) or ("lyrics_tfidf_ge85" in evs), "cos_letras": round(float(sim_l[i, j]), 4), "ev_audio_md5": aud_eq, "sim_acustica": round(aud_sim, 4) if aud_sim is not None else None, "tipo": tipo})
-
     dup_df = pd.DataFrame(grupos_rows).sort_values(["cruza_fronteira_teste", "tipo", "sim_acustica"], ascending=[False, True, False])
     dup_df.to_csv(os.path.join(OUT_DIR, "section04_duplicate_groups.csv"), index=False)
     fronteira_df = dup_df[dup_df["cruza_fronteira_teste"]].copy()
     fronteira_df.to_csv(os.path.join(OUT_DIR, "section04_test_boundary_overlaps.csv"), index=False)
-
     art_grupos = df_d.groupby("art_canon")["Artist"].unique()
     multi_grafia = {k: list(v) for k, v in art_grupos.items() if len(v) > 1}
     canons = sorted(art_grupos.index.tolist())
@@ -698,7 +666,6 @@ def tarefa_4_1_identificar_duplicados(df, test_songs_df):
                 lev = Levenshtein.distance(a, b)
                 jw = JaroWinkler.normalized_similarity(a, b)
                 if lev <= 2 and jw >= 0.92: pares_fuzzy.append({"canon_1": a, "canon_2": b, "lev": lev, "jw": round(jw, 4)})
-
     res = {"linhas_identicas_total": dup_total, "linhas_identicas_treino": dup_train, "linhas_identicas_teste": dup_test, "pares_candidatos": int(len(dup_df)), "contagem_por_tipo": dup_df["tipo"].value_counts().to_dict(), "conflitos_fronteira_total": int(len(fronteira_df)), "remover_treino_fronteira": sorted(remover_treino_fronteira), "remover_treino_interno": sorted(remover_treino_interno), "artistas_multipla_grafia": len(multi_grafia), "artistas_brutos": int(df_d["Artist"].nunique()), "artistas_canonicos": int(df_d["art_canon"].nunique()), "pares_fuzzy_artistas": pares_fuzzy}
     print(f"\n4.1 Duplicados: {dup_total} linhas identicas ({dup_train} treino, {dup_test} teste)")
     print(f" - Pares por tipo (4 evidencias): {res['contagem_por_tipo']}")
@@ -711,7 +678,6 @@ def tarefa_4_2_imputar_valores(df, estrategia_numerica="median"):
     df_d = df.drop_duplicates().copy().reset_index(drop=True)
     df_d["art_canon"] = _normalizar_artistas(df_d)
     df_d["art_n"] = df_d["art_canon"].map(df_d["art_canon"].value_counts())
-
     evidencias = {}
     for col in ["Relevance", "ActualYear", "Genres", "Duration", "Year", "LowestYear", "Themes", "Styles", "Sample", "Moods"]:
         na = df_d[col].isna()
@@ -727,7 +693,6 @@ def tarefa_4_2_imputar_valores(df, estrategia_numerica="median"):
         evidencias[col] = {"em_falta": int(na.sum()), "pct_em_falta": round(100.0 * na.mean(), 2), "V_lote_extracao": round(v_ext, 4), "p_lote_extracao": float(p_ext), "V_quadrant": round(v_q, 4), "p_quadrant": float(p_q), "V_quadrant_lote_Old": round(v_q_old, 4), "p_quadrant_lote_Old": float(p_q_old), "p_mannwhitney_n_musicas_artista": float(p_art), "taxa_falta_artista_1musica": round(float(df_d.loc[df_d["art_n"] == 1, col].isna().mean()), 4), "taxa_falta_artista_multi": round(float(df_d.loc[df_d["art_n"] > 1, col].isna().mean()), 4), "taxa_falta_por_quadrante": {q: round(float(df_d.loc[df_d["Quadrant"] == q, col].isna().mean()), 4) for q in QUADRANTS}}
         if col == "Genres":
             evidencias[col]["genres_na_mas_weights_presente"] = int((df_d["Genres"].isna() & df_d["GenreWeights"].notna()).sum())
-
     # Mapa de valores em falta ordenado por lote de extracao e quadrante
     miss_cols = [c for c in df_d.columns if df_d[c].isna().any()]
     ord_df = df_d.copy()
@@ -746,7 +711,6 @@ def tarefa_4_2_imputar_valores(df, estrategia_numerica="median"):
     fig.tight_layout()
     fig.savefig(os.path.join(OUT_DIR, "section04_missingness_map.png"), dpi=160, bbox_inches="tight")
     plt.close(fig)
-
     _save_json(evidencias, os.path.join(OUT_DIR, "section04_missingness_mechanisms.json"))
     print("\n4.2 Evidencias dos mecanismos de ausencia (treino):")
     for c in ["Relevance", "ActualYear", "Genres", "Duration"]:
@@ -758,33 +722,27 @@ def tarefa_4_3_detetar_e_corrigir_erros(df, return_masks=False):
     df_clean = df.copy()
     df_clean["Year_yr"] = df_clean["Year"].apply(extrair_ano)
     df_clean["LowestYear_yr"] = df_clean["LowestYear"].apply(extrair_ano)
-
     dur = pd.to_numeric(df_clean["Duration"], errors="coerce")
     m_dur_sent = dur.isin([-1.0, 0.0, 9999.0]) | (dur < 0)
     m_dur_ms = (dur > 10000.0) & (~m_dur_sent)
     m_dur_min = (dur > 0.0) & (dur < 15.0) & (~m_dur_sent)
-
     dur_c = dur.copy()
     dur_c.loc[m_dur_sent] = np.nan
     dur_c.loc[m_dur_ms] = dur_c.loc[m_dur_ms] / 1000.0
     dur_c.loc[m_dur_min] = dur_c.loc[m_dur_min] * 60.0
     df_clean["Duration"] = dur_c
-
     ay_raw = df_clean["ActualYear"]
     ay_num = pd.to_numeric(ay_raw, errors="coerce")
     m_ay_nonnum = ay_raw.notna() & ay_num.isna()
     m_ay_sent = ay_num.isin([0.0, 1900.0, 9999.0]) | (ay_num < 1901.0)
     m_ay_fut = (ay_num > 2026.0) & (~m_ay_sent)
-
     ay_c = ay_num.copy()
     ay_c.loc[m_ay_nonnum | m_ay_sent | m_ay_fut] = np.nan
     m_ay_lt_low = ay_c.notna() & df_clean["LowestYear_yr"].notna() & (ay_c < df_clean["LowestYear_yr"])
     ay_c.loc[m_ay_lt_low] = np.nan
     df_clean["ActualYear"] = ay_c
-
     m_am_nf = df_clean["AllMusic Id"].astype(str).str.strip().str.lower() == "not_found"
     df_clean.loc[m_am_nf, "AllMusic Id"] = np.nan
-
     masks_w = {}
     c7_total = 0
     for tags, pesos in [("MoodsAll", "MoodsAllWeights"), ("Genres", "GenreWeights"), ("Themes", "ThemeWeights"), ("Styles", "StyleWeights")]:
@@ -793,7 +751,6 @@ def tarefa_4_3_detetar_e_corrigir_erros(df, return_masks=False):
             masks_w[pesos] = mm
             df_clean.loc[mm, pesos] = np.nan
             c7_total += int(mm.sum())
-
     masks = {"dur_ms": m_dur_ms, "dur_min": m_dur_min, "dur_sentinela": m_dur_sent, "ay_nao_numerico": m_ay_nonnum, "ay_sentinela": m_ay_sent, "ay_futuro": m_ay_fut, "ay_menor_lowest": m_ay_lt_low, "allmusic_not_found": m_am_nf, **{f"pesos_inconsistentes_{k}": v for k, v in masks_w.items()}}
     erros = {"duracao_ms": int(m_dur_ms.sum()), "duracao_min": int(m_dur_min.sum()), "duracao_sentinela": int(m_dur_sent.sum()), "ano_nao_numerico": int(m_ay_nonnum.sum()), "ano_sentinela": int(m_ay_sent.sum()), "ano_futuro": int(m_ay_fut.sum()), "ano_menor_lowest": int(m_ay_lt_low.sum()), "allmusic_not_found": int(m_am_nf.sum()), "pesos_inconsistentes_total": c7_total}
     if return_masks: return df_clean, erros, masks
@@ -802,7 +759,6 @@ def tarefa_4_3_detetar_e_corrigir_erros(df, return_masks=False):
 def tarefa_4_4_detetar_outliers(df):
     df_d = df.drop_duplicates().copy().reset_index(drop=True)
     df_err, _ = tarefa_4_3_detetar_e_corrigir_erros(df_d)
-
     uni_cols = [("Duration_bruto", pd.to_numeric(df_d["Duration"], errors="coerce")), ("Duration_limpo", df_err["Duration"]), ("log_Duration_limpo", np.log1p(df_err["Duration"].clip(lower=0))), ("Relevance", pd.to_numeric(df_err["Relevance"], errors="coerce")), ("ActualYear_limpo", df_err["ActualYear"]), ("Year_yr", df_err["Year_yr"]), ("LowestYear_yr", df_err["LowestYear_yr"])]
     uni_rows, uni_flags = [], {}
     for nome, ser in uni_cols:
@@ -819,7 +775,6 @@ def tarefa_4_4_detetar_outliers(df):
         uni_rows.append({"coluna": nome, "n_obs": int(len(v)), "z_gt3": int(zf.sum()), "mad_gt3.5": int(mf.sum()), "tukey_1.5iqr": int(tf.sum()), "acordo_todos3": int((zf & mf & tf).sum())})
     uni_df = pd.DataFrame(uni_rows)
     uni_df.to_csv(os.path.join(OUT_DIR, "section04_univariate_outliers.csv"), index=False)
-
     # Boxplots com cercas de Tukey e criterios marcados (4.4.1)
     fig, axes = plt.subplots(2, 2, figsize=(12, 7.2))
     rng = np.random.default_rng(SEED)
@@ -844,7 +799,6 @@ def tarefa_4_4_detetar_outliers(df):
     fig.tight_layout()
     fig.savefig(os.path.join(OUT_DIR, "section04_univariate_outliers.png"), dpi=160, bbox_inches="tight")
     plt.close(fig)
-
     sub_dr = df_err[["Audio_Song", "Artist", "Title", "Quadrant", "Duration", "Relevance"]].dropna().copy()
     X_dr = RobustScaler().fit_transform(sub_dr[["Duration", "Relevance"]])
     min_samples = 5
@@ -857,13 +811,11 @@ def tarefa_4_4_detetar_outliers(df):
         sils.append(float(silhouette_score(X_dr, km.labels_)))
     best_k = ks[int(np.argmax(sils))]
     eps_dr = 1.15
-
     db_dr = DBSCAN(eps=eps_dr, min_samples=min_samples).fit(X_dr)
     km_dr = KMeans(n_clusters=best_k, n_init=20, random_state=SEED).fit(X_dr)
     km_dists = np.linalg.norm(X_dr - km_dr.cluster_centers_[km_dr.labels_], axis=1)
     km_flag = km_dists > np.percentile(km_dists, 97.5)
     sub_dr["db_label"], sub_dr["km_label"], sub_dr["km_flag"] = db_dr.labels_, km_dr.labels_, km_flag
-
     sub_yr = df_err[["Audio_Song", "Artist", "Title", "ActualYear", "LowestYear_yr"]].dropna().copy()
     X_yr = RobustScaler().fit_transform(sub_yr[["ActualYear", "LowestYear_yr"]])
     db_yr = DBSCAN(eps=0.35, min_samples=5).fit(X_yr)
@@ -873,7 +825,6 @@ def tarefa_4_4_detetar_outliers(df):
     sub_yr["db_noise"] = db_yr.labels_ == -1
     sub_yr["km_flag"] = km_yr_flag
     sub_yr["yr_gap"] = sub_yr["ActualYear"] - sub_yr["LowestYear_yr"]
-
     # Curvas de escolha de parametros (4.4.2)
     fig, axes = plt.subplots(1, 3, figsize=(13.5, 4.0))
     axes[0].plot(k_dists, color="#2c3e50", lw=1.6)
@@ -896,7 +847,6 @@ def tarefa_4_4_detetar_outliers(df):
     fig.tight_layout()
     fig.savefig(os.path.join(OUT_DIR, "section04_multivariate_params.png"), dpi=160, bbox_inches="tight")
     plt.close(fig)
-
     # Comparacao lado a lado k-means vs DBSCAN (4.4.2-4.4.4)
     fig, axes = plt.subplots(2, 2, figsize=(12.5, 8.8))
     pal = ["#3498db", "#27ae60", "#9b59b6", "#f39c12", "#1abc9c"]
@@ -908,7 +858,6 @@ def tarefa_4_4_detetar_outliers(df):
     axes[0, 0].set_xlabel("Duration (s)")
     axes[0, 0].set_ylabel("Relevance")
     axes[0, 0].legend(fontsize=8)
-
     for c in sorted(sub_dr["db_label"].unique()):
         m = sub_dr["db_label"] == c
         if c == -1:
@@ -919,7 +868,6 @@ def tarefa_4_4_detetar_outliers(df):
     axes[0, 1].set_xlabel("Duration (s)")
     axes[0, 1].set_ylabel("Relevance")
     axes[0, 1].legend(fontsize=8)
-
     for c in range(3):
         m = (km_yr.labels_ == c) & (~km_yr_flag)
         axes[1, 0].scatter(sub_yr.loc[m, "ActualYear"], sub_yr.loc[m, "LowestYear_yr"], s=20, alpha=0.55, color=pal[c], label=f"Cluster {c}")
@@ -929,7 +877,6 @@ def tarefa_4_4_detetar_outliers(df):
     axes[1, 0].set_xlabel("ActualYear")
     axes[1, 0].set_ylabel("LowestYear")
     axes[1, 0].legend(fontsize=8)
-
     for c in sorted(np.unique(db_yr.labels_)):
         m = db_yr.labels_ == c
         if c == -1:
@@ -941,12 +888,10 @@ def tarefa_4_4_detetar_outliers(df):
     axes[1, 1].set_xlabel("ActualYear")
     axes[1, 1].set_ylabel("LowestYear")
     axes[1, 1].legend(fontsize=8)
-
     fig.suptitle("Seccao 4.4 — Comparacao Lado a Lado: k-means vs DBSCAN (Treino)", fontsize=12, fontweight="bold")
     fig.tight_layout()
     fig.savefig(os.path.join(OUT_DIR, "section04_kmeans_vs_dbscan.png"), dpi=160, bbox_inches="tight")
     plt.close(fig)
-
     res = {"univariados": uni_rows, "kmeans_best_k": best_k, "dbscan_dr_clusters": {str(k): int(v) for k, v in Counter(db_dr.labels_).items()}, "dbscan_dr_ruido": sub_dr[sub_dr["db_label"] == -1][["Audio_Song", "Artist", "Title", "Duration", "Relevance"]].to_dict(orient="records"), "dbscan_yr_ruido_top": sub_yr[sub_yr["db_noise"]].sort_values("yr_gap", ascending=False).head(8).to_dict(orient="records")}
     print("\n4.4 Outliers Univariados (Treino):")
     print(uni_df.to_string(index=False))
@@ -958,11 +903,8 @@ def tarefa_4_5_inspecionar_media(dataset_dir=None, metadata_df=None, test_songs_
     if dataset_dir is None: dataset_dir = DATASET_DIR
     if metadata_df is None: metadata_df = pd.read_csv(os.path.join(ECAC_DIR, "metadata.csv"), encoding="utf-8")
     if test_songs_df is None: test_songs_df = pd.read_csv(os.path.join(ECAC_DIR, "test_songs.csv"), encoding="utf-8")
-
     meta_d = metadata_df.drop_duplicates(subset=["Audio_Song"]).copy().reset_index(drop=True)
     test_ids = set(test_songs_df["Audio_Song"].astype(str))
-
-    # 1) Capas
     cov_rows = []
     hash_map = defaultdict(list)
     cov_missing = 0
@@ -980,7 +922,6 @@ def tarefa_4_5_inspecionar_media(dataset_dir=None, metadata_df=None, test_songs_
     rep_groups = {h: v for h, v in hash_map.items() if len(v) > 1}
     cross_cov_groups = sum(1 for v in rep_groups.values() if any(t for _, t in v) and any(not t for _, t in v))
     cross_cov_test_songs = sum(sum(1 for _, t in v if t) for v in rep_groups.values() if any(t for _, t in v) and any(not t for _, t in v))
-
     fig, ax = plt.subplots(figsize=(7.5, 5.0))
     sc_df = cov_df.groupby(["width", "height"]).size().reset_index(name="n")
     sc = ax.scatter(sc_df["width"], sc_df["height"], s=np.clip(sc_df["n"] * 2.5, 18, 420), c=np.log1p(sc_df["n"]), cmap="viridis", alpha=0.82, edgecolor="#222", lw=0.4)
@@ -994,8 +935,6 @@ def tarefa_4_5_inspecionar_media(dataset_dir=None, metadata_df=None, test_songs_
     fig.tight_layout()
     fig.savefig(os.path.join(OUT_DIR, "section04_cover_dimensions.png"), dpi=160, bbox_inches="tight")
     plt.close(fig)
-
-    # 2) Audio (com cache rapido se ja extraido)
     aud_csv = os.path.join(OUT_DIR, "section04_audio_media_stats.csv")
     if os.path.isfile(aud_csv) and len(pd.read_csv(aud_csv)) == len(meta_d): aud_df = pd.read_csv(aud_csv)
     else:
@@ -1009,7 +948,6 @@ def tarefa_4_5_inspecionar_media(dataset_dir=None, metadata_df=None, test_songs_
             aud_rows.append({"Audio_Song": sid, "sr": int(sr), "channels": int(data.shape[1]), "duration_s": round(len(mono) / float(sr), 3), "rms": float(np.sqrt(np.mean(mono ** 2))), "zcr": float(np.mean(np.diff(np.signbit(mono)))) if len(mono) > 1 else 0.0, "silence_frac": float(np.mean(np.abs(mono) < 1e-3))})
         aud_df = pd.DataFrame(aud_rows)
         aud_df.to_csv(aud_csv, index=False)
-
     fig, axes = plt.subplots(2, 2, figsize=(11.5, 6.5))
     for ax, (col, lbl) in zip(axes.ravel(), [("duration_s", "Duracao do excerto (s)"), ("rms", "Amplitude RMS"), ("zcr", "Taxa de cruzamento por zero"), ("silence_frac", "Fracao de quase-silencio")]):
         vals = aud_df[col].to_numpy()
@@ -1022,7 +960,6 @@ def tarefa_4_5_inspecionar_media(dataset_dir=None, metadata_df=None, test_songs_
     fig.tight_layout()
     fig.savefig(os.path.join(OUT_DIR, "section04_audio_stats.png"), dpi=160, bbox_inches="tight")
     plt.close(fig)
-
     non_30 = aud_df[(aud_df["duration_s"] < 28.0) | (aud_df["duration_s"] > 32.0)]
     res = {"capas_presentes": int(len(cov_df)), "capas_em_falta": int(cov_missing), "capas_modos": cov_df["mode"].value_counts().to_dict(), "grupos_capas_repetidas": int(len(rep_groups)), "ficheiros_capas_repetidas": int(sum(len(v) for v in rep_groups.values())), "grupos_capas_cruzam_fronteira_teste": int(cross_cov_groups), "musicas_teste_com_capa_identica_no_treino": int(cross_cov_test_songs), "audio_inspecionados": int(len(aud_df)), "audio_sample_rates": aud_df["sr"].value_counts().to_dict(), "audio_canais": aud_df["channels"].value_counts().to_dict(), "audio_duracao_min_med_max": [round(float(aud_df["duration_s"].min()), 3), round(float(aud_df["duration_s"].median()), 3), round(float(aud_df["duration_s"].max()), 3)], "audio_fora_30s": int(len(non_30)), "audio_fora_30s_exemplos": non_30[["Audio_Song", "duration_s", "sr", "rms"]].head(8).to_dict(orient="records")}
     print(f"\n4.5 Media: {res['capas_presentes']} capas ({res['capas_em_falta']} em falta), {res['grupos_capas_repetidas']} grupos repetidos ({res['grupos_capas_cruzam_fronteira_teste']} cruzam fronteira de teste = {res['musicas_teste_com_capa_identica_no_treino']} musicas de teste)")
@@ -1033,19 +970,15 @@ def tarefa_4_5_inspecionar_media(dataset_dir=None, metadata_df=None, test_songs_
 def tarefa_4_6_limpar_dataset_completo(meta_train, meta_test, dup_info=None):
     train_clean = meta_train.drop_duplicates().copy().reset_index(drop=True)
     test_clean = meta_test.drop_duplicates().copy().reset_index(drop=True)
-
     drop_fronteira = set(dup_info["remover_treino_fronteira"]) if dup_info else {"MT0000271454", "MT0001134958", "MT0001284282", "MT0002294387", "MT0003503243", "MT0007132421", "MT0011957429"}
     drop_interno = set(dup_info["remover_treino_interno"]) if dup_info else {"A114-120"}
     n_drop_front = int(train_clean["Audio_Song"].isin(drop_fronteira).sum())
     n_drop_int = int(train_clean["Audio_Song"].isin(drop_interno).sum())
     train_clean = train_clean[~train_clean["Audio_Song"].isin(drop_fronteira | drop_interno)].copy().reset_index(drop=True)
-
     train_clean["Artist_canonical"] = _normalizar_artistas(train_clean)
     test_clean["Artist_canonical"] = _normalizar_artistas(test_clean)
-
     train_clean, err_tr = tarefa_4_3_detetar_e_corrigir_erros(train_clean)
     test_clean, err_te = tarefa_4_3_detetar_e_corrigir_erros(test_clean)
-
     # Anular apenas extremos fisicamente impossiveis (limiares definidos no treino, nunca em merge_original/)
     tr_ext_dur = train_clean["Duration"] > 1000.0
     te_ext_dur = test_clean["Duration"] > 1000.0
@@ -1053,17 +986,14 @@ def tarefa_4_6_limpar_dataset_completo(meta_train, meta_test, dup_info=None):
     te_ext_rel = test_clean["Relevance"] > 1.6
     tr_ext_ay = train_clean["ActualYear"] < 1945.0
     te_ext_ay = test_clean["ActualYear"] < 1945.0
-
     train_clean.loc[tr_ext_dur, "Duration"] = np.nan
     test_clean.loc[te_ext_dur, "Duration"] = np.nan
     train_clean.loc[tr_ext_rel, "Relevance"] = np.nan
     test_clean.loc[te_ext_rel, "Relevance"] = np.nan
     train_clean.loc[tr_ext_ay, "ActualYear"] = np.nan
     test_clean.loc[te_ext_ay, "ActualYear"] = np.nan
-
     train_clean.to_csv(os.path.join(OUT_DIR, "section04_cleaned_train.csv"), index=False)
     test_clean.to_csv(os.path.join(OUT_DIR, "section04_cleaned_test.csv"), index=False)
-
     custos = [
         {"seccao": "4.1.1", "decisao": "Remover linhas identicas", "linhas_removidas_treino": int(meta_train.duplicated().sum()), "linhas_removidas_teste": int(meta_test.duplicated().sum()), "celulas_alteradas_treino": 0, "celulas_alteradas_teste": 0},
         {"seccao": "4.1.4", "decisao": "Remover contrapartes no treino de duplicados/remixes na fronteira de teste", "linhas_removidas_treino": n_drop_front, "linhas_removidas_teste": 0, "celulas_alteradas_treino": 0, "celulas_alteradas_teste": 0},
@@ -1085,13 +1015,11 @@ def tarefa_5_distribuicao_classes(meta_all, train_clean=None, test_clean=None):
     if train_clean is not None and test_clean is not None:
         dist_clean = pd.concat([train_clean["Quadrant"], test_clean["Quadrant"]]).value_counts().reindex(QUADRANTS)
     else: dist_clean = dist_uniq
-
     maior, menor = int(dist_uniq.max()), int(dist_uniq.min())
     razao = maior / menor
     classe_maj = str(dist_uniq.idxmax())
     acuracia_maj = maior / len(df_dedup)
     macro_f1_maj = float(f1_score(df_dedup["Quadrant"], [classe_maj] * len(df_dedup), average="macro"))
-
     fig, ax = plt.subplots(figsize=(8.2, 4.5))
     x = np.arange(len(QUADRANTS))
     w = 0.27
@@ -1111,7 +1039,6 @@ def tarefa_5_distribuicao_classes(meta_all, train_clean=None, test_clean=None):
     fig.tight_layout()
     fig.savefig(os.path.join(OUT_DIR, "section05_class_distribution.png"), dpi=160, bbox_inches="tight")
     plt.close(fig)
-
     res = {"distribuicao_unica": {q: int(dist_uniq[q]) for q in QUADRANTS}, "distribuicao_limpa": {q: int(dist_clean[q]) for q in QUADRANTS}, "razao": round(razao, 2), "classe_maioritaria": classe_maj, "acuracia_maioritaria": round(acuracia_maj, 4), "macro_f1_maioritaria": round(macro_f1_maj, 4), "balanced_accuracy_maioritaria": 0.25}
     print(f"\n5. Distribuicao de Classes (unicas={len(df_dedup)}): {res['distribuicao_unica']} | Razao={razao:.2f}:1")
     print(f" - Classificador Maioritario ({classe_maj}) -> Acuracia: {acuracia_maj*100:.2f}%, Macro-F1: {macro_f1_maj*100:.2f}%, BalAcc: 25.00%")
@@ -1126,15 +1053,12 @@ def tarefa_6_avaliar_limpeza_truth(meta_all=None, meta_train=None, truth_dir=Non
         tests = pd.read_csv(os.path.join(ECAC_DIR, "test_songs.csv"), encoding="utf-8")
         train_ids = set(meta_all.loc[~meta_all["Audio_Song"].isin(tests["Audio_Song"]), "Audio_Song"].astype(str))
     else: train_ids = set(meta_train["Audio_Song"].astype(str))
-
     tc = pd.read_csv(os.path.join(truth_dir, "truth_cells.csv"), encoding="utf-8")
     tr_rows = pd.read_csv(os.path.join(truth_dir, "truth_rows.csv"), encoding="utf-8")
-
     meta_d = meta_all.drop_duplicates().copy().reset_index(drop=True)
     meta_err, _, masks = tarefa_4_3_detetar_e_corrigir_erros(meta_d, return_masks=True)
     sids = meta_d["Audio_Song"].astype(str)
     tr_mask = sids.isin(train_ids)
-
     # Detetores da Seccao 4
     det_a1 = set(meta_all[meta_all.duplicated(keep="first")]["Audio_Song"].astype(str))
     meta_d["art_canon"] = _normalizar_artistas(meta_d)
@@ -1144,14 +1068,12 @@ def tarefa_6_avaliar_limpeza_truth(meta_all=None, meta_train=None, truth_dir=Non
         raw_a = str(r["Artist"])
         if (raw_a != art_modal[r["art_canon"]] or ("  " in raw_a) or (raw_a != raw_a.strip()) or (raw_a.islower() and len(raw_a) > 2) or (raw_a.isupper() and len(raw_a) > 4 and raw_a not in ("ABBA", "AC/DC", "INXS", "N.W.A", "R.E.M.")) or raw_a.lower().endswith(", the")):
             det_a2.add((r["Audio_Song"], "Artist"))
-
     suffix_pat = re.compile(r"(\s+-\s*(remaster|live|radio|single|album|remix|edit|acoustic|mono|stereo|version)|\s*[\(\[].*?(remaster|live|remix|edit|version).*?[\)\]])", re.I)
     det_a3 = set()
     for _, r in meta_d.iterrows():
         t = str(r["Title"])
         if ("  " in t) or (t != t.strip()) or (t.islower() and len(t) > 2) or (t.isupper() and len(t) > 4) or bool(suffix_pat.search(t)) or ("\u2019" in t):
             det_a3.add((r["Audio_Song"], "Title"))
-
     det_c1 = {(sid, "Duration") for sid in sids[masks["dur_ms"]]}
     det_c2 = {(sid, "Duration") for sid in sids[masks["dur_min"]]}
     det_c3 = {(sid, "Duration") for sid in sids[masks["dur_sentinela"]]} | {(sid, "ActualYear") for sid in sids[masks["ay_sentinela"] | masks["ay_nao_numerico"]]}
@@ -1160,7 +1082,6 @@ def tarefa_6_avaliar_limpeza_truth(meta_all=None, meta_train=None, truth_dir=Non
     det_c7 = set()
     for wcol in ("MoodsAllWeights", "GenreWeights", "ThemeWeights", "StyleWeights"):
         det_c7 |= {(sid, wcol) for sid in sids[masks[f"pesos_inconsistentes_{wcol}"]]}
-
     det_h_uni = ({(sid, "Duration") for sid in sids[meta_err["Duration"] > 1000.0]} | {(sid, "Relevance") for sid in sids[meta_err["Relevance"] > 1.6]} | {(sid, "ActualYear") for sid in sids[meta_err["ActualYear"] < 1945.0]})
     yr_sub = meta_err[["Audio_Song", "ActualYear", "LowestYear_yr"]].dropna()
     sc_yr = RobustScaler().fit(yr_sub[yr_sub["Audio_Song"].isin(train_ids)][["ActualYear", "LowestYear_yr"]])
@@ -1177,7 +1098,6 @@ def tarefa_6_avaliar_limpeza_truth(meta_all=None, meta_train=None, truth_dir=Non
         rec = tp / (tp + fn) if (tp + fn) else 1.0
         f1 = 2 * prec * rec / (prec + rec) if (prec + rec) else 0.0
         return {"familia": nome, "truth_n": len(true_s), "sinalizados": len(pred_s), "TP": tp, "FP": fp, "FN": fn, "precision": round(prec, 4), "recall": round(rec, 4), "f1": round(f1, 4)}
-
     eval_rows = [
         _eval("A1 (Duplicados exatos)", det_a1, set(tr_rows[tr_rows["defect_code"] == "A1"]["song_id"].astype(str))),
         _eval("A2 (Grafia artista)", det_a2, _tset(["A2"])),
@@ -1193,7 +1113,6 @@ def tarefa_6_avaliar_limpeza_truth(meta_all=None, meta_train=None, truth_dir=Non
     ]
     eval_df = pd.DataFrame(eval_rows)
     eval_df.to_csv(os.path.join(OUT_DIR, "section06_detector_evaluation.csv"), index=False)
-
     fig, ax = plt.subplots(figsize=(9.5, 5.0))
     x, w = np.arange(len(eval_df)), 0.38
     ax.bar(x - w / 2, eval_df["recall"], width=w, color="#2b6cb0", label="Recall")
@@ -1210,7 +1129,6 @@ def tarefa_6_avaliar_limpeza_truth(meta_all=None, meta_train=None, truth_dir=Non
     fig.tight_layout()
     fig.savefig(os.path.join(OUT_DIR, "section06_recall_by_family.png"), dpi=160, bbox_inches="tight")
     plt.close(fig)
-
     dur_raw = pd.to_numeric(meta_d["Duration"], errors="coerce")
     dur_tr = dur_raw[tr_mask].dropna().to_numpy(dtype=float)
     med_r, smad_r = float(np.median(dur_tr)), _scaled_mad(dur_tr)
@@ -1222,7 +1140,6 @@ def tarefa_6_avaliar_limpeza_truth(meta_all=None, meta_train=None, truth_dir=Non
     op_m = y_score_mad > 3.5
     op_tp = int(np.sum(op_m & (y_true_anom == 1)))
     op_p, op_r = op_tp / max(int(op_m.sum()), 1), op_tp / max(int(y_true_anom.sum()), 1)
-
     fig, ax = plt.subplots(figsize=(7.2, 4.8))
     ax.plot(rec_c, prec_c, color="#2b6cb0", lw=2.0, label=f"MAD |M| em Duration bruto (AP={ap:.3f})")
     ax.scatter([op_r], [op_p], color="#c0392b", s=95, zorder=5, label=f"Ponto operativo |M|>3.5 (P={op_p:.2f}, R={op_r:.2f})")
@@ -1236,7 +1153,6 @@ def tarefa_6_avaliar_limpeza_truth(meta_all=None, meta_train=None, truth_dir=Non
     fig.tight_layout()
     fig.savefig(os.path.join(OUT_DIR, "section06_pr_curve.png"), dpi=160, bbox_inches="tight")
     plt.close(fig)
-
     all_truth = set(zip(tc["song_id"].astype(str), tc["column"].astype(str)))
     fp10 = []
     for sid, col in sorted(det_c3 - all_truth)[:4]:
@@ -1252,12 +1168,10 @@ def tarefa_6_avaliar_limpeza_truth(meta_all=None, meta_train=None, truth_dir=Non
             if len(fp10) >= 10: break
     fp10_df = pd.DataFrame(fp10[:10])
     fp10_df.to_csv(os.path.join(OUT_DIR, "section06_ten_unlisted_flagged.csv"), index=False)
-
     imp_cols = ["Duration", "Relevance", "ActualYear", "Year_yr", "LowestYear_yr"]
     X_tr_i = meta_err.loc[tr_mask, imp_cols].copy()
     X_all_i = meta_err[imp_cols].copy()
     idx_map = {sid: idx for idx, sid in enumerate(sids)}
-
     imputers = {"Media": SimpleImputer(strategy="mean"), "Mediana": SimpleImputer(strategy="median"), "KNNImputer (k=5, escalado)": ("scaled", KNNImputer(n_neighbors=5)), "IterativeImputer (MICE)": ("scaled", IterativeImputer(random_state=SEED, max_iter=20))}
     rec_mats = {}
     for nome, obj in imputers.items():
@@ -1267,7 +1181,6 @@ def tarefa_6_avaliar_limpeza_truth(meta_all=None, meta_train=None, truth_dir=Non
             rec = sc.inverse_transform(imp.transform(sc.transform(X_all_i)))
         else: rec = obj.fit(X_tr_i).transform(X_all_i)
         rec_mats[nome] = pd.DataFrame(rec, columns=imp_cols, index=meta_err.index)
-
     imp_bench = []
     for code, col, mec in [("B4", "Relevance", "MCAR"), ("B1", "Duration", "MNAR"), ("B2", "ActualYear", "MAR (n musicas artista)")]:
         sub_t = tc[tc["defect_code"] == code]
@@ -1280,7 +1193,6 @@ def tarefa_6_avaliar_limpeza_truth(meta_all=None, meta_train=None, truth_dir=Non
             imp_bench.append({"codigo": code, "coluna": col, "mecanismo": mec, "n": len(y_true), "metodo": nome, "MAE": round(float(mean_absolute_error(y_true, y_hat)), 4), "RMSE": round(float(root_mean_squared_error(y_true, y_hat)), 4), "Bias": round(float(np.mean(y_hat - y_true)), 4)})
     imp_df = pd.DataFrame(imp_bench)
     imp_df.to_csv(os.path.join(OUT_DIR, "section06_imputation_benchmark.csv"), index=False)
-
     print("\n6.1 Avaliacao dos Detetores vs truth/:")
     print(eval_df.to_string(index=False))
     print(f" - Curva PR (MAD em Duration): AP={ap:.4f} | Ponto operativo |M|>3.5: P={op_p:.3f}, R={op_r:.3f}")
@@ -1300,7 +1212,6 @@ def _nested_cv_simples(X, y, cv_splitter, groups=None, scale=False, per_column=F
         y_tr, y_val = y_idx[tr_idx], y_idx[val_idx]
         g_tr = groups[tr_idx] if groups is not None else None
         inner_cv = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=fold) if g_tr is not None else StratifiedKFold(n_splits=5, shuffle=True, random_state=fold)
-
         scores = {cfg: [] for cfg in GRELHA}
         in_splits = inner_cv.split(X_tr, y_tr, g_tr) if g_tr is not None else inner_cv.split(X_tr, y_tr)
         for in_tr, in_val in in_splits:
@@ -1314,7 +1225,6 @@ def _nested_cv_simples(X, y, cv_splitter, groups=None, scale=False, per_column=F
             preds_grid = _prever_grelha(Xi_tr, y_tr[in_tr], Xi_val, n_c)
             for cfg, pred in preds_grid.items():
                 scores[cfg].append(f1_score(y_tr[in_val], pred, labels=labels, average="macro", zero_division=0))
-
         best_param = max(GRELHA, key=lambda c: np.mean(scores[c]) if scores[c] else -1.0)
         imp = IterativeImputer(random_state=SEED, max_iter=15, add_indicator=True) if per_column else SimpleImputer(strategy="median")
         X_tr_p = imp.fit_transform(X_tr)
@@ -1335,7 +1245,6 @@ def tarefa_7_classificador_knn_baseline(meta_train_df):
     X = df[num_cols].to_numpy(dtype=float)
     y = df["Quadrant"].to_numpy()
     skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=SEED)
-
     accs_k5, f1s_k5 = [], []
     for tr_idx, val_idx in skf.split(X, y):
         imp = SimpleImputer(strategy="median")
@@ -1344,10 +1253,8 @@ def tarefa_7_classificador_knn_baseline(meta_train_df):
         preds = KNeighborsClassifier(n_neighbors=5, metric="euclidean", weights="uniform").fit(X_tr, y[tr_idx]).predict(X_val)
         accs_k5.append(float(accuracy_score(y[val_idx], preds)))
         f1s_k5.append(float(f1_score(y[val_idx], preds, average="macro", zero_division=0)))
-
     tuned = _nested_cv_simples(X, y, skf, groups=None, scale=False, per_column=False)
     teste_stat = _corrected_resampled_t(tuned["f1_folds"], f1s_k5, n_test_over_n_train=0.25)
-
     res = {"num_cols_as_read": num_cols, "k5_acc": float(np.mean(accs_k5)), "k5_acc_std": float(np.std(accs_k5)), "k5_f1": float(np.mean(f1s_k5)), "k5_f1_std": float(np.std(f1s_k5)), "tuned_acc": tuned["accuracy"], "tuned_acc_std": tuned["accuracy_std"], "tuned_f1": tuned["macro_f1"], "tuned_f1_std": tuned["macro_f1_std"], "f1_folds_tuned": tuned["f1_folds"], "f1_folds_k5": f1s_k5, "best_params": tuned["hyperparameters"], "nadeau_bengio_tuned_vs_k5": teste_stat}
     print(f"\n7. kNN Baseline (colunas numericas como lidas = {num_cols}):")
     print(f" - k=5 fixo        -> Acuracia: {res['k5_acc']*100:.2f}% ± {res['k5_acc_std']*100:.2f}% | Macro-F1: {res['k5_f1']*100:.2f}% ± {res['k5_f1_std']*100:.2f}%")
@@ -1363,10 +1270,8 @@ def tarefa_8_protocolo_validacao_experiencia(meta_train_df):
     X = df[num_cols].to_numpy(dtype=float)
     y = df["Quadrant"].to_numpy()
     artists = _normalizar_artistas(df).to_numpy()
-
     strat = _nested_cv_simples(X, y, StratifiedKFold(n_splits=5, shuffle=True, random_state=SEED), groups=None)
     disjoint = _nested_cv_simples(X, y, StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=SEED), groups=artists)
-
     gap_acc = (strat["accuracy"] - disjoint["accuracy"]) * 100.0
     gap_f1 = (strat["macro_f1"] - disjoint["macro_f1"]) * 100.0
     res = {"stratified_acc": strat["accuracy"], "stratified_acc_std": strat["accuracy_std"], "stratified_f1": strat["macro_f1"], "stratified_f1_std": strat["macro_f1_std"], "stratified_params": strat["hyperparameters"], "disjoint_acc": disjoint["accuracy"], "disjoint_acc_std": disjoint["accuracy_std"], "disjoint_f1": disjoint["macro_f1"], "disjoint_f1_std": disjoint["macro_f1_std"], "disjoint_params": disjoint["hyperparameters"], "gap_acc_pp": round(gap_acc, 2), "gap_f1_pp": round(gap_f1, 2)}
@@ -1428,31 +1333,24 @@ def tarefa_9_efeito_preprocessamento(meta_train_df):
     raw_df = meta_train_df.drop_duplicates(subset=["Audio_Song"]).copy().reset_index(drop=True)
     raw_num_cols = raw_df.select_dtypes(include=[np.number]).columns.tolist()
     all_clean = _preparar_subconjunto_9(meta_train_df, family="all")
-
     conditions = {"raw": _avaliar_knn_artist_disjoint(raw_df, scale=False, per_column=False, cols_override=raw_num_cols), "cleaned": _avaliar_knn_artist_disjoint(all_clean, scale=False, per_column=False), "cleaned_imputed_per_column": _avaliar_knn_artist_disjoint(all_clean, scale=False, per_column=True), "cleaned_imputed_StandardScaler": _avaliar_knn_artist_disjoint(all_clean, scale=True, per_column=True, scaler_cls=StandardScaler), "cleaned_imputed_RobustScaler": _avaliar_knn_artist_disjoint(all_clean, scale=True, per_column=True, scaler_cls=RobustScaler), "cleaned_imputed_scaled_sem_Relevance": _avaliar_knn_artist_disjoint(all_clean, scale=True, per_column=True, scaler_cls=RobustScaler, cols_override=["Duration", "ActualYear", "LowestYear_yr", "Year_yr"])}
-
     defect_results = {}
     for fam in ("duplicates", "missing", "errors", "outliers"):
         fam_df = _preparar_subconjunto_9(meta_train_df, family=fam)
         defect_results[fam] = _avaliar_knn_artist_disjoint(fam_df, scale=False, per_column=(fam == "missing"), cols_override=(raw_num_cols if fam in ("duplicates", "outliers") else None))
     defect_results["media"] = conditions["raw"]
-
     step_table, prev = [], None
     for name, r in conditions.items():
         diff = None if prev is None else (r["macro_f1"] - prev)
         step_table.append({"step": name, "accuracy": r["accuracy"], "accuracy_std": r["accuracy_std"], "macro_f1": r["macro_f1"], "macro_f1_std": r["macro_f1_std"], "difference": diff, "chosen_hyperparameters": str(r["hyperparameters"])})
         if name in ("raw", "cleaned", "cleaned_imputed_per_column", "cleaned_imputed_StandardScaler"): prev = r["macro_f1"]
-
     raw_f1 = conditions["raw"]["macro_f1"]
     defect_table = [{"cleaning_family": fam, "accuracy": r["accuracy"], "macro_f1": r["macro_f1"], "difference_from_raw": r["macro_f1"] - raw_f1, "chosen_hyperparameters": str(r["hyperparameters"])} for fam, r in defect_results.items()]
-
     # Teste estatistico emparelhado (Nadeau-Bengio) entre raw e cleaned+imputed+scaled
     nb_scale_vs_imp = _corrected_resampled_t(conditions["cleaned_imputed_StandardScaler"]["f1_folds"], conditions["cleaned_imputed_per_column"]["f1_folds"])
-
     pd.DataFrame(step_table).to_csv(os.path.join(OUT_DIR, "section9_steps.csv"), index=False)
     pd.DataFrame(defect_table).to_csv(os.path.join(OUT_DIR, "section9_defect_families.csv"), index=False)
     _save_json({"steps": step_table, "defect_families": defect_table, "nadeau_bengio_scale_vs_imp": nb_scale_vs_imp}, os.path.join(OUT_DIR, "section09_exp2.json"))
-
     print("\n9. Experiencia 2 — Efeito do Pre-Processamento (Artist-Disjoint Nested CV):")
     print(pd.DataFrame(step_table)[["step", "accuracy", "macro_f1", "macro_f1_std", "difference"]].round(4).to_string(index=False))
     print("\n9.4 Um passo por familia de defeito:")
@@ -1460,13 +1358,12 @@ def tarefa_9_efeito_preprocessamento(meta_train_df):
     return {"steps": step_table, "defect_families": defect_table, "nadeau_bengio_scale_vs_imp": nb_scale_vs_imp}
 
 # Tarefa 10 - Representacoes
-AUDIO_NAMES = (
-    ["tempo_bpm", "onset_mean", "onset_std", "beat_count"]                    # rhythm
-    + ["rms_mean", "rms_std"]                                                 # dynamics
-    + ["zcr_mean", "zcr_std", "centroid_mean", "centroid_std", "rolloff_mean", "rolloff_std", "flatness_mean", "flatness_std"]        # tone colour
+AUDIO_NAMES = (["tempo_bpm", "onset_mean", "onset_std", "beat_count"]# rhythm
+    + ["rms_mean", "rms_std"]# dynamics
+    + ["zcr_mean", "zcr_std", "centroid_mean", "centroid_std", "rolloff_mean", "rolloff_std", "flatness_mean", "flatness_std"]# tone colour
     + [f"mfcc_mean_{i+1}" for i in range(13)] + [f"mfcc_std_{i+1}" for i in range(13)]
-    + [f"chroma_mean_{i+1}" for i in range(12)] + [f"chroma_std_{i+1}" for i in range(12)]  # harmony
-    + [f"contrast_mean_{i+1}" for i in range(7)]                              # texture
+    + [f"chroma_mean_{i+1}" for i in range(12)] + [f"chroma_std_{i+1}" for i in range(12)]# harmony
+    + [f"contrast_mean_{i+1}" for i in range(7)]# texture
 )
 LYRICS_NAMES = [
     "word_count", "unique_word_ratio", "long_word_ratio",                     # content
@@ -1489,10 +1386,8 @@ COVER_GROUP = ["colour"] * 11 + ["texture"] * 4 + ["composition"] * 4
 AUDIO_EXPECTED_AXIS = (["arousal"] * 4 + ["arousal"] * 2 + ["arousal"] * 8 + ["arousal"] * 26 + ["valence"] * 24 + ["arousal"] * 7)
 LYRICS_EXPECTED_AXIS = (["arousal", "neither", "neither", "valence", "valence"] + ["neither", "arousal", "arousal", "arousal", "valence", "valence"] + ["arousal", "neither", "arousal", "valence"])
 COVER_EXPECTED_AXIS = (["valence"] * 3 + ["arousal"] * 3 + ["valence", "arousal", "valence", "arousal", "arousal"] + ["arousal", "arousal", "arousal", "arousal"] + ["arousal", "valence", "neither", "neither"])
-
 META_NUM_NAMES = ["Duration", "ActualYear", "LowestYear_yr", "Year_yr"]
 META_TAG_COLS = ["Genres", "Styles"]
-
 POSITIVE = {"love", "happy", "joy", "dance", "sweet", "beautiful", "smile", "light", "free", "dream", "alive", "shine", "sun", "heaven", "kiss", "party", "fun", "good", "hope", "wonderful"}
 NEGATIVE = {"sad", "hate", "pain", "cry", "death", "dark", "lonely", "broken", "tears", "fear", "die", "kill", "hell", "blood", "hurt", "alone", "angry", "scream", "war", "dead"}
 FIRST_PERSON = {"i", "me", "my", "mine", "we", "our", "ours", "myself"}
@@ -1570,7 +1465,6 @@ def _engineered_matrices(ids, lyric_ids, cache_dir=None):
     ids_f = os.path.join(cdir, "section10_ids.npy")
     lids_f = os.path.join(cdir, "section10_lyric_ids.npy")
     expected = {"audio": (len(ids), len(AUDIO_NAMES)), "lyrics": (len(ids), len(LYRICS_NAMES)), "cover": (len(ids), len(COVER_NAMES))}
-
     if os.path.isfile(ids_f) and os.path.isfile(lids_f):
         if np.array_equal(np.load(ids_f), ids) and np.array_equal(np.load(lids_f), lyric_ids):
             if all(os.path.isfile(f) for f in files.values()):
@@ -1578,12 +1472,10 @@ def _engineered_matrices(ids, lyric_ids, cache_dir=None):
                 if all(mats[k].shape == expected[k] for k in files):
                     print(f"  Engineered features ({cdir}): carregadas da cache ({len(ids)} musicas)")
                     return mats["audio"], mats["lyrics"], mats["cover"]
-
     t0 = time.time()
     aud_paths = [_encontrar_ficheiro_media(os.path.join(DATASET_DIR, "audio"), sid, ".mp3") for sid in ids]
     lyr_paths = [_encontrar_ficheiro_media(os.path.join(DATASET_DIR, "lyrics"), lid, ".txt") for lid in lyric_ids]
     cov_paths = [_encontrar_ficheiro_media(os.path.join(DATASET_DIR, "album_covers"), sid, ".jpg") for sid in ids]
-
     # Audio em paralelo (ate 8 workers CPU) para rapidez mantendo determinismo exato por ordem
     n_workers = min(8, os.cpu_count() or 4)
     print(f"  A extrair features engineered de audio ({len(ids)} musicas, {n_workers} workers)...")
@@ -1592,7 +1484,6 @@ def _engineered_matrices(ids, lyric_ids, cache_dir=None):
     L = np.asarray([_lyrics_features(p) for p in lyr_paths], dtype=np.float32)
     C = np.asarray([_cover_features(p) for p in cov_paths], dtype=np.float32)
     print(f"  Engineered extraidas em {time.time() - t0:.1f}s")
-
     for k, m in zip(("audio", "lyrics", "cover"), (A, L, C)):
         np.save(files[k], m)
     np.save(ids_f, np.asarray(ids))
@@ -1602,7 +1493,6 @@ def _engineered_matrices(ids, lyric_ids, cache_dir=None):
 def _learned_matrices_oficiais(ids, lyric_ids, cache_dir=None):
     from ecac_extractors import AudioEmbedder, CoverEmbedder, LyricsEmbedder
     from ecac_extractors.covers import load_image as _load_cover_image
-
     cdir = cache_dir or OUT_DIR
     os.makedirs(cdir, exist_ok=True)
     f_a = os.path.join(cdir, "section10_learned_audio_panns.npy")
@@ -1610,7 +1500,6 @@ def _learned_matrices_oficiais(ids, lyric_ids, cache_dir=None):
     f_c = os.path.join(cdir, "section10_learned_cover_resnet50.npy")
     f_ids = os.path.join(cdir, "section10_learned_ids.npy")
     f_meta = os.path.join(cdir, "section10_models_used.json")
-
     if all(os.path.isfile(p) for p in (f_a, f_l, f_c, f_ids, f_meta)) and np.array_equal(np.load(f_ids), ids):
         Aa, Ll, Cc = np.load(f_a), np.load(f_l), np.load(f_c)
         if Aa.shape == (len(ids), 2048) and Ll.shape == (len(ids), 384) and Cc.shape == (len(ids), 2048):
@@ -1618,11 +1507,9 @@ def _learned_matrices_oficiais(ids, lyric_ids, cache_dir=None):
             with open(f_meta, encoding="utf-8") as fh:
                 models_used = json.load(fh)
             return Aa, Ll, Cc, models_used
-
     torch.set_num_threads(min(os.cpu_count() or 8, 16))
     models_folder = os.environ.get("ECAC_MODELS_DIR") or None
     models_used = {}
-
     # 1) Audio: PANNs CNN14
     t0 = time.time()
     if os.path.isfile(f_a) and os.path.isfile(f_ids) and np.array_equal(np.load(f_ids), ids) and np.load(f_a).shape == (len(ids), 2048):
@@ -1672,7 +1559,6 @@ def _learned_matrices_oficiais(ids, lyric_ids, cache_dir=None):
     np.save(f_l, Ll)
     models_used["lyrics"] = {"card": lyr_emb.card(), "elapsed_s": round(time.time() - t0, 1), "failed": failed_l, "pieces_distribution": dict(sorted(pieces_c.items())), "lyrics_longer_than_254_wp": int(sum(n > lyr_emb.max_tokens - 2 for n in wp_list)), "median_word_pieces": float(np.median(wp_list)) if wp_list else None}
     print(f"    MiniLM-L6-v2 (chunks): {len(ids)} letras em {time.time() - t0:.1f}s (>{lyr_emb.max_tokens-2} tokens: {models_used['lyrics']['lyrics_longer_than_254_wp']})")
-
     # 3) Covers: ResNet-50 IMAGENET1K_V2 (em batches de 32)
     t0 = time.time()
     print(f"  [10.2] A extrair embeddings Capas (ResNet-50 IMAGENET1K_V2, {len(ids)} musicas)...")
@@ -1728,29 +1614,23 @@ def tarefa_10_representacoes(meta_train_df, meta_test_df, meta_all_df):
     train_mask = ~meta_clean["Audio_Song"].astype(str).isin(test_ids).to_numpy()
     ids = meta_clean["Audio_Song"].astype(str).tolist()
     lyric_ids = meta_clean["Lyric_Song"].astype(str).tolist()
-
     A, L, C = _engineered_matrices(ids, lyric_ids, cache_dir=OUT_DIR)
-
     A_l, L_l, C_l, models_used = _learned_matrices_oficiais(ids, lyric_ids, cache_dir=OUT_DIR)
-
     # Numericas limpas: Duration, ActualYear, LowestYear_yr, Year_yr
     # Tags (Genres, Styles) guardadas como texto para multi-hot ajustado DENTRO DE CADA DOBRA!
     meta_num = meta_clean[META_NUM_NAMES].to_numpy(dtype=np.float32)
     meta_tags = meta_clean[["Audio_Song", "Genres", "Styles"]].copy()
     meta_tags["Genres"] = meta_tags["Genres"].fillna("").astype(str)
     meta_tags["Styles"] = meta_tags["Styles"].fillna("").astype(str)
-
     np.save(os.path.join(OUT_DIR, "section10_ids.npy"), np.asarray(ids))
     np.save(os.path.join(OUT_DIR, "section10_lyric_ids.npy"), np.asarray(lyric_ids))
     np.save(os.path.join(OUT_DIR, "section10_train_mask.npy"), train_mask)
     np.save(os.path.join(OUT_DIR, "section10_metadata_num.npy"), meta_num)
     meta_tags.to_csv(os.path.join(OUT_DIR, "section10_metadata_tags.csv"), index=False)
-
     av = pd.read_csv(os.path.join(ECAC_DIR, "av_values.csv"))[["Audio_Song", "Valence", "Arousal"]].drop_duplicates("Audio_Song")
     av_aligned = meta_clean[["Audio_Song"]].merge(av, on="Audio_Song", how="left")
     val_tr = av_aligned["Valence"].to_numpy(dtype=float)[train_mask]
     aro_tr = av_aligned["Arousal"].to_numpy(dtype=float)[train_mask]
-
     doc_rows = []
     comp_map = {"rhythm": "librosa onset_strength + beat_track (22.05 kHz mono, 30s)", "dynamics": "librosa rms (frame=2048, hop=512, peak-normalized)", "tone_colour": "librosa zcr/centroid/rolloff/flatness + 13 MFCCs (mean, std)", "harmony": "librosa chroma_stft 12 pitch classes (mean, std)", "texture": "librosa spectral_contrast 7 bands (mean)" , "content": "regex tokenizacao letras (contagem, diversidade lexical, palavras >=8 chars)", "semantics": "lexico fixo positivo/negativo (20 palavras cada, stateless)", "style": "estatisticas ortograficas/pontuacao e pronomes 1a pessoa", "song_structure": "linhas, estrofes, palavras/linha e taxa de repeticao", "colour": "PIL RGB/HSV mean e std em 224x224", "composition": "gradiente finito (>40), brilho central e simetrias L/R e T/B"}
     for domain, names, groups, exp_axes, M in (("audio", AUDIO_NAMES, AUDIO_GROUP, AUDIO_EXPECTED_AXIS, A), ("lyrics", LYRICS_NAMES, LYRICS_GROUP, LYRICS_EXPECTED_AXIS, L), ("cover", COVER_NAMES, COVER_GROUP, COVER_EXPECTED_AXIS, C)):
@@ -1764,11 +1644,9 @@ def tarefa_10_representacoes(meta_train_df, meta_test_df, meta_all_df):
             else: obs_axis = "valence" if av_abs > aa_abs else "arousal"
             comp = "skimage GLCM (levels=64) + entropia luminancia" if (domain == "cover" and g == "texture") else comp_map[g]
             doc_rows.append({"domain": domain, "feature": n, "group": g, "computation": comp, "expected_axis": ea, "pearson_valence": round(rv, 4) if np.isfinite(rv) else np.nan, "pearson_arousal": round(ra, 4) if np.isfinite(ra) else np.nan, "spearman_valence": round(rhov, 4) if np.isfinite(rhov) else np.nan, "spearman_arousal": round(rhoa, 4) if np.isfinite(rhoa) else np.nan, "observed_axis": obs_axis, "matches_expected": (obs_axis == ea)})
-
     feat_df = pd.DataFrame(doc_rows)
     feat_df.to_csv(os.path.join(OUT_DIR, "section10_feature_documentation.csv"), index=False)
     feat_df.to_csv(os.path.join(OUT_DIR, "section10_feature_axis_correlations.csv"), index=False)
-
     q_tr = meta_clean["Quadrant"].to_numpy()[train_mask]
     top_feats = []
     for dom, names, M in (("audio", AUDIO_NAMES, A), ("lyrics", LYRICS_NAMES, L), ("cover", COVER_NAMES, C)):
@@ -1787,7 +1665,6 @@ def tarefa_10_representacoes(meta_train_df, meta_test_df, meta_all_df):
     fig.tight_layout()
     fig.savefig(os.path.join(OUT_DIR, "section10_best_features_by_class.png"), dpi=160, bbox_inches="tight")
     plt.close(fig)
-
     fig, axes = plt.subplots(1, 3, figsize=(15, 4.5))
     for ax, (dom, names, M) in zip(axes, [("Audio (71)", AUDIO_NAMES, A), ("Lyrics (15)", LYRICS_NAMES, L), ("Cover (19)", COVER_NAMES, C)]):
         corr_m = pd.DataFrame(M[train_mask], columns=names).corr().fillna(0.0).to_numpy()
@@ -1797,7 +1674,6 @@ def tarefa_10_representacoes(meta_train_df, meta_test_df, meta_all_df):
     fig.suptitle("Seccao 10.1 — Matrizes de Correlacao por Dominio (Treino)", fontsize=11.5, fontweight="bold")
     fig.savefig(os.path.join(OUT_DIR, "section10_correlation_matrices.png"), dpi=150, bbox_inches="tight")
     plt.close(fig)
-
     nan_rate = lambda M: round(float(np.mean(np.isnan(M).any(axis=1))), 4)
     # Contagem de tags multi-hot no treino apenas para documentacao (ajuste real acontece dentro de cada dobra CV!)
     tag_vocab_train = {}
@@ -1805,7 +1681,6 @@ def tarefa_10_representacoes(meta_train_df, meta_test_df, meta_all_df):
         v = CountVectorizer(tokenizer=_comma_tokenizer, token_pattern=None, binary=True, min_df=3)
         v.fit(meta_tags.loc[train_mask, col])
         tag_vocab_train[col] = len(v.vocabulary_)
-
     rep_table = pd.DataFrame([
         {"domain": "audio", "family": "engineered", "dimension": A.shape[1], "rows_with_nan": nan_rate(A), "cost": "librosa 30s @22.05 kHz (stateless)"},
         {"domain": "lyrics", "family": "engineered", "dimension": L.shape[1], "rows_with_nan": nan_rate(L), "cost": "regex + lexico fixo (<1s total, stateless)"},
@@ -1816,14 +1691,12 @@ def tarefa_10_representacoes(meta_train_df, meta_test_df, meta_all_df):
         {"domain": "cover", "family": "learned (ResNet-50 V2)", "dimension": C_l.shape[1], "rows_with_nan": nan_rate(C_l), "cost": f"ResNet-50 IMAGENET1K_V2 ({models_used['covers']['elapsed_s']}s)"},
     ])
     rep_table.to_csv(os.path.join(OUT_DIR, "section10_representation_matrices.csv"), index=False)
-
     model_table = pd.DataFrame([
         {"domain": "audio", "model": models_used["audio"]["card"]["model"], "version": (models_used["audio"]["card"].get("checkpoint") or {}).get("sha256", "Cnn14_mAP=0.431.pth")[:16], "source": models_used["audio"]["card"]["source"], "trained_on": models_used["audio"]["card"]["trained_on"], "input_transform": "mono, 32 kHz soxr, janelas 10s, log-mel 64 bandas (50Hz-14kHz), media 2048D", "lost": "estereo, <50Hz e >14kHz, dinamica/arco temporal (media), afinacao fina"},
         {"domain": "lyrics", "model": models_used["lyrics"]["card"]["model"], "version": str(models_used["lyrics"]["card"].get("commit", "latest"))[:16], "source": models_used["lyrics"]["card"]["source"], "trained_on": models_used["lyrics"]["card"]["trained_on"], "input_transform": "UTF-8, chunks por linhas <=254 word pieces, media ponderada normalizada L2 (384D)", "lost": "estrutura global entre chunks, prosodia/entrega vocal, polaridade/antonimos"},
         {"domain": "cover", "model": models_used["covers"]["card"]["model"], "version": "IMAGENET1K_V2", "source": models_used["covers"]["card"]["source"], "trained_on": models_used["covers"]["card"]["trained_on"], "input_transform": "RGB (sem alpha), resize lado menor 232px, center crop 224x224, norm ImageNet (2048D)", "lost": "bordas/aspect ratio (crop central), canal alpha, tipografia fina, composicao espacial (GAP)"},
     ])
     model_table.to_csv(os.path.join(OUT_DIR, "section10_learned_models.csv"), index=False)
-
     print("\n10. REPRESENTACOES (sem leakage em metadados + ecac_extractors oficiais):")
     print(rep_table.to_string(index=False))
     print(f" - 10.1 Concordancia eixo esperado vs observado (treino): {feat_df['matches_expected'].mean()*100:.1f}% ({int(feat_df['matches_expected'].sum())}/{len(feat_df)})")
@@ -1831,14 +1704,12 @@ def tarefa_10_representacoes(meta_train_df, meta_test_df, meta_all_df):
         print(f"   * {dom:6s}: max |r| valence={g['pearson_valence'].abs().max():.3f}, arousal={g['pearson_arousal'].abs().max():.3f}, concordancia={g['matches_expected'].mean()*100:.1f}%")
     print(f" - 10.5 Tags multi-hot (vocabulario ajustado dentro de cada dobra CV; referencia treino): {tag_vocab_train}")
     return {"feature_table": feat_df, "representation_table": rep_table, "model_table": model_table, "models_used": models_used, "matrices": {"audio_eng": A, "lyrics_eng": L, "cover_eng": C, "meta_num": meta_num, "meta_tags": meta_tags, "audio_learned": A_l, "lyrics_learned": L_l, "cover_learned": C_l}, "train_mask": train_mask}
-
 # Tarefa 11 - Selecao e transformacao
 N_SELECT = 20
 K_WRAPPER = 15
 SEL_DIMS = [3, 5, 10, 20, 40]
 LDA_DIM = 3
 SELECAO_PARA_12 = "filter"
-
 ENGINEERED_BLOCKS = ["audio_eng", "lyrics_eng", "cover_eng", "meta_num", "meta_tags"]
 LEARNED_BLOCKS = ["audio_learned", "lyrics_learned", "cover_learned"]
 REPRESENTACOES = {"engineered": ENGINEERED_BLOCKS, "learned": LEARNED_BLOCKS, "both": ENGINEERED_BLOCKS + LEARNED_BLOCKS}
@@ -1864,7 +1735,6 @@ class PreparadorMultimodal(BaseEstimator, TransformerMixin):
         self.feature_names_out_ = []
         self.block_of_feature_ = []
         weights = []
-
         # Blocos numericos / embeddings
         for bname, cols in self.numeric_slices:
             arr = X_df[cols].to_numpy(dtype=float)
@@ -1881,7 +1751,6 @@ class PreparadorMultimodal(BaseEstimator, TransformerMixin):
             self.block_of_feature_.extend([bname] * len(cols))
             w = (1.0 / np.sqrt(len(cols))) if self.weight_blocks else 1.0
             weights.extend([w] * len(cols))
-
         # Blocos de tags (multi-hot ajustado APENAS na dobra de treino!)
         if self.tag_cols:
             tag_blocks_n = 0
@@ -1915,7 +1784,6 @@ class PreparadorMultimodal(BaseEstimator, TransformerMixin):
             else:
                 self.means_["_tags"] = np.zeros(0)
                 self.scales_["_tags"] = np.ones(0)
-
         self.weights_ = np.asarray(weights, dtype=float)
         return self
 
@@ -1925,7 +1793,6 @@ class PreparadorMultimodal(BaseEstimator, TransformerMixin):
             arr = X_df[cols].to_numpy(dtype=float)
             filled = np.where(np.isnan(arr), self.medians_[bname], arr)
             parts.append((filled - self.means_[bname]) / self.scales_[bname])
-
         if self.tag_cols:
             tag_mats = []
             for tcol in self.tag_cols:
@@ -1936,7 +1803,6 @@ class PreparadorMultimodal(BaseEstimator, TransformerMixin):
             if tag_mats:
                 M_tags = np.hstack(tag_mats)
                 parts.append((M_tags - self.means_["_tags"]) / self.scales_["_tags"])
-
         Z = np.hstack(parts) if parts else np.zeros((len(X_df), 0), dtype=float)
         return Z * self.weights_
 
@@ -2000,7 +1866,6 @@ class SafeLDA(BaseEstimator, TransformerMixin):
         k = max(1, min(int(self.n_components), len(classes) - 1, d))
         self.lda_ = None
         self.scalings_ = None
-
         if d > max(n, 600):
             try:
                 priors = np.bincount(y_t) / float(n)
@@ -2019,15 +1884,12 @@ class SafeLDA(BaseEstimator, TransformerMixin):
                 cap = Aw_inv @ Aw.T
                 cap[np.diag_indices_from(cap)] += 1.0
                 cho = scipy_linalg.cho_factor(cap, lower=True, check_finite=False)
-
                 op_Sb = LinearOperator((d, d), matvec=lambda v: At.T @ (At @ v) - Aw.T @ (Aw @ v) + db * v, dtype=np.float64)
                 op_Sw = LinearOperator((d, d), matvec=lambda v: Aw.T @ (Aw @ v) + dw * v, dtype=np.float64)
-
                 def _sw_inv(u):
                     iu = inv_dw * u
                     sol = scipy_linalg.cho_solve(cho, Aw @ iu, check_finite=False)
                     return iu - Aw_inv.T @ sol
-
                 op_Sw_inv = LinearOperator((d, d), matvec=_sw_inv, dtype=np.float64)
                 v0 = np.ones(d, dtype=np.float64) / np.sqrt(d)
                 evals, evecs = eigsh(op_Sb, k=k, M=op_Sw, Minv=op_Sw_inv, which="LA", v0=v0, tol=1e-11)
@@ -2041,7 +1903,6 @@ class SafeLDA(BaseEstimator, TransformerMixin):
                 return self
             except Exception:
                 self.scalings_ = None
-
         self.lda_ = LinearDiscriminantAnalysis(solver="eigen", shrinkage="auto", n_components=k).fit(X_arr, y_arr)
         return self
 
@@ -2126,22 +1987,18 @@ def _carregar_dados_multimodais(meta_all_df, train_clean_ids=None, resultado_10=
     Al = np.load(os.path.join(OUT_DIR, "section10_learned_audio_panns.npy"))
     Ll = np.load(os.path.join(OUT_DIR, "section10_learned_lyrics_sbert.npy"))
     Cl = np.load(os.path.join(OUT_DIR, "section10_learned_cover_resnet50.npy"))
-
     block_cols = {"audio_eng": [f"audio_eng:{c}" for c in AUDIO_NAMES], "lyrics_eng": [f"lyrics_eng:{c}" for c in LYRICS_NAMES], "cover_eng": [f"cover_eng:{c}" for c in COVER_NAMES], "meta_num": [f"meta_num:{c}" for c in META_NUM_NAMES], "meta_tags": [f"meta_tag:{c}" for c in META_TAG_COLS], "audio_learned": [f"panns_{i:04d}" for i in range(Al.shape[1])], "lyrics_learned": [f"sbert_{i:03d}" for i in range(Ll.shape[1])], "cover_learned": [f"resnet_{i:04d}" for i in range(Cl.shape[1])]}
     dfs = [pd.DataFrame(A, columns=block_cols["audio_eng"]), pd.DataFrame(L, columns=block_cols["lyrics_eng"]), pd.DataFrame(C, columns=block_cols["cover_eng"]), pd.DataFrame(Mn, columns=block_cols["meta_num"]), pd.DataFrame({"meta_tag:Genres": Mt["Genres"].values, "meta_tag:Styles": Mt["Styles"].values}), pd.DataFrame(Al, columns=block_cols["audio_learned"]), pd.DataFrame(Ll, columns=block_cols["lyrics_learned"]), pd.DataFrame(Cl, columns=block_cols["cover_learned"])]
     full_df = pd.concat(dfs, axis=1)
-
     meta_idx = meta_all_df.drop_duplicates(subset=["Audio_Song"]).set_index("Audio_Song").loc[ids].reset_index()
     artists = _normalizar_artistas(meta_idx).to_numpy()
     classes = np.array(list(QUADRANTS))
     cls_map = {q: i for i, q in enumerate(classes)}
     y_all = meta_idx["Quadrant"].map(cls_map).to_numpy()
-
     if train_clean_ids is None:
         cleaned_tr_path = os.path.join(OUT_DIR, "section04_cleaned_train.csv")
         if os.path.isfile(cleaned_tr_path): train_clean_ids = set(pd.read_csv(cleaned_tr_path)["Audio_Song"].astype(str))
         else: train_clean_ids = set(ids[train_mask])
-
     tr_sel = np.array([sid in train_clean_ids for sid in ids], dtype=bool)
     te_sel = ~train_mask
     return {"full_df": full_df, "block_cols": block_cols, "meta": meta_idx, "ids": ids, "y_all": y_all, "artists_all": artists, "classes": classes, "train_idx": np.flatnonzero(tr_sel), "test_idx": np.flatnonzero(te_sel), "X_train_df": full_df.iloc[np.flatnonzero(tr_sel)].reset_index(drop=True), "y_train": y_all[tr_sel], "groups_train": artists[tr_sel], "ids_train": ids[tr_sel], "X_test_df": full_df.iloc[np.flatnonzero(te_sel)].reset_index(drop=True), "y_test": y_all[te_sel], "groups_test": artists[te_sel], "ids_test": ids[te_sel]}
@@ -2161,25 +2018,21 @@ def tarefa_11_selecao_transformacao(meta_all_df, resultado_10=None):
     X_df, y, groups, classes = dados["X_train_df"], dados["y_train"], dados["groups_train"], dados["classes"]
     n_classes = len(classes)
     num_slices_e, tag_cols_e = _spec_blocos("engineered", dados)
-
     prep_full = PreparadorMultimodal(num_slices_e, tag_cols_e, weight_blocks=False).fit(X_df)
     Xs = prep_full.transform(X_df)
     names = list(prep_full.feature_names_out_)
     blocks_of = list(prep_full.block_of_feature_)
     p = len(names)
-
     t0 = time.time()
     F, _ = f_classif(Xs, y)
     F = np.nan_to_num(F)
     t_filter = time.time() - t0
     sel_filter = set(np.argsort(-F, kind="stable")[:N_SELECT].tolist())
-
     t0 = time.time()
     rf = RandomForestClassifier(n_estimators=500, random_state=SEED, n_jobs=-1).fit(Xs, y)
     imp = rf.feature_importances_
     t_embedded = time.time() - t0
     sel_embedded = set(np.argsort(-imp, kind="stable")[:N_SELECT].tolist())
-
     # Wrapper: SequentialFeatureSelector com StandardScaler + kNN dentro das dobras Artist-Disjoint (sem leakage!)
     cache_w = os.path.join(OUT_DIR, "section11_wrapper_cache_v2.npz")
     checksum = float(np.nansum(Xs))
@@ -2198,29 +2051,24 @@ def tarefa_11_selecao_transformacao(meta_all_df, resultado_10=None):
         w_sup = sfs.get_support()
         np.savez(cache_w, support=w_sup, seconds=t_wrapper, p=p, chk=checksum)
     sel_wrapper = set(np.flatnonzero(w_sup).tolist())
-
     sets = {"filter": sel_filter, "wrapper": sel_wrapper, "embedded": sel_embedded}
     all3 = sorted(sets["filter"] & sets["wrapper"] & sets["embedded"])
     at_least2 = sorted(i for i in range(p) if sum(i in s for s in sets.values()) >= 2)
     rank_sp = float(spearmanr(F, imp).correlation)
-
     methods = ["filter", "wrapper", "embedded"]
     overlap = pd.DataFrame([[len(sets[a] & sets[b]) for b in methods] for a in methods], index=methods, columns=methods)
     jaccard = pd.DataFrame([[_jaccard(sets[a], sets[b]) for b in methods] for a in methods], index=methods, columns=methods)
     overlap.to_csv(os.path.join(OUT_DIR, "section11_selection_overlap.csv"))
     jaccard.to_csv(os.path.join(OUT_DIR, "section11_selection_jaccard.csv"))
-
     sel_tbl = pd.DataFrame({"feature": names, "block": blocks_of, "F_score": F, "rf_importance": imp, "in_filter": [i in sel_filter for i in range(p)], "in_wrapper": [i in sel_wrapper for i in range(p)], "in_embedded": [i in sel_embedded for i in range(p)]})
     sel_tbl["n_methods"] = sel_tbl[["in_filter", "in_wrapper", "in_embedded"]].sum(axis=1)
     sel_tbl = sel_tbl.sort_values(["n_methods", "F_score"], ascending=[False, False])
     sel_tbl[sel_tbl["n_methods"] > 0].to_csv(os.path.join(OUT_DIR, "section11_selected_features.csv"), index=False)
-
     infold = {}
     for m in ("filter", "embedded"):
         infold[m] = _avaliar_condicao_df(X_df, y, groups, lambda trt=m: _construir_tratamento_df(trt, N_SELECT, num_slices_e, tag_cols_e), n_classes)
     infold_df = pd.DataFrame([{"method": m, "macro_f1": r["macro_f1"], "macro_f1_std": r["macro_f1_std"], "accuracy": r["accuracy"], "seconds": r["seconds"]} for m, r in infold.items()])
     infold_df.to_csv(os.path.join(OUT_DIR, "section11_selection_infold_scores.csv"), index=False)
-
     outer = list(StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=SEED).split(X_df, y, groups))
     stab_j, stab_nog, fit_sec = {}, {}, {}
     name_to_idx = {nm: i for i, nm in enumerate(names)}
@@ -2239,7 +2087,6 @@ def tarefa_11_selecao_transformacao(meta_all_df, resultado_10=None):
         stab_nog[m] = float(_nogueira_stability(np.asarray(Z_rows)))
         fit_sec[m] = float(np.mean(times))
     fit_sec["wrapper"] = t_wrapper
-
     fits_per_cell = 5 * (1 + 5)
     p_fam = {}
     for fam in FAMILIAS:
@@ -2251,7 +2098,6 @@ def tarefa_11_selecao_transformacao(meta_all_df, resultado_10=None):
         cost_rows.append({"method": m, "sec_per_fit_eng": round(fit_sec[m], 4), "jaccard_stability": round(stab_j.get(m, np.nan), 4), "nogueira_phi": round(stab_nog.get(m, np.nan), 4), "est_hours_in_12": round(tot_s / 3600.0, 2)})
     cost_df = pd.DataFrame(cost_rows)
     cost_df.to_csv(os.path.join(OUT_DIR, "section11_selection_cost.csv"), index=False)
-
     pca_summary, pca_models = [], {}
     rng_pa = np.random.default_rng(SEED)
     for rep in FAMILIAS + ["audio_eng", "lyrics_eng", "cover_eng", "metadata", "audio_learned", "lyrics_learned", "cover_learned"]:
@@ -2271,7 +2117,6 @@ def tarefa_11_selecao_transformacao(meta_all_df, resultado_10=None):
         pca_summary.append({"representation": rep, "native_dim": Xw.shape[1], "comps_90pct": int(np.searchsorted(cum, 0.90) + 1), "horn_parallel_dims": n_horn, "var_2": round(float(cum[min(1, len(cum) - 1)]), 4), "var_20": round(float(cum[min(19, len(cum) - 1)]), 4)})
     pca_sum_df = pd.DataFrame(pca_summary)
     pca_sum_df.to_csv(os.path.join(OUT_DIR, "section11_pca_summary.csv"), index=False)
-
     fig, ax = plt.subplots(figsize=(8.5, 5.0))
     for rep, (_, _, cum) in pca_models.items():
         bold = rep in FAMILIAS
@@ -2285,7 +2130,6 @@ def tarefa_11_selecao_transformacao(meta_all_df, resultado_10=None):
     fig.tight_layout()
     fig.savefig(os.path.join(OUT_DIR, "section11_explained_variance.png"), dpi=160)
     plt.close(fig)
-
     # Projecoes 2D PCA vs LDA in-sample vs LDA held-out (dobra 1)
     tr0, va0 = outer[0]
     fig, axes = plt.subplots(len(FAMILIAS), 3, figsize=(14.5, 4.2 * len(FAMILIAS)))
@@ -2309,7 +2153,6 @@ def tarefa_11_selecao_transformacao(meta_all_df, resultado_10=None):
     fig.savefig(os.path.join(OUT_DIR, "section11_projections_2d.png"), dpi=150)
     plt.close(fig)
     pd.DataFrame(lda_info).to_csv(os.path.join(OUT_DIR, "section11_lda_info.csv"), index=False)
-
     sd_rows = []
     for rep in ["audio_eng", "lyrics_eng", "cover_eng", "metadata", "audio_learned", "lyrics_learned", "cover_learned"]:
         ns, tc = _spec_blocos(rep, dados)
@@ -2319,7 +2162,6 @@ def tarefa_11_selecao_transformacao(meta_all_df, resultado_10=None):
         sd_rows.append({"representation": rep, "dimensions": Xtmp.shape[1], "max_F": round(float(Fv.max()), 2), "median_F": round(float(np.median(Fv)), 2), "share_sig_bonferroni": round(float(np.mean(pv < 0.05 / Xtmp.shape[1])), 4)})
     sd_df = pd.DataFrame(sd_rows)
     sd_df.to_csv(os.path.join(OUT_DIR, "section11_single_dimension_signal.csv"), index=False)
-
     ns_b, tc_b = _spec_blocos("both", dados)
     Xb = PreparadorMultimodal(ns_b, tc_b, weight_blocks=False).fit_transform(X_df)
     n_obs, p_b = Xb.shape
@@ -2336,7 +2178,6 @@ def tarefa_11_selecao_transformacao(meta_all_df, resultado_10=None):
             c_rows.append({"source": src, "dimension": d, "nearest_over_mean": round(float(np.mean(near) / np.nanmean(D)), 4), "relative_contrast": round(float(np.mean((far - near) / near)), 4)})
     conc_df = pd.DataFrame(c_rows)
     conc_df.to_csv(os.path.join(OUT_DIR, "section11_distance_concentration.csv"), index=False)
-
     fig, axes = plt.subplots(1, 2, figsize=(11, 4.2))
     for src, g in conc_df.groupby("source"):
         axes[0].plot(g["dimension"], g["nearest_over_mean"], marker="o", label=src)
@@ -2350,7 +2191,6 @@ def tarefa_11_selecao_transformacao(meta_all_df, resultado_10=None):
     fig.tight_layout()
     fig.savefig(os.path.join(OUT_DIR, "section11_distance_concentration.png"), dpi=160)
     plt.close(fig)
-
     print(f"\n11. SELECAO E TRANSFORMACAO (n={n_obs} musicas limpas de treino; engineered p={p}):")
     print(" - 11.1 Sobreposicao (top 20):\n", overlap.to_string())
     print(f" - Spearman F vs RF: {rank_sp:.3f} | Nos 3 metodos ({len(all3)}): {[names[i] for i in all3]}")
@@ -2375,13 +2215,11 @@ def tarefa_12_representacao_vs_tratamento(meta_all_df, resultado_10=None):
     X_df, y, groups, classes = dados["X_train_df"], dados["y_train"], dados["groups_train"], dados["classes"]
     n_classes = len(classes)
     chk = round(float(X_df.select_dtypes(include=[np.number]).sum().sum()), 3)
-
     cells = {}
     if os.path.isfile(CACHE_12):
         with open(CACHE_12, encoding="utf-8") as fh:
             c = json.load(fh)
         if c.get("n") == len(y) and c.get("seed") == SEED and np.isclose(c.get("chk", -1), chk, rtol=1e-4): cells = c["cells"]
-
     rows = []
     for rep in FAMILIAS:
         ns, tc = _spec_blocos(rep, dados)
@@ -2399,24 +2237,19 @@ def tarefa_12_representacao_vs_tratamento(meta_all_df, resultado_10=None):
                 r = cells[key]
                 hp = [tuple(h) for h in r["hyperparameters"]]
                 rows.append({"representation": rep, "treatment": col, "dimension": d, "macro_f1": r["macro_f1"], "macro_f1_std": r["macro_f1_std"], "f1_folds": r["f1_folds"], "accuracy": r["accuracy"], "accuracy_std": r["accuracy_std"], "seconds": r["seconds"], "hyperparameters": hp, "metric_chosen": [h[1] for h in hp]})
-
     grid = pd.DataFrame(rows)
     grid_csv = grid.copy()
     grid_csv["hyperparameters"] = grid_csv["hyperparameters"].apply(_hp_str)
     grid_csv.drop(columns=["f1_folds", "metric_chosen"]).to_csv(os.path.join(OUT_DIR, "section12_grid_long.csv"), index=False)
-
     g_txt = grid.copy()
     g_txt["cell"] = g_txt.apply(lambda r: f"{r.macro_f1:.3f} ± {r.macro_f1_std:.3f}", axis=1)
     piv_txt = g_txt.pivot(index="representation", columns=["treatment", "dimension"], values="cell").reindex(FAMILIAS)
     piv_txt.to_csv(os.path.join(OUT_DIR, "section12_grid_report.csv"))
-
     best = grid.loc[grid["macro_f1"].idxmax()]
-
     best_by_rep = grid.loc[grid.groupby("representation")["macro_f1"].idxmax()].sort_values("macro_f1", ascending=False)
     best_by_trt = grid.loc[grid.groupby("treatment")["macro_f1"].idxmax()].sort_values("macro_f1", ascending=False)
     nb_exp3 = _corrected_resampled_t(best_by_rep.iloc[0]["f1_folds"], best_by_rep.iloc[1]["f1_folds"])
     nb_exp4 = _corrected_resampled_t(best_by_trt.iloc[0]["f1_folds"], best_by_trt.iloc[1]["f1_folds"])
-
     ns_b, tc_b = _spec_blocos("both", dados)
     sub_bp = grid[(grid["representation"] == "both") & (grid["treatment"] == "pca")]
     d_bp = int(sub_bp.loc[sub_bp["macro_f1"].idxmax(), "dimension"])
@@ -2434,7 +2267,6 @@ def tarefa_12_representacao_vs_tratamento(meta_all_df, resultado_10=None):
     join_cmp = pd.DataFrame([{"join": "sem pesos por bloco", "dimension": d_bp, "macro_f1": unw["macro_f1"], "macro_f1_std": unw["macro_f1_std"]}, {"join": "com pesos 1/sqrt(d_bloco)", "dimension": d_bp, "macro_f1": w_row["macro_f1"], "macro_f1_std": w_row["macro_f1_std"]}])
     join_tbl.to_csv(os.path.join(OUT_DIR, "section12_join_block_shares.csv"), index=False)
     join_cmp.to_csv(os.path.join(OUT_DIR, "section12_join_comparison.csv"), index=False)
-
     # Partilha o ajuste do pipeline nas dobras para avaliar as 3 metricas de distancia numa so passagem
     dist_rows = []
     outer_12_5 = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=SEED)
@@ -2464,7 +2296,6 @@ def tarefa_12_representacao_vs_tratamento(meta_all_df, resultado_10=None):
             dist_rows.append({"representation": rep, "cell": f"{b_rep['treatment']}, d={dim_r}", "metric": met, "macro_f1": round(float(np.mean(f1_by_met[met])), 4), "macro_f1_std": round(float(np.std(f1_by_met[met])), 4)})
     dist_df = pd.DataFrame(dist_rows)
     dist_df.to_csv(os.path.join(OUT_DIR, "section12_metric_forced.csv"), index=False)
-
     best_blocks = REPRESENTACOES[best["representation"]]
     dom_rows = [{"domain": f"todos ({best['representation']})", "blocks": "+".join(best_blocks), "macro_f1": round(best["macro_f1"], 4), "macro_f1_std": round(best["macro_f1_std"], 4)}]
     for dom, cands in DOMINIOS_12.items():
@@ -2476,7 +2307,6 @@ def tarefa_12_representacao_vs_tratamento(meta_all_df, resultado_10=None):
         dom_rows.append({"domain": dom, "blocks": "+".join(use_b), "macro_f1": round(r_d["macro_f1"], 4), "macro_f1_std": round(r_d["macro_f1_std"], 4)})
     dom_df = pd.DataFrame(dom_rows)
     dom_df.to_csv(os.path.join(OUT_DIR, "section12_per_domain.csv"), index=False)
-
     tol = float(best["macro_f1_std"])
     cost_df = grid[["representation", "treatment", "dimension", "macro_f1", "macro_f1_std", "seconds"]].copy()
     cost_df["loss_vs_best"] = best["macro_f1"] - cost_df["macro_f1"]
@@ -2484,7 +2314,6 @@ def tarefa_12_representacao_vs_tratamento(meta_all_df, resultado_10=None):
     cost_df = cost_df.sort_values("seconds").reset_index(drop=True)
     cost_df.to_csv(os.path.join(OUT_DIR, "section12_cost.csv"), index=False)
     cheapest = cost_df[cost_df["within_tol"]].iloc[0]
-
     fig, axes = plt.subplots(1, 2, figsize=(14, 5.0))
     colors = {"engineered": "#2b6cb0", "learned": "#dd6b20", "both": "#27ae60"}
     for rep in FAMILIAS:
@@ -2500,7 +2329,6 @@ def tarefa_12_representacao_vs_tratamento(meta_all_df, resultado_10=None):
     axes[0].set_ylabel("Macro-F1 (Artist-Disjoint, media ± dp)")
     axes[0].set_title("Seccao 12 — Macro-F1 vs Dimensao (Grelha Exp 3 e 4)", fontweight="bold")
     axes[0].legend(fontsize=7.5, ncol=2)
-
     markers = {"selected": "o", "pca": "^", "lda": "s"}
     for _, r in cost_df.iterrows():
         axes[1].scatter(r["seconds"], r["macro_f1"], color=colors[r["representation"]], marker=markers[r["treatment"]], s=55, alpha=0.85)
@@ -2511,7 +2339,6 @@ def tarefa_12_representacao_vs_tratamento(meta_all_df, resultado_10=None):
     fig.tight_layout()
     fig.savefig(os.path.join(OUT_DIR, "section12_grid.png"), dpi=160)
     plt.close(fig)
-
     carried = {
         "representation": str(best["representation"]), "treatment": str(best["treatment"]),
         "treatment_key": TRATAMENTOS_12[str(best["treatment"])], "dimension": int(best["dimension"]),
@@ -2524,7 +2351,6 @@ def tarefa_12_representacao_vs_tratamento(meta_all_df, resultado_10=None):
         "cheapest_within_tol": {"representation": str(cheapest["representation"]), "treatment": str(cheapest["treatment"]), "dimension": int(cheapest["dimension"]), "macro_f1": float(cheapest["macro_f1"]), "seconds": float(cheapest["seconds"])},
     }
     _save_json(carried, os.path.join(OUT_DIR, "section12_carried_cell.json"))
-
     print("\n12. GRELHA (Experiencias 3 e 4 — Macro-F1 ± dp):")
     print(piv_txt.to_string())
     print(f" - Melhor celula levada para 13: {carried['representation']} / {carried['treatment']} / d={carried['dimension']} -> Macro-F1={carried['macro_f1']*100:.2f}% ± {carried['macro_f1_std']*100:.2f}%")
@@ -2573,18 +2399,15 @@ def _restaurar_dados_13(meta_all_df, dados, needed_blocks):
     tests = set(pd.read_csv(os.path.join(ECAC_DIR, "test_songs.csv"))["Audio_Song"].astype(str))
     cands = orig[~orig["Audio_Song"].astype(str).isin(present)].drop_duplicates(subset=["Audio_Song"]).copy()
     assert not cands["Audio_Song"].astype(str).isin(tests).any(), "Musica restaurada pertence ao teste!"
-
     # Exclui qualquer musica restaurada que partilhe artista+titulo base com treino OU teste
     key_fn = lambda df: (_normalizar_artistas(df) + "||" + df["Title"].apply(_titulo_base))
     all_ecac_keys = set(key_fn(meta_all_df.drop_duplicates(subset=["Audio_Song"])))
     cands = cands[~key_fn(cands).isin(all_ecac_keys)].copy().reset_index(drop=True)
     cands = _limpar_tabela_para_10(cands)
-
     rdir = os.path.join(OUT_DIR, "section13_restored")
     os.makedirs(rdir, exist_ok=True)
     r_ids = cands["Audio_Song"].astype(str).tolist()
     r_lids = cands["Lyric_Song"].astype(str).tolist()
-
     parts = []
     if any(b in needed_blocks for b in ("audio_eng", "lyrics_eng", "cover_eng")):
         A_r, L_r, C_r = _engineered_matrices(r_ids, r_lids, cache_dir=rdir)
@@ -2604,13 +2427,11 @@ def _avaliar_condicao_13_df(X_df, y, groups, construtor, n_classes, remedy="untr
     outer = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=seed)
     accs, f1s, chosen, recalls = [], [], [], []
     cm_tot = np.zeros((n_classes, n_classes), dtype=int)
-
     def _merge_extra(X_base, y_base, forbidden):
         if extra is None: return X_base, y_base
         keep = ~np.isin(extra["groups"], list(forbidden))
         if not np.any(keep): return X_base, y_base
         return pd.concat([X_base, extra["X_df"].iloc[np.flatnonzero(keep)]], ignore_index=True), np.concatenate([y_base, extra["y"][keep]])
-
     for fold, (tr_idx, val_idx) in enumerate(outer.split(X_df, y, groups)):
         outer_forb = set(groups[val_idx])
         inner = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=fold)
@@ -2638,7 +2459,6 @@ def _avaliar_condicao_13_df(X_df, y, groups, construtor, n_classes, remedy="untr
         recalls.append(recall_score(y[val_idx], pred, labels=labels, average=None, zero_division=0))
         cm_tot += confusion_matrix(y[val_idx], pred, labels=labels)
         chosen.append(best_cfg)
-
     return {"accuracy": float(np.mean(accs)), "accuracy_std": float(np.std(accs)), "macro_f1": float(np.mean(f1s)), "macro_f1_std": float(np.std(f1s)), "f1_folds": f1s, "recall_per_class": np.mean(recalls, axis=0), "recall_per_class_std": np.std(recalls, axis=0), "confusion": cm_tot, "hyperparameters": chosen, "seconds": float(time.time() - t0)}
 
 def tarefa_13_balanceamento(meta_all_df, resultado_10=None, resultado_12=None):
@@ -2651,11 +2471,9 @@ def tarefa_13_balanceamento(meta_all_df, resultado_10=None, resultado_12=None):
     ns, tc = _spec_blocos(rep, dados)
     X_df, y, groups, classes = dados["X_train_df"], dados["y_train"], dados["groups_train"], list(dados["classes"])
     n_classes = len(classes)
-
     print(f"\n13. BALANCEAMENTO DE CLASSES (celula levada: {rep} / {trt} / d={dim}, n={len(y)}):")
     restored = _restaurar_dados_13(meta_all_df, dados, REPRESENTACOES[rep])
     construtor = lambda: _construir_tratamento_df(trt_key, dim, ns, tc)
-
     # Partilha a transformacao por dobra entre untreated, smote e balanced_vote (identico matematicamente, 3x mais rapido)
     results = {}
     t0_sh = time.time()
@@ -2697,7 +2515,6 @@ def tarefa_13_balanceamento(meta_all_df, resultado_10=None, resultado_12=None):
         results[rem] = {"accuracy": float(np.mean(acc_s[rem])), "accuracy_std": float(np.std(acc_s[rem])), "macro_f1": float(np.mean(f1_s[rem])), "macro_f1_std": float(np.std(f1_s[rem])), "f1_folds": f1_s[rem], "recall_per_class": np.mean(rec_s[rem], axis=0), "recall_per_class_std": np.std(rec_s[rem], axis=0), "confusion": cm_s[rem], "hyperparameters": ch_s[rem], "seconds": float((time.time() - t0_sh) / len(remedies_shared))}
     print("  [13] A avaliar ceiling (dados restaurados de merge_original/ apenas no treino) ...")
     results["ceiling"] = _avaliar_condicao_13_df(X_df, y, groups, construtor, n_classes, "untreated", extra=restored)
-
     unt, ceil = results["untreated"]["macro_f1"], results["ceiling"]["macro_f1"]
     gap = ceil - unt
     cond_rows = []
@@ -2710,11 +2527,9 @@ def tarefa_13_balanceamento(meta_all_df, resultado_10=None, resultado_12=None):
         pd.DataFrame(r["confusion"], index=[f"true_{c}" for c in classes], columns=[f"pred_{c}" for c in classes]).to_csv(os.path.join(OUT_DIR, f"section13_confusion_{cond}.csv"))
     cond_df = pd.DataFrame(cond_rows)
     cond_df.to_csv(os.path.join(OUT_DIR, "section13_conditions.csv"), index=False)
-
     # Testes Nadeau-Bengio vs untreated
     nb_smote = _corrected_resampled_t(results["smote"]["f1_folds"], results["untreated"]["f1_folds"])
     nb_other = _corrected_resampled_t(results[OUTRO_REMEDIO]["f1_folds"], results["untreated"]["f1_folds"])
-
     pc_rows = []
     for i, c in enumerate(classes):
         cm_row = results["untreated"]["confusion"][i].astype(float)
@@ -2723,7 +2538,6 @@ def tarefa_13_balanceamento(meta_all_df, resultado_10=None, resultado_12=None):
         pc_rows.append({"class": c, "train_n": int((y == i).sum()), "restored_n": int((restored["y"] == i).sum()), "recall_untreated": round(float(results["untreated"]["recall_per_class"][i]), 4), "recall_smote": round(float(results["smote"]["recall_per_class"][i]), 4), f"recall_{OUTRO_REMEDIO}": round(float(results[OUTRO_REMEDIO]["recall_per_class"][i]), 4), "recall_ceiling": round(float(results["ceiling"]["recall_per_class"][i]), 4), "most_confused_untreated": classes[int(cm_share.argmax())], "confused_share": round(float(cm_share.max()), 4)})
     pc_df = pd.DataFrame(pc_rows)
     pc_df.to_csv(os.path.join(OUT_DIR, "section13_per_class.csv"), index=False)
-
     tr0, va0 = next(iter(StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=SEED).split(X_df, y, groups)))
     p0 = construtor().fit(X_df.iloc[tr0], y[tr0])
     Zt0, Zv0 = p0.transform(X_df.iloc[tr0]), p0.transform(X_df.iloc[va0])
@@ -2734,7 +2548,6 @@ def tarefa_13_balanceamento(meta_all_df, resultado_10=None, resultado_12=None):
         vc = y[va0] == i
         syn_stats.append({"class": c, "real_train": int((y[tr0] == i).sum()), "synthetic_added": int((y_res[is_syn] == i).sum()), "share_5NN_synthetic_on_val": round(float(is_syn[nbrs[vc]].mean()), 4) if vc.any() else np.nan})
     pd.DataFrame(syn_stats).to_csv(os.path.join(OUT_DIR, "section13_smote_neighbours.csv"), index=False)
-
     P2 = PCA(n_components=2, random_state=SEED).fit(Zt0).transform(Z_res) if Zt0.shape[1] > 2 else Z_res
     fig, ax = plt.subplots(figsize=(7.8, 5.8))
     cols_q = ["#e67e22", "#c0392b", "#2980b9", "#27ae60"]
@@ -2750,7 +2563,6 @@ def tarefa_13_balanceamento(meta_all_df, resultado_10=None, resultado_12=None):
     fig.tight_layout()
     fig.savefig(os.path.join(OUT_DIR, "section13_smote_2d.png"), dpi=160)
     plt.close(fig)
-
     pipe_all = construtor().fit(X_df, y)
     Z_all = pipe_all.transform(X_df)
     Z_wrong, y_wrong, syn_w, parents_w = _smote(Z_all, y, n_classes, np.random.RandomState(SEED))
@@ -2767,20 +2579,17 @@ def tarefa_13_balanceamento(meta_all_df, resultado_10=None, resultado_12=None):
             f1s_w.append(float(f1_score(y_wrong[va_i], best_p, labels=labels_arr, average="macro", zero_division=0)))
             accs_w.append(float(accuracy_score(y_wrong[va_i], best_p)))
         return float(np.mean(f1s_w)), float(np.std(f1s_w)), float(np.mean(accs_w))
-
     wf_strat_all = _eval_z_wrong(StratifiedKFold(5, shuffle=True, random_state=SEED), None, only_real=False)
     wf_strat_real = _eval_z_wrong(StratifiedKFold(5, shuffle=True, random_state=SEED), None, only_real=True)
     wf_grp_all = _eval_z_wrong(StratifiedGroupKFold(5, shuffle=True, random_state=SEED), g_wrong, only_real=False)
     right_f1 = results["smote"]["macro_f1"]
     wrong_df = pd.DataFrame([{"cenario": "SMOTE dentro da dobra de treino (CORRETO)", "macro_f1": round(right_f1, 4), "std": round(results["smote"]["macro_f1_std"], 4), "accuracy": round(results["smote"]["accuracy"], 4), "inflacao_pp": 0.0}, {"cenario": "SMOTE antes de CV Artist-Disjoint (sinteticas avaliadas)", "macro_f1": round(wf_grp_all[0], 4), "std": round(wf_grp_all[1], 4), "accuracy": round(wf_grp_all[2], 4), "inflacao_pp": round((wf_grp_all[0] - right_f1) * 100, 2)}, {"cenario": "SMOTE antes de CV Estratificado (so reais avaliadas)", "macro_f1": round(wf_strat_real[0], 4), "std": round(wf_strat_real[1], 4), "accuracy": round(wf_strat_real[2], 4), "inflacao_pp": round((wf_strat_real[0] - right_f1) * 100, 2)}, {"cenario": "SMOTE antes de CV Estratificado (todas avaliadas)", "macro_f1": round(wf_strat_all[0], 4), "std": round(wf_strat_all[1], 4), "accuracy": round(wf_strat_all[2], 4), "inflacao_pp": round((wf_strat_all[0] - right_f1) * 100, 2)}])
     wrong_df.to_csv(os.path.join(OUT_DIR, "section13_wrong_place.csv"), index=False)
-
     # Melhor remedio valido para levar para a Seccao 14 (nunca ceiling!)
     valid_remedies = ["untreated", "smote", OUTRO_REMEDIO]
     best_remedy = max(valid_remedies, key=lambda c: results[c]["macro_f1"])
     exp5_summary = {"carried_cell": {"representation": rep, "treatment": trt, "treatment_key": trt_key, "dimension": dim}, "best_remedy": best_remedy, "best_remedy_f1": float(results[best_remedy]["macro_f1"]), "best_remedy_f1_std": float(results[best_remedy]["macro_f1_std"]), "untreated_f1": float(unt), "ceiling_f1": float(ceil), "gap": float(gap), "conditions": cond_rows, "per_class": pc_rows, "wrong_place": wrong_df.to_dict(orient="records"), "nadeau_bengio_smote_vs_untreated": nb_smote, "nadeau_bengio_other_vs_untreated": nb_other}
     _save_json(exp5_summary, os.path.join(OUT_DIR, "section13_exp5.json"))
-
     print("\n13.1 Quatro condicoes (Experiencia 5):")
     print(cond_df.drop(columns=["hyperparameters"]).to_string(index=False))
     print("\n13.2 Recall por classe (Q2 vs Q4):")
@@ -2845,7 +2654,6 @@ def tarefa_14_modelo_final_e_teste(meta_all_df):
     X_te_df, y_te, g_te = dados["X_test_df"], dados["y_test"], dados["groups_test"]
     classes = list(dados["classes"])
     n_classes = len(classes)
-
     with open(os.path.join(OUT_DIR, "section08_exp1.json"), encoding="utf-8") as fh:
         exp1 = json.load(fh)
     with open(os.path.join(OUT_DIR, "section09_exp2.json"), encoding="utf-8") as fh:
@@ -2854,14 +2662,12 @@ def tarefa_14_modelo_final_e_teste(meta_all_df):
         exp34 = json.load(fh)
     with open(os.path.join(OUT_DIR, "section13_exp5.json"), encoding="utf-8") as fh:
         exp5 = json.load(fh)
-
     s9_map = {r["step"]: r for r in exp2["steps"]}
     remedy_final = exp5["best_remedy"]
     rep_final = exp34["representation"]
     trt_final = exp34["treatment"]
     trt_key = exp34["treatment_key"]
     dim_final = int(exp34["dimension"])
-
     five_exp = [
         {"experiment": "E1 (Protocolo)", "condition A": "5-fold Stratified", "condition B": "5-fold Artist-Disjoint", "score A": round(exp1["stratified_f1"], 4), "score B": round(exp1["disjoint_f1"], 4), "difference": round(exp1["disjoint_f1"] - exp1["stratified_f1"], 4), "hyperparameters": str(exp1["disjoint_params"]), "kept": "B (Artist-Disjoint — cold-start app)"},
         {"experiment": "E2 (Pre-processamento)", "condition A": "Raw (Artist-Disjoint)", "condition B": "Cleaned + Imputed + RobustScaler", "score A": round(s9_map["raw"]["macro_f1"], 4), "score B": round(s9_map["cleaned_imputed_RobustScaler"]["macro_f1"], 4), "difference": round(s9_map["cleaned_imputed_RobustScaler"]["macro_f1"] - s9_map["raw"]["macro_f1"], 4), "hyperparameters": s9_map["cleaned_imputed_RobustScaler"]["chosen_hyperparameters"], "kept": "B (Limpeza + Imputacao + RobustScaler)"},
@@ -2871,7 +2677,6 @@ def tarefa_14_modelo_final_e_teste(meta_all_df):
     ]
     five_df = pd.DataFrame(five_exp)
     five_df.to_csv(os.path.join(OUT_DIR, "section14_five_experiments.csv"), index=False)
-
     fig, ax = plt.subplots(figsize=(10.5, 4.8))
     x, w = np.arange(len(five_df)), 0.35
     ax.bar(x - w / 2, five_df["score A"], width=w, color="#95a5a6", label="Condicao A (referencia)")
@@ -2888,7 +2693,6 @@ def tarefa_14_modelo_final_e_teste(meta_all_df):
     fig.tight_layout()
     fig.savefig(os.path.join(OUT_DIR, "section14_five_experiments_chart.png"), dpi=160, bbox_inches="tight")
     plt.close(fig)
-
     ns_f, tc_f = _spec_blocos(rep_final, dados)
     construtor_f = lambda: _construir_tratamento_df(trt_key, dim_final, ns_f, tc_f)
     cv_sel = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=SEED)
@@ -2901,31 +2705,26 @@ def tarefa_14_modelo_final_e_teste(meta_all_df):
         preds = _prever_grelha(Zt, yt_b, Zv, n_classes, class_weight=cw)
         for cfg, p in preds.items():
             cv_scores_grid[cfg].append(f1_score(y_tr[va_i], p, labels=labels_arr, average="macro", zero_division=0))
-
     best_hp = max(GRELHA, key=lambda c: np.mean(cv_scores_grid[c]))
     best_k, best_metric, best_weights = best_hp
     val_best_f1 = float(exp5["best_remedy_f1"])
-
     # Refit em TODAS as musicas limpas de treino e pontuacao UNICA nas 409 de teste!
     final_pipeline = Pipeline([("prep", PreparadorMultimodal(ns_f, tc_f, weight_blocks=(trt_key in ("pca", "lda")))), ("red", _construir_tratamento_df(trt_key, dim_final, ns_f, tc_f).named_steps["red"]), ("knn", BalancedKNNClassifier(n_neighbors=best_k, metric=best_metric, weights=best_weights, remedy=remedy_final, random_state=SEED))])
     final_pipeline.fit(X_tr_df, np.array([classes[i] for i in y_tr]))
     y_te_labels = np.array([classes[i] for i in y_te])
     y_pred_labels = final_pipeline.predict(X_te_df)
     y_proba = final_pipeline.predict_proba(X_te_df)
-
     test_f1 = float(f1_score(y_te_labels, y_pred_labels, labels=classes, average="macro", zero_division=0))
     test_acc = float(accuracy_score(y_te_labels, y_pred_labels))
     f1_ci = _bootstrap_ci(lambda yt, yp: f1_score(yt, yp, labels=classes, average="macro", zero_division=0), y_te_labels, y_pred_labels)
     acc_boot_ci = _bootstrap_ci(accuracy_score, y_te_labels, y_pred_labels)
     acc_wilson_ci = _wilson_ci(int(np.sum(y_te_labels == y_pred_labels)), len(y_te_labels))
-
     tr_artists = set(g_tr)
     seen_mask = np.array([a in tr_artists for a in g_te], dtype=bool)
     f1_seen = float(f1_score(y_te_labels[seen_mask], y_pred_labels[seen_mask], labels=classes, average="macro", zero_division=0))
     f1_unseen = float(f1_score(y_te_labels[~seen_mask], y_pred_labels[~seen_mask], labels=classes, average="macro", zero_division=0))
     acc_seen = float(accuracy_score(y_te_labels[seen_mask], y_pred_labels[seen_mask]))
     acc_unseen = float(accuracy_score(y_te_labels[~seen_mask], y_pred_labels[~seen_mask]))
-
     cm = confusion_matrix(y_te_labels, y_pred_labels, labels=classes)
     per_class = []
     for i, c in enumerate(classes):
@@ -2943,14 +2742,12 @@ def tarefa_14_modelo_final_e_teste(meta_all_df):
         per_class.append({"class": c, "support": sup, "TP": tp, "FP": fp, "FN": fn, "precision": round(prec, 4), "precision_wilson95": [round(prec_ci[0], 4), round(prec_ci[1], 4)], "recall": round(rec, 4), "recall_wilson95": [round(rec_ci[0], 4), round(rec_ci[1], 4)], "f1": round(f1_c, 4), "f1_boot95": [round(f1_c_ci[0], 4), round(f1_c_ci[1], 4)]})
     per_class_df = pd.DataFrame(per_class)
     per_class_df.to_csv(os.path.join(OUT_DIR, "section14_per_class_test.csv"), index=False)
-
     # Par de classes mais confundido (soma nas duas direcoes M_ij + M_ji, per MT2!)
     pair_conf = {}
     for i in range(n_classes):
         for j in range(i + 1, n_classes):
             pair_conf[f"{classes[i]}<->{classes[j]}"] = int(cm[i, j] + cm[j, i])
     most_confused_pair = max(pair_conf.items(), key=lambda kv: kv[1])
-
     fig, ax = plt.subplots(figsize=(6.2, 5.2))
     sns.heatmap(cm, annot=True, fmt="d", cmap="Blues", xticklabels=classes, yticklabels=classes, ax=ax, cbar=False, annot_kws={"size": 12, "weight": "bold"})
     ax.set_xlabel("Quadrante Previsto")
@@ -2959,7 +2756,6 @@ def tarefa_14_modelo_final_e_teste(meta_all_df):
     fig.tight_layout()
     fig.savefig(os.path.join(OUT_DIR, "section14_confusion_matrix.png"), dpi=160, bbox_inches="tight")
     plt.close(fig)
-
     meta_tr_raw, meta_te_raw, _ = tarefa_1_separar_teste()
     raw_tr_d = meta_tr_raw.drop_duplicates(subset=["Audio_Song"]).copy()
     raw_te_d = meta_te_raw.drop_duplicates(subset=["Audio_Song"]).set_index("Audio_Song").loc[dados["ids_test"]].reset_index()
@@ -2972,7 +2768,6 @@ def tarefa_14_modelo_final_e_teste(meta_all_df):
     base7_test_f1 = float(f1_score(y7_te, pred7_te, labels=classes, average="macro", zero_division=0))
     base7_test_acc = float(accuracy_score(y7_te, pred7_te))
     mcnemar = _mcnemar_test(y_te_labels, y_pred_labels, pred7_te)
-
     # Curva score vs k (em CV de treino — NUNCA escolher k no teste!) comparando baseline 7 vs pipeline final
     ks_curve = list(range(1, 32, 2))
     base7_cv_k, final_cv_k = [], []
@@ -2988,7 +2783,6 @@ def tarefa_14_modelo_final_e_teste(meta_all_df):
             p7 = KNeighborsClassifier(n_neighbors=k_val).fit(im_f.fit_transform(raw_tr_d[num_cols_7].iloc[tri]), y7_tr[tri]).predict(im_f.transform(raw_tr_d[num_cols_7].iloc[vai]))
             sc7.append(f1_score(y7_tr[vai], p7, labels=classes, average="macro", zero_division=0))
         base7_cv_k.append(float(np.mean(sc7)))
-
     fig, ax = plt.subplots(figsize=(8.2, 4.6))
     ax.plot(ks_curve, base7_cv_k, "o--", color="#7f8c8d", lw=1.6, label="Baseline Seccao 7 (raw numerico)")
     ax.plot(ks_curve, final_cv_k, "s-", color="#2b6cb0", lw=2.0, label=f"Pipeline Final ({rep_final}/{trt_final}/d={dim_final}/{remedy_final})")
@@ -3000,12 +2794,10 @@ def tarefa_14_modelo_final_e_teste(meta_all_df):
     fig.tight_layout()
     fig.savefig(os.path.join(OUT_DIR, "section14_score_vs_k.png"), dpi=160, bbox_inches="tight")
     plt.close(fig)
-
     # Guardar predicoes e pipeline ajustada para Seccoes 15 e 16
     pred_df = pd.DataFrame({"Audio_Song": dados["ids_test"], "Artist": dados["meta"].iloc[dados["test_idx"]]["Artist"].values, "Title": dados["meta"].iloc[dados["test_idx"]]["Title"].values, "seen_artist_in_train": seen_mask, "true_quadrant": y_te_labels, "pred_quadrant": y_pred_labels, **{f"prob_{c}": y_proba[:, i] for i, c in enumerate(classes)}})
     pred_df.to_csv(os.path.join(OUT_DIR, "section14_test_predictions.csv"), index=False)
     joblib.dump({"pipeline": final_pipeline, "config": {"representation": rep_final, "treatment": trt_final, "treatment_key": trt_key, "dimension": dim_final, "remedy": remedy_final, "best_hp": list(best_hp)}}, os.path.join(OUT_DIR, "section14_final_model.joblib"))
-
     res14 = {
         "final_config": {"representation": rep_final, "treatment": trt_final, "dimension": dim_final, "remedy": remedy_final, "k": best_k, "metric": best_metric, "weights": best_weights},
         "best_val_macro_f1": round(val_best_f1, 4),
@@ -3023,7 +2815,6 @@ def tarefa_14_modelo_final_e_teste(meta_all_df):
         "mcnemar_final_vs_sec7": mcnemar,
     }
     _save_json(res14, os.path.join(OUT_DIR, "section14_test_results.json"))
-
     print("\n14. MODELO FINAL E AVALIACAO UNICA NO TESTE (n=409):")
     print(" - 14.1 Tabela das 5 experiencias:\n", five_df[["experiment", "condition A", "condition B", "score A", "score B", "difference", "kept"]].to_string(index=False))
     print(f" - 14.2 Config final: {res14['final_config']}")
@@ -3044,12 +2835,10 @@ def tarefa_15_interpretacao(meta_all_df, final_pipeline=None, dados=None):
     else:
         with open(os.path.join(OUT_DIR, "section14_test_results.json"), encoding="utf-8") as fh:
             cfg = json.load(fh)["final_config"]
-
     X_te_df, y_te = dados["X_test_df"], dados["y_test"]
     classes = list(dados["classes"])
     y_te_lbl = np.array([classes[i] for i in y_te])
     base_f1 = float(f1_score(y_te_lbl, final_pipeline.predict(X_te_df), labels=classes, average="macro", zero_division=0))
-
     rep_blocks = REPRESENTACOES[cfg["representation"]]
     rng = np.random.default_rng(SEED)
     n_repeats = 30
@@ -3073,11 +2862,9 @@ def tarefa_15_interpretacao(meta_all_df, final_pipeline=None, dados=None):
         block_imp.append({"group": b, "n_cols": len(cols), "mean_f1_drop": round(float(np.mean(drops)), 4), "std_f1_drop": round(float(np.std(drops)), 4), **{f"drop_{c}": round(float(mean_cd[i]), 4) for i, c in enumerate(classes)}})
     block_imp_df = pd.DataFrame(block_imp).sort_values("mean_f1_drop", ascending=False)
     block_imp_df.to_csv(os.path.join(OUT_DIR, "section15_block_permutation_importance.csv"), index=False)
-
     av = pd.read_csv(os.path.join(ECAC_DIR, "av_values.csv"))[["Audio_Song", "Valence", "Arousal"]].drop_duplicates("Audio_Song")
     av_tr = pd.DataFrame({"Audio_Song": dados["ids_train"]}).merge(av, on="Audio_Song", how="left")
     val_tr, aro_tr = av_tr["Valence"].to_numpy(dtype=float), av_tr["Arousal"].to_numpy(dtype=float)
-
     Z_tr_red = final_pipeline[:-1].transform(dados["X_train_df"])
     axis_dir_rows = []
     for j in range(Z_tr_red.shape[1]):
@@ -3087,7 +2874,6 @@ def tarefa_15_interpretacao(meta_all_df, final_pipeline=None, dados=None):
         axis_dir_rows.append({"component": f"{cfg['treatment'].upper()}_{j+1}", "pearson_valence": round(rv, 4), "spearman_valence": round(rhov, 4), "pearson_arousal": round(ra, 4), "spearman_arousal": round(rhoa, 4), "primary_direction": dom_ax})
     axis_dir_df = pd.DataFrame(axis_dir_rows)
     axis_dir_df.to_csv(os.path.join(OUT_DIR, "section15_reduced_axes_va_direction.csv"), index=False)
-
     ind_cols = []
     for b in rep_blocks:
         if b in ("audio_eng", "lyrics_eng", "cover_eng", "meta_num", "meta_tags"): ind_cols.extend(dados["block_cols"][b])
@@ -3109,7 +2895,6 @@ def tarefa_15_interpretacao(meta_all_df, final_pipeline=None, dados=None):
         ind_imp.append({"feature": col, "mean_f1_drop": round(float(np.mean(drops)), 4), "std_f1_drop": round(float(np.std(drops)), 4), "corr_valence": round(r_v, 3) if np.isfinite(r_v) else np.nan, "corr_arousal": round(r_a, 3) if np.isfinite(r_a) else np.nan, "direction": dir_txt})
     ind_imp_df = pd.DataFrame(ind_imp).sort_values("mean_f1_drop", ascending=False) if ind_imp else pd.DataFrame(columns=["feature", "mean_f1_drop", "std_f1_drop", "corr_valence", "corr_arousal", "direction"])
     ind_imp_df.to_csv(os.path.join(OUT_DIR, "section15_feature_permutation_importance.csv"), index=False)
-
     fig, axes = plt.subplots(1, 2, figsize=(14.5, 5.2))
     b_p = block_imp_df.sort_values("mean_f1_drop", ascending=True)
     axes[0].barh(b_p["group"], b_p["mean_f1_drop"], xerr=b_p["std_f1_drop"], color="#2b6cb0", alpha=0.88, capsize=3)
@@ -3119,7 +2904,6 @@ def tarefa_15_interpretacao(meta_all_df, final_pipeline=None, dados=None):
     axes[0].set_xlim(right=max(b_p["mean_f1_drop"].max() + 0.06, 0.08))
     axes[0].set_xlabel("Queda media no Macro-F1 (permutacao em bloco, 30 rep.)")
     axes[0].set_title("Importancia por Bloco / Modalidade (Permutacao Agrupada)", fontsize=10, fontweight="bold")
-
     if len(ind_imp_df) > 0:
         top12 = ind_imp_df.head(12).iloc[::-1]
         bar_c = ["#c0392b" if "+Arousal" in d else ("#2980b9" if "-Arousal" in d else ("#27ae60" if "+Valence" in d else ("#8e44ad" if "-Valence" in d else "#e67e22"))) for d in top12["direction"]]
@@ -3147,7 +2931,6 @@ def tarefa_15_interpretacao(meta_all_df, final_pipeline=None, dados=None):
     fig.tight_layout()
     fig.savefig(os.path.join(OUT_DIR, "section15_permutation_importance.png"), dpi=160, bbox_inches="tight")
     plt.close(fig)
-
     Z_te_red = final_pipeline[:-1].transform(X_te_df)
     knn_est = final_pipeline.named_steps["knn"]
     y_pred_lbl = final_pipeline.predict(X_te_df)
@@ -3155,7 +2938,6 @@ def tarefa_15_interpretacao(meta_all_df, final_pipeline=None, dados=None):
     conf = probs.max(axis=1)
     correct_idx = np.flatnonzero(y_pred_lbl == y_te_lbl)
     wrong_idx = np.flatnonzero(y_pred_lbl != y_te_lbl)
-
     # Escolhe 2 corretas de classes distintas (ex: 1 Q1/Q2 + 1 Q3/Q4) e 2 erradas (confiantes/par principal)
     chosen_cases = []
     for q_pref in ("Q2", "Q3", "Q1", "Q4"):
@@ -3166,12 +2948,10 @@ def tarefa_15_interpretacao(meta_all_df, final_pipeline=None, dados=None):
         cands = [i for i in wrong_idx if y_te_lbl[i] == q_pref]
         if cands: chosen_cases.append(("incorreta", max(cands, key=lambda i: conf[i])))
         if len(chosen_cases) == 4: break
-
     meta_te = dados["meta"].iloc[dados["test_idx"]].reset_index(drop=True)
     meta_tr = dados["meta"].iloc[dados["train_idx"]].reset_index(drop=True)
     k_show = min(5, knn_est.n_neighbors)
     dists_all, nbr_idx_all = knn_est.kneighbors(Z_te_red, n_neighbors=knn_est.n_neighbors)
-
     expl_rows = []
     for tipo, ti in chosen_cases:
         r_song = meta_te.iloc[ti]
@@ -3186,14 +2966,11 @@ def tarefa_15_interpretacao(meta_all_df, final_pipeline=None, dados=None):
             expl_rows.append({"caso": tipo, "test_song": r_song["Audio_Song"], "test_artist": r_song["Artist"], "test_title": r_song["Title"], "true_Q": str(y_te_lbl[ti]), "pred_Q": str(y_pred_lbl[ti]), "confianca": round(float(conf[ti]), 3), "votos_k_vizinhos": dict(vote_dist), "vizinho_rank": rank + 1, "vizinho_id": n_id, "vizinho_artist": n_art, "vizinho_title": n_tit, "vizinho_Q": n_q, "distancia": round(float(dists_all[ti, rank]), 4)})
     expl_df = pd.DataFrame(expl_rows)
     expl_df.to_csv(os.path.join(OUT_DIR, "section15_knn_explanations.csv"), index=False)
-
     fnames_final = list(final_pipeline.named_steps["prep"].feature_names_out_)
     proibidas = ("Moods", "MoodsAll", "Relevance", "Themes", "Quadrant", "Valence", "Arousal", "Artist", "SampleURL")
     leak_found = [f for f in fnames_final if any(p.lower() in f.lower() for p in proibidas)]
-
     res15 = {"base_test_macro_f1": round(base_f1, 4), "block_importance": block_imp_df.to_dict(orient="records"), "reduced_axes_va_direction": axis_dir_rows, "top10_individual_features": ind_imp_df.head(10).to_dict(orient="records"), "four_cases_summary": expl_rows, "leakage_audit_columns_found": leak_found, "leakage_free": len(leak_found) == 0}
     _save_json(res15, os.path.join(OUT_DIR, "section15_interpretation.json"))
-
     print("\n15. INTERPRETACAO DO MODELO FINAL:")
     print(" - 15.1 Importancia por bloco (permutacao agrupada):\n", block_imp_df.to_string(index=False))
     print(" - 15.1 Direcao dos eixos reduzidos (Valence/Arousal no treino):\n", axis_dir_df.to_string(index=False))
@@ -3207,22 +2984,18 @@ def tarefa_15_interpretacao(meta_all_df, final_pipeline=None, dados=None):
 def tarefa_16_deployment(meta_all_df):
     import contract
     import student_pipeline
-
     print("\n16. DEPLOYMENT (base_app) E VERIFICACAO DE PARIDADE:")
     model_path = student_pipeline.train()
     print(f" - Modelo gravado em: {model_path}")
-
     pred_off = pd.read_csv(os.path.join(OUT_DIR, "section14_test_predictions.csv"))
     meta_raw_str = pd.read_csv(os.path.join(ECAC_DIR, "metadata.csv"), dtype=str, keep_default_na=False, encoding="utf-8")
     meta_raw_str = meta_raw_str.drop_duplicates(subset=["Audio_Song"]).set_index("Audio_Song")
-
     # Escolhe 10 musicas do teste cobrindo os 4 quadrantes (incluindo pelo menos 1 sem capa se houver)
     sample_ids = []
     for q in QUADRANTS:
         sub_q = pred_off[pred_off["true_quadrant"] == q]["Audio_Song"].tolist()
         sample_ids.extend(sub_q[:3 if q in ("Q1", "Q3") else 2])
     sample_ids = sample_ids[:10]
-
     parity_rows = []
     all_match = True
     max_prob_diff = 0.0
@@ -3233,7 +3006,6 @@ def tarefa_16_deployment(meta_all_df):
         lp = _encontrar_ficheiro_media(os.path.join(DATASET_DIR, "lyrics"), rec.get("Lyric_Song", sid), ".txt")
         cp = _encontrar_ficheiro_media(os.path.join(DATASET_DIR, "album_covers"), sid, ".jpg")
         app_res = contract.predict(rec, audio_path=Path(ap) if ap else None, lyrics_path=Path(lp) if lp else None, cover_path=Path(cp) if cp else None)
-
         off_row = pred_off[pred_off["Audio_Song"] == sid].iloc[0]
         off_q = str(off_row["pred_quadrant"])
         app_q = str(app_res["quadrant"])
@@ -3243,15 +3015,12 @@ def tarefa_16_deployment(meta_all_df):
         eq = (off_q == app_q) and (mdiff < 1e-6)
         if not eq: all_match = False
         parity_rows.append({"Audio_Song": sid, "Artist": rec.get("Artist", ""), "Title": rec.get("Title", ""), "true_Q": str(off_row["true_quadrant"]), "offline_pred": off_q, "app_pred": app_q, "offline_conf": round(max(float(off_row[f"prob_{q}"]) for q in QUADRANTS), 4), "app_conf": round(max(float(app_res["probabilities"][q]) for q in QUADRANTS), 4), "max_prob_diff": round(mdiff, 8), "identical": eq})
-
     par_df = pd.DataFrame(parity_rows)
     par_df.to_csv(os.path.join(OUT_DIR, "section16_parity_10_songs.csv"), index=False)
-
     sid0 = sample_ids[0]
     ap0 = _encontrar_ficheiro_media(os.path.join(DATASET_DIR, "audio"), sid0, ".mp3")
     lp0 = _encontrar_ficheiro_media(os.path.join(DATASET_DIR, "lyrics"), meta_raw_str.loc[sid0, "Lyric_Song"], ".txt")
     missing_tests = {"only_audio_lyrics_no_metadata": contract.predict({}, audio_path=Path(ap0), lyrics_path=Path(lp0), cover_path=None), "only_duration_and_year": contract.predict({"Duration": "210", "ActualYear": "2026"}, audio_path=None, lyrics_path=None, cover_path=None), "completely_empty_input": contract.predict({}, audio_path=None, lyrics_path=None, cover_path=None)}
-
     res16 = {"all_10_identical": all_match, "max_prob_diff": max_prob_diff, "parity_table": parity_rows, "missing_field_tests": missing_tests}
     _save_json(res16, os.path.join(OUT_DIR, "section16_deployment.json"))
     print(par_df[["Audio_Song", "true_Q", "offline_pred", "app_pred", "offline_conf", "app_conf", "max_prob_diff", "identical"]].to_string(index=False))
@@ -3263,11 +3032,9 @@ def main():
     parser.add_argument("--desde", type=int, default=1, help="Tarefa inicial (1..16)")
     parser.add_argument("--ate", type=int, default=16, help="Tarefa final (1..16)")
     args = parser.parse_args()
-
     meta_train, meta_test, meta_all = tarefa_1_separar_teste()
     dup_info, train_clean, test_clean = None, None, None
     res10, res12, res14, final_pipe, dados14 = None, None, None, None, None
-
     if args.desde <= 2 <= args.ate:
         tarefa_2_1_dicionario_e_leakage_a_priori()
         tarefa_2_2_verificar_fontes(metadata_df=meta_all)

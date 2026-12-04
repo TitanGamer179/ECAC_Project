@@ -1,10 +1,8 @@
 from __future__ import annotations
-
 import hashlib
 import os
 import sys
 from pathlib import Path
-
 import joblib
 import numpy as np
 import pandas as pd
@@ -250,7 +248,6 @@ class ShrinkageLDA(BaseEstimator, TransformerMixin):
         k = max(1, min(int(self.n_components), len(classes) - 1, d))
         self.lda_ = None
         self.scalings_ = None
-
         if d > max(n, 600):
             try:
                 priors = np.bincount(y_t) / float(n)
@@ -269,15 +266,12 @@ class ShrinkageLDA(BaseEstimator, TransformerMixin):
                 cap = Aw_inv @ Aw.T
                 cap[np.diag_indices_from(cap)] += 1.0
                 cho = scipy_linalg.cho_factor(cap, lower=True, check_finite=False)
-
                 op_Sb = LinearOperator((d, d), matvec=lambda v: At.T @ (At @ v) - Aw.T @ (Aw @ v) + db * v, dtype=np.float64)
                 op_Sw = LinearOperator((d, d), matvec=lambda v: Aw.T @ (Aw @ v) + dw * v, dtype=np.float64)
-
                 def _sw_inv(u):
                     iu = inv_dw * u
                     sol = scipy_linalg.cho_solve(cho, Aw @ iu, check_finite=False)
                     return iu - Aw_inv.T @ sol
-
                 op_Sw_inv = LinearOperator((d, d), matvec=_sw_inv, dtype=np.float64)
                 v0 = np.ones(d, dtype=np.float64) / np.sqrt(d)
                 evals, evecs = eigsh(op_Sb, k=k, M=op_Sw, Minv=op_Sw_inv, which="LA", v0=v0, tol=1e-11)
@@ -343,10 +337,8 @@ def train(metadata_csv=None, test_csv=None, model_path=None) -> Path:
     test_csv = Path(test_csv or TEST_CSV)
     model_path = Path(model_path or MODEL_PATH)
     _require_dataset(metadata_csv, test_csv)
-
     songs = pd.read_csv(metadata_csv, dtype=str, keep_default_na=False, encoding="utf-8")
     held_out = set(pd.read_csv(test_csv, dtype=str, keep_default_na=False)["Audio_Song"])
-
     # Remove test partition, exact duplicate rows, and Section 4.1 duplicate recordings
     songs = songs.drop_duplicates(subset=["Audio_Song"]).copy()
     songs = songs.loc[~songs["Audio_Song"].isin(held_out)]
@@ -424,6 +416,5 @@ def _column_order(rows: list[dict]) -> list[str]:
 
 if __name__ == "__main__":
     import student_pipeline
-
     path = student_pipeline.train()
     print(f"wrote {path}")
