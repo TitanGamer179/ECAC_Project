@@ -456,11 +456,12 @@ Resultados em `outputs/section11_selection_overlap.csv`, `outputs/section11_sele
 - Feature selecionada pelos **3 métodos em simultâneo:** `audio_eng:contrast_mean_3`. A baixa sobreposição do wrapper é esperada pela literatura: o filtro e a floresta escolhem features individualmente fortes (muitas vezes redundantes entre si, como bandas espectrais adjacentes), enquanto o wrapper *forward* evita redundância e escolhe subconjuntos complementares para o kNN.
 
 
-11.2. Desempenho in-fold (Artist-Disjoint Nested CV, `k_sel = 20`)
+11.2. Desempenho in-fold (Artist-Disjoint Nested CV, `k_sel = 20`) e impacto do modelo embutido diferente de kNN
 --------------------------------------------------------------------------------
 Resultados em `outputs/section11_selection_infold_scores.csv`:
 - **Filtro (ANOVA $F$ in-fold):** Macro-F1 = **53.45% ± 2.90%**, Acurácia = **65.02%** (`7.2 s`).
 - **Embutido (RandomForest in-fold):** Macro-F1 = **55.82% ± 2.35%**, Acurácia = **70.20%** (`34.5 s`).
+- **Importa a floresta classificar de forma diferente do kNN?** Sim: a RandomForest usa cortes ortogonais por eixo (invariantes a transformações monótonas e capazes de explorar interações não-lineares), ao passo que o kNN usa distâncias globais isotrópicas onde dimensões redundantes ou ruidosas diluem a vizinhança. Ainda assim, o embutido superou o filtro (+2.37 pp) porque as features que participam em interações discriminantes também separam os quadrantes em distância; porém, fê-lo com menor estabilidade entre dobras (Nogueira $\Phi = 0.878$ vs `0.941`) e custo ~17× superior.
 
 
 11.3. Estabilidade entre dobras (Jaccard e Índice de Nogueira $\Phi$) e custo
@@ -634,16 +635,20 @@ Os hiperparâmetros finais foram selecionados por 5-fold Artist-Disjoint CV sobr
 - **Acurácia no teste:** **81.91%** (`335/409`) — IC 95% Wilson: **`[77.88%, 85.34%]`** (bootstrap: `[78.00%, 85.57%]`).
 
 
-14.4. Comparação com validação e decomposição artistas vistos vs inéditos
+14.4. Comparação com validação: os três fatores de separação e decomposição vistos vs inéditos
 --------------------------------------------------------------------------------
 - **Desvio Teste − Validação Artist-Disjoint:** `75.48% − 72.29%` = **`+3.19 pp`** (dentro do IC 95% bootstrap `[70.77%, 79.85%]`, que contém integralmente o score de validação `72.29%`).
-- **Confirmação exata da previsão da Secção 8.3:** decompondo as 409 músicas do teste segundo a presença do artista canónico no treino:
+- **Direção de cada um dos três fatores que separam teste e validação:**
+  1. *Escolha da melhor entre 33+ condições (viés de seleção / winner's curse):* empurra o teste **para BAIXO** face ao melhor score de validação.
+  2. *Artistas partilhados entre treino e teste (`54.52%`, 223/409 músicas):* empurra o teste **para CIMA** face à CV Artist-Disjoint (*cold-start*).
+  3. *Tamanho finito do teste (`n = 409`, Q4 com apenas `41`):* introduz **variância amostral** em qualquer direção (semi-amplitude de `±4.5 pp` no IC 95%).
+- **Qual domina aqui?** A **partilha de artistas domina claramente**: decompondo as 409 músicas de teste segundo a presença do artista canónico no treino:
   * **223 músicas (54.5%) de artistas VISTOS no treino:** Macro-F1 = **80.49%**, Acurácia = **85.20%**.
   * **186 músicas (45.5%) de artistas INÉDITOS (*cold-start*):** Macro-F1 = **69.09%**, Acurácia = **77.96%**.
-- O ganho de `+11.40 pp` entre artistas vistos (`80.49%`) e inéditos (`69.09%`) explica na perfeição por que o conjunto de teste superou ligeiramente a estimativa Artist-Disjoint (`72.29%`), e confirma que a aplicação em produção (perante artistas novos) deverá operar em torno de **~69–72% de Macro-F1** (`~78%` de acurácia).
+  O ganho de `+11.40 pp` em artistas vistos supera o ligeiro otimismo de seleção (visível na queda de `72.29%` para `69.09%` nos artistas inéditos), confirmando na íntegra a previsão da Secção 8.3 e mostrando que a aplicação em produção (artistas novos) operará em torno de **~69–72% de Macro-F1**.
 
 
-14.5. Matriz de confusão e métricas por classe (n = 409)
+14.5. Matriz de confusão, métricas por classe (n = 409) e comparação com confusão humana
 --------------------------------------------------------------------------------
 Matriz de confusão gravada em `outputs/section14_confusion_matrix.png` e métricas em `outputs/section14_per_class_test.csv`:
 
@@ -654,15 +659,17 @@ Matriz de confusão gravada em `outputs/section14_confusion_matrix.png` e métri
 | **Q3** | 10 | 1 | **125** | 17 | 153 | **79.62%** `[72.6, 85.2]` | **81.70%** `[74.8, 87.0]` | **80.65%** `[75.2, 85.3]` |
 | **Q4** | 5 | 0 | 20 | **16** | 41 | **43.24%** `[28.7, 59.1]` | **39.02%** `[25.7, 54.3]` | **41.03%** `[27.2, 55.1]` |
 
-- **Par de classes mais confundido (soma nas duas direções $M_{ij} + M_{ji}$):** **`Q3 ↔ Q4` com 37 erros** (20 músicas Q4 previstas como Q3 + 17 músicas Q3 previstas como Q4), representando **50.0% de todos os 74 erros** do modelo! O segundo par mais confundido é `Q1 ↔ Q3` (18 erros), enquanto os quadrantes opostos `Q2 ↔ Q4` têm apenas **1** erro em 409 músicas.
+- **Par de classes mais confundido (soma nas duas direções $M_{ij} + M_{ji}$):** **`Q3 ↔ Q4` com 37 erros** (20 músicas Q4 previstas como Q3 + 17 músicas Q3 previstas como Q4), representando **50.0% de todos os 74 erros** do modelo! O segundo par é `Q1 ↔ Q3` (18 erros), enquanto os quadrantes opostos `Q2 ↔ Q4` registam apenas **1** erro em 409 músicas.
+- **Uma pessoa confundiria o mesmo par?** **Sim.** Q3 (melancólico/triste) e Q4 (calmo/sereno) partilham baixa excitação (andamento lento, dinâmica suave, timbres acústicos/baladas/jazz) e diferem apenas no lado de 0.5 da valência; baladas nostálgicas ou agridoces situam-se exatamente nessa fronteira ambígua onde a perceção humana apresenta maior desacordo (razão pela qual Louro et al. [1] tiveram de descartar músicas ambíguas perto do corte 0.5 na construção do MERGE).
 
 
-14.6. Comparação com baselines e curva Macro-F1 vs `k`
+14.6. Comparação com baselines, resultados publicados e curva Macro-F1 vs `k`
 --------------------------------------------------------------------------------
 - **Baseline maioritário (`Q1`) no teste:** Acurácia = `38.88%`, Macro-F1 = `14.00%`.
 - **Baseline da Secção 7 (`raw` numérico, `k=1` escolhido na CV) no teste:** Acurácia = `40.59%`, Macro-F1 = **`30.96%`**.
 - **Modelo final no teste:** Acurácia = **`81.91%`** (`+41.32 pp`), Macro-F1 = **`75.48%`** (**`+44.52 pp`** face à Secção 7; **`+61.48 pp`** face ao maioritário).
 - **Teste de McNemar emparelhado nas 409 músicas de teste:** o modelo final acerta **195** músicas onde a Secção 7 erra, contra apenas **26** onde a Secção 7 acerta e o final erra — **$\chi^2 = 127.71$, $p = 1.30 \times 10^{-29}$** (superioridade estatística esmagadora).
+- **Comparação com o resultado publicado no MERGE [1] (`81.74%` F1 bimodal):** o nosso Macro-F1 de `75.48%` (e Acurácia `81.91%`, com F1 `90.3%` em Q1 e `89.9%` em Q2) fica a ~6.3 pp do valor publicado, mas **esta comparação NÃO é legítima em termos estritos**: (i) o MERGE Bimodal Complete de [1] tem 2216 músicas sem subamostragem de Q2/Q4 (aqui Q4 tem apenas 89 músicas no treino, desequilíbrio 4.04:1); (ii) a partição em [1] é 70-15-15 (mais dados de treino e 15% teste vs 31% teste aqui); e (iii) [1] treina uma rede neuronal bimodal dedicada fim-a-fim, ao passo que aqui o classificador está fixado em kNN sobre representações congeladas. O valor `81.74%` serve apenas de enquadramento contextual, nunca como comparação direta.
 - A curva **Macro-F1 em função de `k`** (em CV Artist-Disjoint de treino, `outputs/section14_score_vs_k.png`) mostra a pipeline final consistentemente acima de `70%` em toda a gama `k = 5..31` (pico suave em `k = 15`), contrastando com o baseline da Secção 7 em torno de `25–30%`.
 
 
@@ -715,14 +722,14 @@ A auditoria automática em `outputs/section15_interpretation.json` confirma **`l
 16. DEPLOYMENT E VERIFICAÇÃO NA APLICAÇÃO (`base_app/`)
 --------------------------------------------------------------------------------
 
-16.1. Pipeline serializada e arquitetura de deployment
+16.1–16.2. Contrato da aplicação base (`base_app/`) e adaptações da pipeline
 --------------------------------------------------------------------------------
 A pipeline final foi integrada em `base_app/student_pipeline.py` (com os extratores oficiais empacotados em `base_app/ecac_extractors/`, dependências em `base_app/requirements.txt` e interface Streamlit em `base_app/app.py` e `base_app/contract.py`).
-- `python student_pipeline.py` lê exclusivamente `metadata.csv`, `test_songs.csv` e as pastas de media (nunca `truth/`, `merge_original/` nem `av_values.csv`), exclui as 409 músicas de teste, duplicados exatos e os 8 duplicados de treino da Secção 4.1 (`906` músicas limpas), extrai os embeddings com cache por SHA-256 (`cached_vector`), ajusta `BlockPreprocessor → ShrinkageLDA(d=3) → DistanceWeightedKNN(k=15, euclidean, distance)` e grava `base_app/model.joblib` (**396 KB**, 100% autocontido).
-- `predict(metadata, audio_path, lyrics_path, cover_path)` nunca ajusta o modelo; apenas carrega `model.joblib` e pontua a música devolvendo `{"quadrant": ..., "probabilities": {"Q1": ..., "Q2": ..., "Q3": ..., "Q4": ...}}`.
+- **O que a aplicação base espera:** (i) assinaturas fixas `feature_row(metadata, audio_path, lyrics_path, cover_path)`, `train()` e `predict(metadata, audio_path, lyrics_path, cover_path)`; (ii) dicionários com exatamente as mesmas chaves para todas as músicas (`float("nan")` para valores numéricos ausentes); (iii) um `Pipeline` scikit-learn com `predict` e `predict_proba` serializado em `model.joblib` (nunca ajustado em `predict()`); (iv) leitura exclusiva da pasta de dataset (nunca `truth/`, `merge_original/`, `av_values.csv` nem `test_songs.csv`); e (v) retorno `{"quadrant": str, "probabilities": {"Q1": .., "Q4": ..}}`.
+- **O que mudou na pipeline para cumprir o contrato:** (1) encapsulamento das classes `BlockPreprocessor`, `ShrinkageLDA` e `DistanceWeightedKNN` em `student_pipeline.py` (invocado como módulo importado em `__main__` para serialização portátil no `joblib`); (2) empacotamento de `ecac_extractors/` dentro de `base_app/` com carregamento *lazy* em *singleton* e cache em disco por SHA-256 (`cached_vector` em `float32`, idêntico a `leitura.py`); (3) geração de vetores `NaN` de dimensão exata (`2048`/`384`/`2048`) quando algum ficheiro está ausente ou ilegível; e (4) deteção automática da árvore de pastas oficial (`../dataset/build/...`) e da árvore do repositório (`../build/...`). `python student_pipeline.py` ajusta sobre as `906` músicas limpas de treino e grava `base_app/model.joblib` (**396 KB**, 100% autocontido).
 
 
-16.2–16.3. Verificação de paridade exata em 10 músicas do conjunto de teste
+16.3. Verificação de paridade exata em 10 músicas do conjunto de teste
 --------------------------------------------------------------------------------
 Foram submetidas 10 músicas do conjunto de teste (cobrindo os 4 quadrantes) diretamente à função `contract.predict()` da aplicação (`tarefa_16_deployment`, `outputs/section16_parity_10_songs.csv`, `outputs/section16_deployment.json`), executando extração ao vivo a partir dos ficheiros `.mp3`, `.txt` e `.jpg` brutos e comparando contra a previsão offline de `leitura.py`:
 
