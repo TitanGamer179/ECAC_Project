@@ -8,7 +8,6 @@
 ## Conteúdo da Entrega
 
 - `relatorio_ecac.pdf` — Relatório final (12 páginas, respondendo às questões 2.1–16.5, incluindo a Grelha Obrigatória da Secção 12, a Tabela 14.1 e a Tabela de Paridade 16.3).
-- `relatorio_ecac.docx` — Versão editável (Word / Google Docs) equivalente ao relatório PDF.
 - `leitura.py` — Código completo e reproduzível (`SEED = 42`) de todas as Secções 1–16.
 - `requirements.txt` — Dependências Python para executar `leitura.py`.
 - `base_app/` — Aplicação Streamlit integrada com a pipeline final (`student_pipeline.py`, `contract.py`, `app.py`, `model.joblib`, `ecac_extractors/`, `requirements.txt`, `README.md`).
