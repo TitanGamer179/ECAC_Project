@@ -49,10 +49,13 @@ warnings.filterwarnings("ignore")
 SEED = 42
 QUADRANTS = ("Q1", "Q2", "Q3", "Q4")
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-ECAC_DIR = os.path.join(BASE_DIR, "build", "MERGE_ECAC", "merge_ecac")
-ORIG_DIR = os.path.join(BASE_DIR, "build", "MERGE_ECAC", "merge_original")
-TRUTH_DIR = os.path.join(BASE_DIR, "build", "MERGE_ECAC", "truth")
-DATASET_DIR = os.path.join(BASE_DIR, "dataset")
+_MERGE_ROOT = os.path.join(BASE_DIR, "build", "MERGE_ECAC")
+if not os.path.isdir(_MERGE_ROOT) and os.path.isdir(os.path.join(BASE_DIR, "dataset", "build", "MERGE_ECAC")):
+    _MERGE_ROOT = os.path.join(BASE_DIR, "dataset", "build", "MERGE_ECAC")
+ECAC_DIR = os.path.join(_MERGE_ROOT, "merge_ecac")
+ORIG_DIR = os.path.join(_MERGE_ROOT, "merge_original")
+TRUTH_DIR = os.path.join(_MERGE_ROOT, "truth")
+DATASET_DIR = os.path.join(BASE_DIR, "dataset", "dataset") if os.path.isdir(os.path.join(BASE_DIR, "dataset", "dataset", "audio")) else os.path.join(BASE_DIR, "dataset")
 OUT_DIR = os.path.join(BASE_DIR, "outputs")
 BASE_APP_DIR = os.path.join(BASE_DIR, "base_app")
 
